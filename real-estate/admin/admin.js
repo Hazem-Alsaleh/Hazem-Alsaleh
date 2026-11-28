@@ -560,6 +560,7 @@
                 '<button type="button" class="btn btn-ghost btn-sm" id="loc-me">' + icon("pin") + "استخدم موقعي الحالي</button>" +
                 '<button type="button" class="btn btn-ghost btn-sm" id="loc-clear">' + icon("trash") + "إزالة الموقع</button></div>" +
               '<p class="loc-warn" id="loc-warn" hidden></p>' +
+              '<p class="muted small loc-note" id="loc-note" hidden>خريطة الشوارع غير متاحة هنا، فتظهر خريطة مبسطة بالمحافظات والمدن والقرى. كبّر الخريطة لرؤية أسماء القرى والأحياء.</p>' +
               '<label class="check"><input type="checkbox" name="exactLocation"' + (l.exactLocation ? " checked" : "") + "> أظهر الموقع الدقيق للزوار</label>" +
               '<p class="muted small" style="margin:0">إذا لم تختر ذلك يرى الزوار منطقة تقريبية بقطر نصف كيلومتر تقريباً، ولا يُرسَل الموقع الدقيق إلى المتصفح.</p>' +
             "</div>" +
@@ -754,31 +755,92 @@
         locMarker = L.marker([pos.lat, pos.lng], { draggable: true, icon: PIN(), keyboard: true, title: "موقع العقار" }).addTo(locMap);
         locMarker.on("dragend", function () { setPos(locMarker.getLatLng()); });
       } else locMarker.setLatLng([pos.lat, pos.lng]);
-      if (pan) locMap.setView([pos.lat, pos.lng], Math.max(locMap.getZoom(), 16));
+      if (pan) locMap.setView([pos.lat, pos.lng], Math.max(locMap.getZoom(), streetsOK ? 16 : 13), { animate: false });
       locRead();
     }
     function placeCenter() {
       if (!mapData) return null;
       var gid = form.elements.gov.value, pl = form.elements.place.value;
       var sp = (mapData.sitePlaces[gid] || {})[pl];
-      if (sp) return { at: sp, z: 15 };
+      if (sp) return { at: sp, z: streetsOK ? 15 : 13 };
       for (var k = 0; k < mapData.govs.length; k++) if (mapData.govs[k].id === gid) return { at: mapData.govs[k].center, z: 10 };
       return null;
+    }
+    /* eget grunnkart under gatekartet: vises alltid, og er det eneste som vises hvis gatekartet ikke kan hentes */
+    var govCache = {}, baseDrawn = {}, villageLayer = null, streetsOK = true;
+    function drawBase() {
+      ["base", "baseDots", "baseLabels"].forEach(function (n, k) {
+        var pane = locMap.createPane(n); pane.style.zIndex = 150 + k * 5; pane.style.pointerEvents = "none";
+      });
+      locMap.getContainer().classList.add("loc-z6");
+      if (!mapData) return;
+      mapData.context.forEach(function (c) { L.polygon(c.geom, { pane: "base", color: "#d3dcdd", weight: 1, fillColor: "#eef1f1", fillOpacity: 1, interactive: false }).addTo(locMap); });
+      mapData.govs.forEach(function (gg) {
+        L.polygon(gg.geom, { pane: "base", color: "#ffffff", weight: 1.5, fillColor: "#f7fbfa", fillOpacity: 1, interactive: false }).addTo(locMap);
+        L.marker(gg.center, { pane: "baseLabels", interactive: false, keyboard: false, icon: L.divIcon({ className: "loc-lbl loc-lbl-gov", html: "<span>" + esc(gg.name) + "</span>", iconSize: [0, 0] }) }).addTo(locMap);
+      });
+      L.polygon(mapData.outline, { pane: "base", color: "#1e5b61", weight: 1.6, fill: false, interactive: false }).addTo(locMap);
+      locMap.on("zoomend moveend", baseDetail);
+    }
+    function baseDetail() {
+      var z = locMap.getZoom(), el = locMap.getContainer();
+      el.classList.toggle("loc-z9", z >= 9); el.classList.toggle("loc-z11", z >= 11); el.classList.toggle("loc-z13", z >= 12);
+      if (z < 9 || !mapData) return;
+      var c = locMap.getCenter(), gg = govAt(c.lat, c.lng);
+      if (!gg) return;
+      if (!govCache[gg.id]) {
+        govCache[gg.id] = fetch("../assets/map/gov/" + gg.id + ".json").then(function (r) { return r.json(); });
+      }
+      govCache[gg.id].then(function (d) {
+        if (!baseDrawn[gg.id]) {
+          baseDrawn[gg.id] = true;
+          var dots = L.canvas({ pane: "baseDots" });
+          d.subs.forEach(function (sub) {
+            L.polygon(sub.geom, { pane: "base", color: "#1e5b61", weight: 1, opacity: 0.45, dashArray: "3 4", fill: false, interactive: false }).addTo(locMap);
+            sub.places.forEach(function (pl) {
+              L.circleMarker([pl[1], pl[2]], { renderer: dots, radius: pl[3] === 0 ? 4 : pl[3] === 2 ? 2.2 : 3, color: "#fff", weight: 1, fillColor: pl[3] === 2 ? "#5f8f8a" : "#133a40", fillOpacity: 1, interactive: false }).addTo(locMap);
+              if (pl[3] !== 2) L.marker([pl[1], pl[2]], { pane: "baseLabels", interactive: false, keyboard: false, icon: L.divIcon({ className: "loc-lbl loc-lbl-k" + pl[3], html: "<span>" + esc(pl[0]) + "</span>", iconSize: [0, 0] }) }).addTo(locMap);
+            });
+          });
+        }
+        /* navn på landsbyer bare når man har zoomet inn, og bare de som er i bildet */
+        if (villageLayer) { locMap.removeLayer(villageLayer); villageLayer = null; }
+        if (locMap.getZoom() < 12) return;
+        var b = locMap.getBounds(), list = [];
+        d.subs.forEach(function (sub) { sub.places.forEach(function (pl) { if (pl[3] === 2 && b.contains([pl[1], pl[2]])) list.push(pl); }); });
+        villageLayer = L.layerGroup(list.slice(0, 150).map(function (pl) {
+          return L.marker([pl[1], pl[2]], { pane: "baseLabels", interactive: false, keyboard: false, icon: L.divIcon({ className: "loc-lbl loc-lbl-k2", html: "<span>" + esc(pl[0]) + "</span>", iconSize: [0, 0] }) });
+        })).addTo(locMap);
+      }).catch(function () {});
     }
     function initLocMap() {
       if (!$("#loc-map")) return;
       $("#loc-map").innerHTML = "";
       locMap = L.map($("#loc-map"), { scrollWheelZoom: false, zoomSnap: 0.5, minZoom: 6, maxZoom: 19 });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      drawBase();
+      var tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-      }).addTo(locMap);
+      });
+      var loaded = 0, failed = 0;
+      tiles.on("tileload", function () { loaded++; $("#loc-note").hidden = true; locMap.getContainer().classList.add("has-streets"); });
+      tiles.on("tileerror", function () {
+        failed++;
+        if (!loaded && failed >= 3 && locMap.hasLayer(tiles)) {
+          locMap.removeLayer(tiles); streetsOK = false;
+          $("#loc-note").hidden = false; locMap.getContainer().classList.remove("has-streets");
+          if (locMap.getZoom() > 13) locMap.setZoom(13);
+        }
+      });
+      tiles.addTo(locMap);
       locMap.attributionControl.setPrefix(false);
+      locMap.attributionControl.addAttribution("OCHA");
       var c = placeCenter();
       if (pos) locMap.setView([pos.lat, pos.lng], 16);
       else if (c) locMap.setView(c.at, c.z);
       else locMap.setView([34.8, 38.5], 6.5);
       if (pos) { var p0 = pos; locMarker = null; setPos(L.latLng(p0.lat, p0.lng)); dirty = false; }
       locMap.on("click", function (ev) { setPos(ev.latlng); });
+      baseDetail();
       locRead();
     }
     function loadLeaflet() {
@@ -793,11 +855,11 @@
       .catch(function () { $("#loc-map").innerHTML = '<p class="muted small">تعذّر تحميل الخريطة.</p>'; });
     form.elements.place.addEventListener("change", function () {
       if (!locMap || pos) { locRead(); return; }
-      var c = placeCenter(); if (c) locMap.setView(c.at, c.z);
+      var c = placeCenter(); if (c) locMap.setView(c.at, c.z, { animate: false });
     });
     form.elements.gov.addEventListener("change", function () {
       if (!locMap) return;
-      if (!pos) { var c = placeCenter(); if (c) locMap.setView(c.at, c.z); }
+      if (!pos) { var c = placeCenter(); if (c) locMap.setView(c.at, c.z, { animate: false }); }
       locRead();
     });
     $("#loc-clear").addEventListener("click", function () {

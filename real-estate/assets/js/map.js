@@ -143,7 +143,14 @@ window.onSiteReady(function () {
     pane: "streets", minZoom: STREET_Z, maxZoom: 19, maxNativeZoom: 19,
     attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
   });
-  function streetMode() { return state.layer === "map" && map.getZoom() >= STREET_Z; }
+  /* får nettleseren ikke hentet gatekartet, brukes vårt eget kart også når man zoomer inn */
+  var streetsOK = true, sLoaded = 0, sFailed = 0;
+  streets.on("tileload", function () { sLoaded++; });
+  streets.on("tileerror", function () {
+    sFailed++;
+    if (!sLoaded && sFailed >= 3 && streetsOK) { streetsOK = false; map.removeLayer(streets); zoomClass(); }
+  });
+  function streetMode() { return streetsOK && state.layer === "map" && map.getZoom() >= STREET_Z; }
   var placeRenderer = L.canvas({ pane: "places", padding: 0.3 });
   detail.addTo(map); pins.addTo(map); subLabels.addTo(map); placeLabels.addTo(map);
 
@@ -158,7 +165,7 @@ window.onSiteReady(function () {
     mapEl.classList.toggle("z-11", z >= 10.75);
     var wasStreets = mapEl.classList.contains("is-streets");
     mapEl.classList.toggle("is-streets", streetMode());
-    if (state.layer === "map" && !map.hasLayer(streets)) streets.addTo(map);
+    if (streetsOK && state.layer === "map" && !map.hasLayer(streets)) streets.addTo(map);
     if (wasStreets !== streetMode() && DATA) { restyleGovs(); if (state.gov && GOVDATA[state.gov]) drawGovDetail(state.gov); }
     var showPins = z >= 8.25 || !!state.gov;
     if (showPins) { if (!map.hasLayer(pins)) pins.addTo(map); } else if (map.hasLayer(pins)) map.removeLayer(pins);
@@ -608,7 +615,7 @@ window.onSiteReady(function () {
     } else {
       if (satImage) { map.removeLayer(satImage); map.removeLayer(satTiles); }
       if (contextLayer && !map.hasLayer(contextLayer)) contextLayer.addTo(map);
-      if (!map.hasLayer(streets)) streets.addTo(map);
+      if (streetsOK && !map.hasLayer(streets)) streets.addTo(map);
     }
     zoomClass();
     restyleGovs();

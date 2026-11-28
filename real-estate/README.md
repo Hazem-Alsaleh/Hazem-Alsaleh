@@ -189,6 +189,15 @@ Variablene kan settes i filen `real-estate/.env` (se `.env.example`).
 
 Nettsiden fungerer også som ren statisk side. Da vises eksempeldataene fra `assets/js/`, og skjemaene sendes via WhatsApp i stedet for å lagres. Panelet krever serveren, og forklarer det hvis det åpnes uten.
 
+## Demo av panelet uten server
+
+`node tools/build-preview.js /en/mappe` lager en statisk kopi av hele nettstedet med en demo av administrasjonspanelet (`admin/index.html`). Demoen:
+- lar deg logge inn med et hvilket som helst brukernavn og passord
+- svarer på alle kall fra panelet og skjemaene i nettleseren, med de samme valideringsreglene som serveren
+- lagrer alt bare i nettleseren til den som prøver, og har en knapp for å tilbakestille
+
+Boliger som legges inn i demoen, vises på demo-nettsiden, og visningsbestillinger fra nettsiden kommer inn under «الطلبات». Demoen er bare for å vise og teste, og skal aldri legges ut som den ekte nettsiden. Den ekte siden trenger serveren (`npm start`).
+
 ## Tester
 
 ```bash

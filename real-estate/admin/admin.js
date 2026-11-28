@@ -72,7 +72,10 @@
     if (l.deal === "rent") a += l.rentPeriod === "year" ? " سنوياً" : " شهرياً";
     return a;
   }
-  function imgSrc(p) { return p.indexOf("/") !== -1 ? "../" + p : "../assets/img/" + p + ".jpg"; }
+  function imgSrc(p) {
+    if (window.DEMO_IMG && window.DEMO_IMG(p)) return window.DEMO_IMG(p); // bare i demoen (tools/build-preview.js)
+    return p.indexOf("/") !== -1 ? "../" + p : "../assets/img/" + p + ".jpg";
+  }
   function initials(name) {
     var parts = String(name || "").trim().split(/\s+/);
     var last = parts.length > 1 ? parts[parts.length - 1].replace(/^ال/, "") : "";

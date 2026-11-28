@@ -89,11 +89,13 @@
   }
   function img(name) {
     if (!name) return "";
+    if (window.DEMO_IMG && window.DEMO_IMG(name)) return window.DEMO_IMG(name); // bare i demoen (tools/build-preview.js)
     return name.indexOf("/") !== -1 ? name : "assets/img/" + name + ".jpg";
   }
   /* liten versjon (640 px) til kort og miniatyrer; faller tilbake til fullt bilde hvis den mangler */
   function thumb(name) {
     if (!name) return "";
+    if (window.DEMO_IMG && window.DEMO_IMG(name)) return window.DEMO_IMG(name);
     if (name.indexOf("/") === -1) return "assets/img/thumbs/" + name + ".jpg";
     var m = name.match(/^uploads\/([a-f0-9]{24})\.(jpg|png|webp)$/);
     return m ? "uploads/" + m[1] + "-t.jpg" : name;

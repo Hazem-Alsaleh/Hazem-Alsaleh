@@ -26,7 +26,7 @@ window.onSiteReady(function () {
         var areas = a.govs.map(S.govName).join("، ");
         var msg = "مرحباً، أريد التواصل مع الوسيط " + a.name;
         return '<article class="agent-card">' +
-          '<div class="agent"><span class="avatar" aria-hidden="true">' + S.esc(S.initials(a.name)) + "</span><div><strong>" + S.esc(a.name) + "</strong><span>" + S.esc(a.role) + "</span></div></div>" +
+          '<div class="agent">' + S.avatarHTML(a) + "<div><strong>" + S.esc(a.name) + "</strong><span>" + S.esc(a.role) + "</span></div></div>" +
           '<ul class="agent-meta">' +
             "<li>" + S.icon("pin") + "<span>" + S.esc(areas) + "</span></li>" +
             "<li>" + S.icon("chat") + "<span>اللغات: " + S.esc(a.languages) + "</span></li>" +

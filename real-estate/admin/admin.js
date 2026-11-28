@@ -478,6 +478,33 @@
   }
 
   /* ---------- تحرير عقار ---------- */
+  /* forminsker et bilde i nettleseren før opplasting (fjerner også GPS og annen informasjon i filen) */
+  function resizeImage(file, maxSize) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function () {
+        var max = maxSize || 1600, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement("canvas");
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("تعذّرت معالجة الصورة " + file.name)); }, "image/jpeg", 0.82);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error("تعذّرت قراءة الصورة " + file.name + ". استخدم JPG أو PNG.")); };
+      im.src = url;
+    });
+  }
+  /* laster opp ett bilde med liten versjon; gir stien, f.eks. uploads/abc.jpg */
+  function uploadOne(file, maxSize) {
+    return resizeImage(file, maxSize).then(function (blob) { return api("POST", "/admin/uploads", blob); }).then(function (d) {
+      var id = d.path.replace(/^uploads\//, "").replace(/\.\w+$/, "");
+      return resizeImage(file, 640).then(function (small) { return api("POST", "/admin/uploads?thumb=" + id, small); }).catch(function () {}).then(function () { return d.path; });
+    });
+  }
+
   function viewEditor(view, id, copyFrom) {
     var ref = state.ref;
     var l;
@@ -530,6 +557,10 @@
             field("currency", "العملة", '<select id="f-currency" name="currency">' + options([["USD", "دولار أمريكي ($)"], ["SYP", "ليرة سورية (ل.س)"]], l.currency) + "</select>") +
             '<div class="field" data-field="rentPeriod" id="rent-period-box"' + (l.deal === "rent" ? "" : " hidden") + '><label for="f-rentPeriod">نوع الإيجار</label><select id="f-rentPeriod" name="rentPeriod">' + options([["month", "شهري"], ["year", "سنوي"]], l.rentPeriod || "month") + "</select></div>" +
             '<div class="field" style="justify-content:end"><label class="check"><input type="checkbox" name="negotiable"' + (l.negotiable ? " checked" : "") + "> السعر قابل للتفاوض</label></div>" +
+            '<div class="rent-extra span-2 form-grid" id="rent-extra"' + (l.deal === "rent" ? "" : " hidden") + ">" +
+              num("advanceMonths", "الدفعة المقدمة (عدد الأشهر، اختياري)", l.advanceMonths, 'min="0" max="24" step="1"') +
+              num("deposit", "التأمين (بنفس العملة، اختياري)", l.deposit, 'min="0"') +
+            "</div>" +
           "</div></section>" +
 
           '<section class="panel"><h2>المواصفات</h2><div class="form-grid">' +
@@ -551,6 +582,12 @@
           "</section>" +
 
           '<section class="panel" data-field="images"><div class="panel-head"><h2>الصور</h2><span class="muted small">الصورة الأولى هي الصورة الرئيسية. تُصغَّر الصور تلقائياً قبل الرفع.</span></div><div class="thumbs" id="thumbs"></div></section>' +
+          '<section class="panel" data-field="floorplan"><div class="panel-head"><h2>مخطط العقار (اختياري)</h2><span class="muted small">صورة لمخطط الشقة أو البيت تظهر تحت زر «المخطط» في الإعلان.</span></div><div class="thumbs" id="plan-box"></div></section>' +
+          '<section class="panel" data-field="viewings"><div class="panel-head"><h2>مواعيد المعاينة (اختياري)</h2><span class="muted small">حتى 6 مواعيد. تختفي المواعيد الماضية من الموقع تلقائياً.</span></div>' +
+            '<div class="viewing-rows" id="viewing-rows"></div>' +
+            '<button type="button" class="btn btn-ghost" id="viewing-add">' + icon("plus") + "إضافة موعد</button>" +
+            field("viewingNote", "ملاحظة تظهر مع المواعيد", '<textarea id="f-viewingNote" name="viewingNote" rows="2" maxlength="300" placeholder="مثال: أهلاً بك في المعاينة! احجز موعدك مسبقاً، وتواصل مع الوسيط إن كانت لديك أسئلة.">' + esc(l.viewingNote || "") + "</textarea>") +
+          "</section>" +
         "</div>" +
 
         '<aside class="editor-side">' +
@@ -586,6 +623,7 @@
       r.addEventListener("change", function () {
         var rent = form.elements.deal.value === "rent";
         $("#rent-period-box").hidden = !rent;
+        $("#rent-extra").hidden = !rent;
         $("#price-label").textContent = rent ? "قيمة الإيجار" : "السعر";
       });
     });
@@ -650,24 +688,6 @@
       renderImages();
     });
 
-    function resizeImage(file, maxSize) {
-      return new Promise(function (resolve, reject) {
-        var url = URL.createObjectURL(file);
-        var im = new Image();
-        im.onload = function () {
-          var max = maxSize || 1600, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
-          var c = document.createElement("canvas");
-          c.width = Math.round(w * k); c.height = Math.round(h * k);
-          var ctx = c.getContext("2d");
-          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-          ctx.drawImage(im, 0, 0, c.width, c.height);
-          URL.revokeObjectURL(url);
-          c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("تعذّرت معالجة الصورة " + file.name)); }, "image/jpeg", 0.82);
-        };
-        im.onerror = function () { URL.revokeObjectURL(url); reject(new Error("تعذّرت قراءة الصورة " + file.name + ". استخدم JPG أو PNG.")); };
-        im.src = url;
-      });
-    }
     function uploadFiles(fileList) {
       var files = Array.prototype.slice.call(fileList || []).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name); });
       if (!files.length) return;
@@ -676,19 +696,62 @@
       renderImages();
       files.reduce(function (p, f) {
         return p.then(function () {
-          return resizeImage(f).then(function (blob) { return api("POST", "/admin/uploads", blob); })
-            .then(function (d) {
-              images.push(d.path); dirty = true;
-              // liten versjon til boligkortene (raskere på trege nett); feiler den, brukes hele bildet
-              var id = d.path.replace(/^uploads\//, "").replace(/\.\w+$/, "");
-              return resizeImage(f, 640).then(function (small) { return api("POST", "/admin/uploads?thumb=" + id, small); }).catch(function () {});
-            })
+          // med liten versjon til boligkortene (raskere på trege nett); feiler den, brukes hele bildet
+          return uploadOne(f)
+            .then(function (path) { images.push(path); dirty = true; })
             .catch(fail)
             .then(function () { uploading--; renderImages(); });
         });
       }, Promise.resolve()).then(function () { showErrors(form, {}); });
     }
     renderImages();
+
+    /* المخطط */
+    var floorplan = l.floorplan || "";
+    var planBusy = false;
+    function renderPlan() {
+      $("#plan-box").innerHTML = (floorplan
+        ? '<figure class="thumb"><img src="' + esc(imgSrc(floorplan)) + '" alt="مخطط العقار"><figcaption><span>المخطط</span><span class="tools"><button type="button" class="del" id="plan-del" aria-label="حذف المخطط">' + icon("trash") + "</button></span></figcaption></figure>"
+        : (planBusy ? '<div class="thumb pending">جارٍ الرفع…</div>' : '<label class="upload-tile">' + icon("image") + '<span>أضف المخطط</span><input type="file" id="plan-input" accept="image/jpeg,image/png,image/webp,image/*"></label>'));
+      var del = $("#plan-del");
+      if (del) del.addEventListener("click", function () { floorplan = ""; dirty = true; renderPlan(); });
+      var inp = $("#plan-input");
+      if (inp) inp.addEventListener("change", function () {
+        var f = this.files && this.files[0]; if (!f) return;
+        planBusy = true; uploading++; renderPlan();
+        uploadOne(f, 2000).then(function (p) { floorplan = p; dirty = true; }).catch(fail)
+          .then(function () { planBusy = false; uploading--; renderPlan(); });
+      });
+    }
+    renderPlan();
+
+    /* مواعيد المعاينة */
+    var viewings = (l.viewings || []).map(function (v) { return { date: v.date, from: v.from, to: v.to }; });
+    function renderViewings() {
+      $("#viewing-rows").innerHTML = viewings.map(function (v, i) {
+        return '<div class="viewing-row" data-vi="' + i + '">' +
+          '<div class="field"><label for="vd' + i + '">التاريخ</label><input id="vd' + i + '" type="date" data-k="date" value="' + esc(v.date || "") + '"></div>' +
+          '<div class="field"><label for="vf' + i + '">من</label><input id="vf' + i + '" type="time" data-k="from" value="' + esc(v.from || "") + '"></div>' +
+          '<div class="field"><label for="vt' + i + '">إلى</label><input id="vt' + i + '" type="time" data-k="to" value="' + esc(v.to || "") + '"></div>' +
+          '<button type="button" class="icon-btn" data-vdel="' + i + '" aria-label="حذف الموعد">' + icon("trash") + "</button></div>";
+      }).join("") || '<p class="muted small">لا توجد مواعيد. سيظهر في الإعلان زر لطلب موعد معاينة.</p>';
+      $("#viewing-add").hidden = viewings.length >= 6;
+    }
+    renderViewings();
+    $("#viewing-rows").addEventListener("input", function (ev) {
+      var row = ev.target.closest("[data-vi]"); if (!row) return;
+      viewings[Number(row.getAttribute("data-vi"))][ev.target.getAttribute("data-k")] = ev.target.value;
+    });
+    $("#viewing-rows").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-vdel]"); if (!b) return;
+      viewings.splice(Number(b.getAttribute("data-vdel")), 1); dirty = true; renderViewings();
+    });
+    $("#viewing-add").addEventListener("click", function () {
+      var last = viewings[viewings.length - 1];
+      viewings.push({ date: "", from: last ? last.from : "13:00", to: last ? last.to : "14:00" });
+      dirty = true; renderViewings();
+      var inputs = $$("#viewing-rows input[type=date]"); if (inputs.length) inputs[inputs.length - 1].focus();
+    });
 
     /* حفظ */
     form.addEventListener("input", function () { dirty = true; });
@@ -702,7 +765,9 @@
         size: f.size.value, land: f.land.value, rooms: f.rooms.value, baths: f.baths.value, floor: f.floor.value,
         totalFloors: f.totalFloors.value, year: f.year.value, finish: f.finish.value, direction: f.direction.value,
         ownership: f.ownership.value, furnished: f.furnished.checked, features: features.slice(), images: images.slice(),
-        agent: f.agent.value, status: f.status.value, featured: f.featured.checked
+        agent: f.agent.value, status: f.status.value, featured: f.featured.checked,
+        deposit: f.deposit.value, advanceMonths: f.advanceMonths.value,
+        viewings: viewings.filter(function (v) { return v.date || v.from || v.to; }), viewingNote: f.viewingNote.value, floorplan: floorplan
       };
     }
     form.addEventListener("submit", function (ev) {
@@ -812,7 +877,7 @@
       (state.agents.length ? '<div class="agent-grid">' + state.agents.map(function (a) {
         var n = state.listings.filter(function (l) { return l.agent === a.id; }).length;
         return '<article class="agent-card">' +
-          '<div class="agent"><span class="avatar" aria-hidden="true">' + esc(initials(a.name)) + "</span><div><strong>" + esc(a.name) + "</strong><span>" + esc(a.role || "") + "</span></div></div>" +
+          '<div class="agent">' + (a.photo ? '<img class="avatar avatar-photo" src="' + esc(imgSrc(a.photo)) + '" alt="">' : '<span class="avatar" aria-hidden="true">' + esc(initials(a.name)) + "</span>") + "<div><strong>" + esc(a.name) + "</strong><span>" + esc(a.role || "") + "</span></div></div>" +
           '<ul class="agent-meta">' +
             "<li>" + icon("pin") + "<span>" + esc((a.govs || []).map(govName).join("، ") || "كل المحافظات") + "</span></li>" +
             (a.phone ? "<li>" + icon("phone") + '<bdi dir="ltr">' + esc(a.phone) + "</bdi></li>" : "") +
@@ -842,11 +907,13 @@
   }
 
   function agentDialog(a) {
-    a = a || { name: "", role: "", languages: "العربية", phone: "", whatsapp: "", email: "", govs: [] };
+    a = a || { name: "", role: "", languages: "العربية", phone: "", whatsapp: "", email: "", govs: [], photo: "" };
+    var photo = a.photo || "", photoBusy = false;
     modalRoot.innerHTML =
       '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ag-title"><form class="modal-card wide" id="agent-form" novalidate>' +
         '<h2 id="ag-title">' + (a.id ? "تعديل الوسيط" : "إضافة وسيط") + "</h2>" +
         '<div class="form-grid">' +
+          '<div class="field span-2"><span class="label">الصورة (اختياري)</span><div class="agent-photo-row" id="agent-photo"></div></div>' +
           field("name", "الاسم", '<input id="f-name" name="name" maxlength="80" value="' + esc(a.name) + '">') +
           field("role", "المسمى الوظيفي", '<input id="f-role" name="role" maxlength="80" value="' + esc(a.role) + '" placeholder="وسيط عقاري">') +
           field("phone", "الهاتف (اختياري)", '<input id="f-phone" name="phone" dir="ltr" maxlength="30" value="' + esc(a.phone) + '" placeholder="+963 9xx xxx xxx">') +
@@ -863,14 +930,31 @@
         '<div class="modal-actions"><button type="submit" class="btn btn-primary">حفظ</button><button type="button" class="btn btn-ghost" data-cancel>إلغاء</button></div>' +
       "</form></div>";
     var form = $("#agent-form");
+    function renderPhoto() {
+      $("#agent-photo").innerHTML =
+        (photo ? '<img class="avatar avatar-photo" src="' + esc(imgSrc(photo)) + '" alt="">' : '<span class="avatar" aria-hidden="true">' + esc(initials(form.elements.name.value || a.name || "؟")) + "</span>") +
+        (photoBusy ? '<span class="muted small">جارٍ الرفع…</span>' :
+          '<label class="btn btn-ghost btn-sm">' + icon("image") + (photo ? "تغيير الصورة" : "رفع صورة") + '<input type="file" id="agent-photo-input" accept="image/jpeg,image/png,image/webp,image/*" hidden></label>' +
+          (photo ? '<button type="button" class="btn btn-ghost btn-sm" id="agent-photo-del">' + icon("trash") + "إزالة</button>" : ""));
+      var inp = $("#agent-photo-input");
+      if (inp) inp.addEventListener("change", function () {
+        var f = this.files && this.files[0]; if (!f) return;
+        photoBusy = true; renderPhoto();
+        uploadOne(f, 600).then(function (p) { photo = p; }).catch(fail).then(function () { photoBusy = false; renderPhoto(); });
+      });
+      var del = $("#agent-photo-del");
+      if (del) del.addEventListener("click", function () { photo = ""; renderPhoto(); });
+    }
+    renderPhoto();
     $("#f-name").focus();
     function close() { modalRoot.innerHTML = ""; }
     $("[data-cancel]", form).addEventListener("click", close);
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      if (photoBusy) { toast("انتظر حتى ينتهي رفع الصورة", true); return; }
       var body = {
         name: form.elements.name.value, role: form.elements.role.value, phone: form.elements.phone.value, whatsapp: form.elements.whatsapp.value,
-        email: form.elements.email.value, languages: form.elements.languages.value,
+        email: form.elements.email.value, languages: form.elements.languages.value, photo: photo,
         govs: $$('input[name="govs"]:checked', form).map(function (c) { return c.value; })
       };
       api(a.id ? "PUT" : "POST", "/admin/agents" + (a.id ? "/" + a.id : ""), body).then(function (d) {

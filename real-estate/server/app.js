@@ -102,11 +102,15 @@ function createApp(options) {
     return rest;
   }
   function publicAgent(a) {
-    return { id: a.id, name: a.name, role: a.role, govs: a.govs, languages: a.languages, phone: a.phone || "", whatsapp: a.whatsapp || "" };
+    return { id: a.id, name: a.name, role: a.role, govs: a.govs, languages: a.languages, phone: a.phone || "", whatsapp: a.whatsapp || "", photo: a.photo || "" };
   }
   function referencedImages() {
     const set = new Set();
-    store.list("listings").forEach((l) => (l.images || []).forEach((i) => set.add(i)));
+    store.list("listings").forEach((l) => {
+      (l.images || []).forEach((i) => set.add(i));
+      if (l.floorplan) set.add(l.floorplan);
+    });
+    store.list("agents").forEach((a) => { if (a.photo) set.add(a.photo); });
     return set;
   }
   function deleteUnusedUploads(candidates) {
@@ -206,7 +210,7 @@ function createApp(options) {
     const row = Object.assign({ id: old.id, date: old.date, createdAt: old.createdAt }, v.value, { updatedAt: new Date().toISOString() });
     const all = store.list("listings").map((x) => (x.id === old.id ? row : x));
     store.write("listings", all);
-    deleteUnusedUploads(old.images || []);
+    deleteUnusedUploads((old.images || []).concat(old.floorplan || []));
     res.json({ listing: row });
   });
   admin.patch("/listings/:id", (req, res) => {
@@ -226,7 +230,7 @@ function createApp(options) {
     const old = store.get("listings", req.params.id);
     if (!old) return res.status(404).json({ error: "العقار غير موجود" });
     store.remove("listings", old.id);
-    deleteUnusedUploads(old.images || []);
+    deleteUnusedUploads((old.images || []).concat(old.floorplan || []));
     res.json({ ok: true });
   });
 
@@ -259,15 +263,20 @@ function createApp(options) {
   });
   admin.put("/agents/:id", (req, res) => {
     if (!store.get("agents", req.params.id)) return res.status(404).json({ error: "الوسيط غير موجود" });
+    const old = store.get("agents", req.params.id);
     const v = validateAgent(req.body);
     if (!v.ok) return bad(res, v.errors);
-    res.json({ agent: store.update("agents", req.params.id, v.value) });
+    const row = store.update("agents", req.params.id, v.value);
+    if (old.photo) deleteUnusedUploads([old.photo]);
+    res.json({ agent: row });
   });
   admin.delete("/agents/:id", (req, res) => {
     const id = Number(req.params.id);
     const n = store.list("listings").filter((l) => l.agent === id).length;
     if (n) return res.status(409).json({ error: "هذا الوسيط مسؤول عن " + n + " عقار. انقلها إلى وسيط آخر أولاً." });
+    const old = store.get("agents", id);
     if (!store.remove("agents", id)) return res.status(404).json({ error: "الوسيط غير موجود" });
+    if (old && old.photo) deleteUnusedUploads([old.photo]);
     res.json({ ok: true });
   });
 

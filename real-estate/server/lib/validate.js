@@ -4,6 +4,15 @@ const { reference } = require("./seed");
 
 const STATUSES = ["published", "draft", "sold", "rented"];
 const IMAGE_RE = /^(uploads\/[a-f0-9]{24}\.(jpg|png|webp)|[a-z0-9-]{1,40})$/;
+const UPLOAD_RE = /^uploads\/[a-f0-9]{24}\.(jpg|png|webp)$/;
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+function validDate(s) {
+  const m = DATE_RE.exec(s);
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
 
 function str(v, max) {
   if (v == null) return "";
@@ -49,6 +58,14 @@ function validateListing(input, ctx) {
   out.currency = input.currency === "SYP" ? "SYP" : "USD";
   if (out.deal === "rent") out.rentPeriod = input.rentPeriod === "year" ? "year" : "month";
   out.negotiable = bool(input.negotiable);
+  if (out.deal === "rent") {
+    const dep = num(input.deposit);
+    if (dep !== null && (isNaN(dep) || dep < 0 || dep > 1e13)) e.deposit = "مبلغ التأمين غير صحيح";
+    else if (dep) out.deposit = dep;
+    const adv = num(input.advanceMonths);
+    if (adv !== null && (isNaN(adv) || adv < 0 || adv > 24 || !Number.isInteger(adv))) e.advanceMonths = "عدد الأشهر غير صحيح";
+    else if (adv) out.advanceMonths = adv;
+  }
 
   out.size = num(input.size);
   if (!(out.size > 0) || out.size > 1e7) e.size = "أدخل المساحة بالمتر المربع";
@@ -79,6 +96,22 @@ function validateListing(input, ctx) {
 
   out.description = str(input.description, 5000);
 
+  // مواعيد المعاينة: حتى 6 مواعيد، لكل منها تاريخ ووقت بداية ونهاية
+  const views = Array.isArray(input.viewings) ? input.viewings.slice(0, 6) : [];
+  out.viewings = [];
+  views.forEach((v) => {
+    v = v || {};
+    const date = str(v.date, 10), from = str(v.from, 5), to = str(v.to, 5);
+    if (!date && !from && !to) return;
+    if (!validDate(date) || !TIME_RE.test(from) || !TIME_RE.test(to) || to <= from) { e.viewings = "تحقق من تاريخ المعاينة ووقتها (وقت النهاية بعد وقت البداية)"; return; }
+    out.viewings.push({ date, from, to });
+  });
+  out.viewings.sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from));
+  out.viewingNote = str(input.viewingNote, 300);
+
+  const plan = str(input.floorplan, 80);
+  out.floorplan = IMAGE_RE.test(plan) ? plan : "";
+
   const imgs = Array.isArray(input.images) ? input.images : [];
   out.images = [...new Set(imgs.map((x) => String(x)).filter((x) => IMAGE_RE.test(x)))].slice(0, 30);
   if (out.status === "published" && !out.images.length) e.images = "أضف صورة واحدة على الأقل قبل النشر";
@@ -100,7 +133,8 @@ function validateAgent(input) {
     phone: str(input.phone, 30),
     whatsapp: str(input.whatsapp, 20).replace(/\D/g, ""),
     email: str(input.email, 120),
-    govs: (Array.isArray(input.govs) ? input.govs : []).filter((id) => govById(id))
+    govs: (Array.isArray(input.govs) ? input.govs : []).filter((id) => govById(id)),
+    photo: UPLOAD_RE.test(str(input.photo, 80)) ? str(input.photo, 80) : ""
   };
   if (out.name.length < 2) e.name = "اكتب اسم الوسيط";
   if (out.email && !EMAIL_RE.test(out.email)) e.email = "البريد الإلكتروني غير صحيح";

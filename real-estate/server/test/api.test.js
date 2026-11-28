@@ -208,6 +208,39 @@ test("security headers, redirects and robots", async () => {
   assert.strictEqual(adminApi.headers.get("cache-control"), "no-store");
 });
 
+test("viewings, rent terms, floor plan and agent photo", async () => {
+  const base1 = { deal: "rent", type: "apartment", title: "شقة للمعاينة", gov: "damascus", place: "المزة", price: 400, size: 90, status: "draft" };
+  let r = await call("POST", "/api/admin/listings", Object.assign({}, base1, { viewings: [{ date: "2026-02-30", from: "13:00", to: "14:00" }] }));
+  assert.strictEqual(r.status, 400, "impossible date is refused");
+  assert.ok(r.data.errors.viewings);
+  r = await call("POST", "/api/admin/listings", Object.assign({}, base1, { viewings: [{ date: "2026-12-05", from: "15:00", to: "14:00" }] }));
+  assert.strictEqual(r.status, 400, "end before start is refused");
+  r = await call("POST", "/api/admin/listings", Object.assign({}, base1, {
+    viewings: [{ date: "2026-12-12", from: "11:00", to: "12:00" }, { date: "2026-12-05", from: "13:00", to: "14:00" }, { date: "", from: "", to: "" }],
+    viewingNote: "أهلاً بك", deposit: 400, advanceMonths: 3, floorplan: "../../etc/passwd"
+  }));
+  assert.strictEqual(r.status, 201);
+  const l = r.data.listing;
+  assert.deepStrictEqual(l.viewings.map((v) => v.date), ["2026-12-05", "2026-12-12"], "sorted, empty rows dropped");
+  assert.strictEqual(l.deposit, 400);
+  assert.strictEqual(l.advanceMonths, 3);
+  assert.strictEqual(l.floorplan, "", "invalid floor plan path is dropped");
+  r = await call("PUT", "/api/admin/listings/" + l.id, Object.assign({}, l, { deal: "sale" }));
+  assert.ok(!("deposit" in r.data.listing) && !("advanceMonths" in r.data.listing), "rent terms only for rent");
+  await call("DELETE", "/api/admin/listings/" + l.id);
+
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
+  const photo = (await call("POST", "/api/admin/uploads", jpg, { "Content-Type": "image/jpeg" })).data.path;
+  r = await call("POST", "/api/admin/agents", { name: "وسيط تجريبي", photo });
+  assert.strictEqual(r.data.agent.photo, photo);
+  const pubAgent = (await call("GET", "/api/public/data")).data.agents.find((a) => a.id === r.data.agent.id);
+  assert.strictEqual(pubAgent.photo, photo);
+  r = await call("PUT", "/api/admin/agents/" + r.data.agent.id, Object.assign({}, r.data.agent, { photo: "" }));
+  await new Promise((res) => setTimeout(res, 50));
+  assert.ok(!fs.existsSync(path.join(tmp, "uploads", path.basename(photo))), "replaced agent photo is removed");
+  await call("DELETE", "/api/admin/agents/" + r.data.agent.id);
+});
+
 test("map page and its data are served", async () => {
   const page = await fetch(base + "/map.html");
   assert.strictEqual(page.status, 200);

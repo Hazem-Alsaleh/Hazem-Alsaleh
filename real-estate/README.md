@@ -20,6 +20,24 @@ En arabisk nettside for salg og utleie av boliger i alle Syrias 14 provinser. Te
 | `data/` | Opprettes ved første start. Her lagres boliger, meglere, innstillinger, henvendelser og brukere (JSON-filer). Ikke i git. |
 | `uploads/` | Bilder lastet opp fra panelet. Ikke i git. |
 
+## Boligannonsen (`property.html`)
+
+Annonsen følger samme rekkefølge som boligannonsene på FINN:
+
+1. Stort bilde med knapp tilbake og deling.
+2. Knappene «الصور» (alle bildene), «المخطط» (plantegning, hvis lagt inn) og «الخريطة».
+3. Område som overskrift (for eksempel «المزة، دمشق»), deretter annonsens tittel.
+4. Megleren med bilde og telefon.
+5. Pris med pris per m², om prisen kan forhandles, og at kjøperen ikke betaler meglerhonorar. For utleie vises i stedet forskudd, depositum og om boligen er møblert. Under står regelen for meglerhonorar med lenke til «حقوقك وواجباتك».
+6. «معلومات أساسية» med «عرض المزيد».
+7. «المزايا» (fasiliteter).
+8. «عن العقار» med «عرض المزيد».
+9. «مواعيد المعاينة»: visningstider med «أضف إلى التقويم» (kalenderfil) og knapp for å melde seg på visning. Uten faste tider kan kunden be om en tid.
+10. «الموقع»: kart over området (omtrentlig plassering) og «عن المنطقة» med soloppgang og solnedgang om sommeren og vinteren, og nærmeste byer og bydeler.
+11. «لديك سؤال عن العقار؟»: megleren med knapper for å ringe, sende melding og se meglerne i provinsen.
+
+Kartet i annonsen lastes først når kunden blar ned til det, så toppen av siden laster like raskt som før.
+
 ## Kartet over Syria (`map.html`)
 
 Kartet ligger i menyen som «خريطة سوريا», mellom «الوسطاء» og «اتصل بنا». Det er bare på arabisk.
@@ -64,10 +82,13 @@ Første gang serveren starter, kopieres eksempelboligene, meglerne og innstillin
 - **Legg inn og rediger bolig:**
   - Alle feltene som vises på nettsiden: provins og by eller bydel, pris i USD eller SYP, månedlig eller årlig leie, areal, rom, etasje, standard (الإكساء), retning, eierform (طابو أخضر o.l.), møblert, fasiliteter og megler.
   - Bilder lastes opp fra PC eller mobil og forminskes automatisk før opplasting. Det første bildet er hovedbildet, og rekkefølgen kan endres.
+  - Plantegning (valgfritt): vises under knappen «المخطط» i annonsen.
+  - Visningstider (valgfritt): opptil seks, med dato og fra–til, og en kort tekst. Tider som har passert, skjules automatisk på nettsiden.
+  - For utleie: forskudd (antall måneder) og depositum (التأمين).
   - En bolig kan ikke publiseres uten minst ett bilde.
   - Du blir advart hvis du prøver å forlate siden med endringer som ikke er lagret.
 - **Henvendelser:** alle skjemaene på nettsiden lagres her: verdivurdering, visning, «selg boligen din» og kontakt. Du kan ringe eller åpne WhatsApp direkte, endre status (ny / under behandling / ferdig) og slette. Antall nye vises i menyen og oppdateres hvert minutt. Hver henvendelse viser også om e-postvarselet ble sendt.
-- **Meglere:** legg til, endre og slett. Hver megler kan ha eget telefonnummer og WhatsApp. Ellers brukes firmaets nummer. Meglerens e-post vises ikke på nettsiden, men brukes til varsel om visninger.
+- **Meglere:** legg til, endre og slett. Hver megler kan ha bilde, eget telefonnummer og WhatsApp. Ellers brukes firmaets nummer. Meglerens e-post vises ikke på nettsiden, men brukes til varsel om visninger.
 - **Innstillinger:**
   - Firmanavn, slagord, telefon, WhatsApp, e-post, adresse, åpningstider, kontorer og sosiale medier.
   - E-postvarsel: hvem som skal få e-post ved nye henvendelser, og en knapp for å sende en test-e-post.

@@ -303,7 +303,7 @@ window.onSiteReady(function () {
     if (!list.length) return "";
     return '<h3 class="atlas-h3">الوسيط في ' + esc(govData(govId).name) + "</h3>" + list.slice(0, 2).map(function (a) {
       var msg = "مرحباً، أريد التواصل مع الوسيط " + a.name + " بخصوص عقار في " + govData(govId).name;
-      return '<div class="atlas-agent"><span class="avatar" aria-hidden="true">' + esc(S.initials(a.name)) + "</span>" +
+      return '<div class="atlas-agent">' + S.avatarHTML(a) +
         "<span class=\"atlas-agent-text\"><strong>" + esc(a.name) + "</strong><small>" + esc(a.role || "") + "</small></span>" +
         '<a class="icon-btn" href="' + S.telLink(a.phone) + '" aria-label="اتصال بـ' + esc(a.name) + '">' + S.icon("phone") + "</a>" +
         '<a class="icon-btn atlas-wa" href="' + S.waLink(msg, a.whatsapp) + '" target="_blank" rel="noopener" aria-label="واتساب ' + esc(a.name) + '">' + S.icon("chat") + "</a></div>";

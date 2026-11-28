@@ -550,6 +550,16 @@
             field("gov", "المحافظة", '<select id="f-gov" name="gov">' + options(ref.governorates.map(function (x) { return [x.id, x.name]; }), l.gov, "اختر المحافظة") + "</select>") +
             '<div class="field" data-field="place"><label for="f-place" id="f-place-label">' + (g ? g.placeLabel : "المدينة / الحي") + '</label><select id="f-place" name="place"></select></div>' +
             field("district", "المنطقة أو الشارع (اختياري)", '<input id="f-district" name="district" maxlength="60" value="' + esc(l.district || "") + '" placeholder="مثال: فيلات غربية">', "span-2") +
+            '<div class="field span-2" data-field="lat"><span class="label">الموقع على الخريطة</span>' +
+              '<p class="muted small" style="margin:0">اضغط على الخريطة في مكان العقار بالضبط، أو اسحب العلامة. يمكنك التكبير لرؤية الشوارع والأبنية.</p>' +
+              '<div class="loc-map" id="loc-map"><p class="muted small">جارٍ تحميل الخريطة…</p></div>' +
+              '<div class="loc-tools"><span class="loc-read" id="loc-read"></span>' +
+                '<button type="button" class="btn btn-ghost btn-sm" id="loc-me">' + icon("pin") + "استخدم موقعي الحالي</button>" +
+                '<button type="button" class="btn btn-ghost btn-sm" id="loc-clear">' + icon("trash") + "إزالة الموقع</button></div>" +
+              '<p class="loc-warn" id="loc-warn" hidden></p>' +
+              '<label class="check"><input type="checkbox" name="exactLocation"' + (l.exactLocation ? " checked" : "") + "> أظهر الموقع الدقيق للزوار</label>" +
+              '<p class="muted small" style="margin:0">إذا لم تختر ذلك يرى الزوار منطقة تقريبية بقطر نصف كيلومتر تقريباً، ولا يُرسَل الموقع الدقيق إلى المتصفح.</p>' +
+            "</div>" +
           "</div></section>" +
 
           '<section class="panel"><h2>السعر</h2><div class="form-grid">' +
@@ -706,6 +716,103 @@
     }
     renderImages();
 
+    /* الموقع على الخريطة */
+    var pos = typeof l.lat === "number" ? { lat: l.lat, lng: l.lng } : null;
+    var locMap = null, locMarker = null, mapData = null;
+    function inRing(la, lo, ring) {
+      var c = false;
+      for (var a = 0, b = ring.length - 1; a < ring.length; b = a++) {
+        var p = ring[a], q = ring[b];
+        if ((p[0] > la) !== (q[0] > la) && lo < (q[1] - p[1]) * (la - p[0]) / (q[0] - p[0]) + p[1]) c = !c;
+      }
+      return c;
+    }
+    function govAt(la, lo) {
+      if (!mapData) return null;
+      for (var k = 0; k < mapData.govs.length; k++) {
+        var gg = mapData.govs[k];
+        if (gg.geom.some(function (poly) { return inRing(la, lo, poly[0]) && !poly.slice(1).some(function (h) { return inRing(la, lo, h); }); })) return gg;
+      }
+      return null;
+    }
+    function locRead() {
+      $("#loc-read").innerHTML = pos ? icon("pin") + '<bdi dir="ltr">' + pos.lat.toFixed(5) + ", " + pos.lng.toFixed(5) + "</bdi>" : "لم يُحدَّد الموقع بعد";
+      $("#loc-clear").hidden = !pos;
+      var warn = $("#loc-warn"), sel = form.elements.gov.value, at = pos && govAt(pos.lat, pos.lng);
+      if (pos && sel && at && at.id !== sel) { warn.hidden = false; warn.textContent = "تنبيه: الموقع المحدد يقع في محافظة " + at.name + "، لا في المحافظة المختارة."; }
+      else if (pos && mapData && !at) { warn.hidden = false; warn.textContent = "تنبيه: الموقع المحدد خارج حدود سوريا."; }
+      else warn.hidden = true;
+    }
+    var PIN = function () { return L.divIcon({ className: "loc-pin", html: "<span>" + icon("home") + "</span>", iconSize: [0, 0] }); };
+    function setPos(latlng, pan) {
+      pos = { lat: Math.round(latlng.lat * 1e6) / 1e6, lng: Math.round(latlng.lng * 1e6) / 1e6 };
+      dirty = true;
+      if (!locMarker) {
+        locMarker = L.marker([pos.lat, pos.lng], { draggable: true, icon: PIN(), keyboard: true, title: "موقع العقار" }).addTo(locMap);
+        locMarker.on("dragend", function () { setPos(locMarker.getLatLng()); });
+      } else locMarker.setLatLng([pos.lat, pos.lng]);
+      if (pan) locMap.setView([pos.lat, pos.lng], Math.max(locMap.getZoom(), 16));
+      locRead();
+    }
+    function placeCenter() {
+      if (!mapData) return null;
+      var gid = form.elements.gov.value, pl = form.elements.place.value;
+      var sp = (mapData.sitePlaces[gid] || {})[pl];
+      if (sp) return { at: sp, z: 15 };
+      for (var k = 0; k < mapData.govs.length; k++) if (mapData.govs[k].id === gid) return { at: mapData.govs[k].center, z: 10 };
+      return null;
+    }
+    function initLocMap() {
+      if (!$("#loc-map")) return;
+      $("#loc-map").innerHTML = "";
+      locMap = L.map($("#loc-map"), { scrollWheelZoom: false, zoomSnap: 0.5, minZoom: 6, maxZoom: 19 });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(locMap);
+      locMap.attributionControl.setPrefix(false);
+      var c = placeCenter();
+      if (pos) locMap.setView([pos.lat, pos.lng], 16);
+      else if (c) locMap.setView(c.at, c.z);
+      else locMap.setView([34.8, 38.5], 6.5);
+      if (pos) { var p0 = pos; locMarker = null; setPos(L.latLng(p0.lat, p0.lng)); dirty = false; }
+      locMap.on("click", function (ev) { setPos(ev.latlng); });
+      locRead();
+    }
+    function loadLeaflet() {
+      if (window.L) return Promise.resolve();
+      if (!document.querySelector('link[href="../assets/vendor/leaflet/leaflet.css"]')) {
+        var k = document.createElement("link"); k.rel = "stylesheet"; k.href = "../assets/vendor/leaflet/leaflet.css"; document.head.appendChild(k);
+      }
+      return new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = "../assets/vendor/leaflet/leaflet.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    }
+    Promise.all([loadLeaflet(), fetch("../assets/map/syria.json").then(function (r) { return r.json(); }).catch(function () { return null; })])
+      .then(function (res) { mapData = res[1]; initLocMap(); })
+      .catch(function () { $("#loc-map").innerHTML = '<p class="muted small">تعذّر تحميل الخريطة.</p>'; });
+    form.elements.place.addEventListener("change", function () {
+      if (!locMap || pos) { locRead(); return; }
+      var c = placeCenter(); if (c) locMap.setView(c.at, c.z);
+    });
+    form.elements.gov.addEventListener("change", function () {
+      if (!locMap) return;
+      if (!pos) { var c = placeCenter(); if (c) locMap.setView(c.at, c.z); }
+      locRead();
+    });
+    $("#loc-clear").addEventListener("click", function () {
+      pos = null; dirty = true;
+      if (locMarker) { locMap.removeLayer(locMarker); locMarker = null; }
+      locRead();
+    });
+    $("#loc-me").addEventListener("click", function () {
+      if (!navigator.geolocation) { toast("المتصفح لا يدعم تحديد الموقع", true); return; }
+      var btn = this; btn.disabled = true;
+      navigator.geolocation.getCurrentPosition(function (p) {
+        btn.disabled = false;
+        if (locMap) setPos(L.latLng(p.coords.latitude, p.coords.longitude), true);
+        if (p.coords.accuracy > 60) toast("دقة الموقع حوالي " + Math.round(p.coords.accuracy) + " م. اسحب العلامة إلى المكان الصحيح إن لزم.");
+      }, function () { btn.disabled = false; toast("تعذّر تحديد موقعك. اسمح للمتصفح باستخدام الموقع أو اختر المكان يدوياً.", true); },
+      { enableHighAccuracy: true, timeout: 15000 });
+    });
+
     /* المخطط */
     var floorplan = l.floorplan || "";
     var planBusy = false;
@@ -767,7 +874,8 @@
         ownership: f.ownership.value, furnished: f.furnished.checked, features: features.slice(), images: images.slice(),
         agent: f.agent.value, status: f.status.value, featured: f.featured.checked,
         deposit: f.deposit.value, advanceMonths: f.advanceMonths.value,
-        viewings: viewings.filter(function (v) { return v.date || v.from || v.to; }), viewingNote: f.viewingNote.value, floorplan: floorplan
+        viewings: viewings.filter(function (v) { return v.date || v.from || v.to; }), viewingNote: f.viewingNote.value, floorplan: floorplan,
+        lat: pos ? pos.lat : "", lng: pos ? pos.lng : "", exactLocation: f.exactLocation.checked
       };
     }
     form.addEventListener("submit", function (ev) {

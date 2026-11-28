@@ -241,6 +241,29 @@ test("viewings, rent terms, floor plan and agent photo", async () => {
   await call("DELETE", "/api/admin/agents/" + r.data.agent.id);
 });
 
+test("exact position is only public when the agent allows it", async () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
+  const img = (await call("POST", "/api/admin/uploads", jpg, { "Content-Type": "image/jpeg" })).data.path;
+  const base1 = { deal: "sale", type: "apartment", title: "شقة بموقع", gov: "damascus", place: "المزة", price: 1000, size: 90, status: "published", images: [img] };
+  let r = await call("POST", "/api/admin/listings", Object.assign({}, base1, { lat: 48.85, lng: 2.35 }));
+  assert.strictEqual(r.status, 400, "outside Syria is refused");
+  r = await call("POST", "/api/admin/listings", Object.assign({}, base1, { lat: 33.503812, lng: 36.256123, exactLocation: false }));
+  assert.strictEqual(r.status, 201);
+  const hidden = r.data.listing;
+  assert.strictEqual(hidden.lat, 33.503812, "admin keeps the exact position");
+  let pub = (await call("GET", "/api/public/data")).data.listings.find((x) => x.id === hidden.id);
+  assert.notStrictEqual(pub.lat, 33.503812);
+  assert.ok(Math.abs(pub.lat - 33.503812) < 0.003 && Math.abs(pub.lng - 36.256123) < 0.003, "public position is near, not exact");
+  r = await call("PUT", "/api/admin/listings/" + hidden.id, Object.assign({}, hidden, { exactLocation: true }));
+  pub = (await call("GET", "/api/public/data")).data.listings.find((x) => x.id === hidden.id);
+  assert.strictEqual(pub.lat, 33.503812);
+  assert.strictEqual(pub.lng, 36.256123);
+  const page = await fetch(base + "/admin/");
+  assert.match(page.headers.get("permissions-policy"), /geolocation=\(self\)/);
+  assert.match((await fetch(base + "/")).headers.get("permissions-policy"), /geolocation=\(\)/);
+  await call("DELETE", "/api/admin/listings/" + hidden.id);
+});
+
 test("map page and its data are served", async () => {
   const page = await fetch(base + "/map.html");
   assert.strictEqual(page.status, 200);

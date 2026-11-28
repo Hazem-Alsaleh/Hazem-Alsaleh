@@ -1085,6 +1085,8 @@ main:focus { outline: none; }
 }
 .pv-map-pin span::after { content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #e76f51; border-bottom: 0; }
 .pv-map-pin .icon { width: 22px; height: 22px; }
+.pv-open { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.pv-open .pv-chip { min-height: 42px; font-size: 0.92rem; }
 .pv-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 2.25rem; }
 .pv-link { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; color: var(--brand-text); }
 .pv-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }

@@ -53,6 +53,14 @@ function validateListing(input, ctx) {
   if (g && !g.places.includes(out.place)) e.place = g.id === "damascus" ? "اختر الحي" : "اختر المدينة أو البلدة";
   out.district = str(input.district, 60);
 
+  // posisjon på kartet (valgfri): innenfor Syria; vises nøyaktig bare når exactLocation er på
+  const lat = num(input.lat), lng = num(input.lng);
+  if (lat !== null || lng !== null) {
+    if (lat === null || lng === null || isNaN(lat) || isNaN(lng) || lat < 32.2 || lat > 37.4 || lng < 35.5 || lng > 42.5) e.lat = "اختر موقعاً داخل سوريا على الخريطة";
+    else { out.lat = Math.round(lat * 1e6) / 1e6; out.lng = Math.round(lng * 1e6) / 1e6; }
+  }
+  out.exactLocation = bool(input.exactLocation);
+
   out.price = num(input.price);
   if (!(out.price > 0) || out.price > 1e13) e.price = "أدخل سعراً صحيحاً";
   out.currency = input.currency === "SYP" ? "SYP" : "USD";

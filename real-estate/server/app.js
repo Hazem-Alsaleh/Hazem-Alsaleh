@@ -19,7 +19,8 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   // satellittbilder på kartsiden (map.html)
-  "img-src 'self' data: blob: https://wmts.terrascope.be https://tiles.maps.eox.at",
+  // og gatekart fra OpenStreetMap (kartene og plasseringen i panelet)
+  "img-src 'self' data: blob: https://wmts.terrascope.be https://tiles.maps.eox.at https://tile.openstreetmap.org",
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -69,7 +70,8 @@ function createApp(options) {
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Content-Security-Policy", CSP);
     res.setHeader("X-Frame-Options", "DENY");
-    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    // panelet kan bruke posisjonen til mobilen for å plassere en bolig
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=" + (req.path.startsWith("/admin") ? "(self)" : "()") + ", payment=()");
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
     if (req.secure) res.setHeader("Strict-Transport-Security", "max-age=15552000");
     // bak en proxy uten TRUST_PROXY ser alle besøkende ut til å ha samme IP (påvirker grensene for innlogging og skjemaer)
@@ -99,6 +101,12 @@ function createApp(options) {
 
   function publicListing(l) {
     const { status, createdAt, updatedAt, ...rest } = l;
+    // uten «vis nøyaktig sted» sendes bare et område (omtrent 500 m), aldri de nøyaktige koordinatene
+    if (typeof rest.lat === "number" && !rest.exactLocation) {
+      rest.lat = Math.round(rest.lat / 0.005) * 0.005;
+      rest.lng = Math.round(rest.lng / 0.005) * 0.005;
+      rest.lat = Math.round(rest.lat * 1e4) / 1e4; rest.lng = Math.round(rest.lng * 1e4) / 1e4;
+    }
     return rest;
   }
   function publicAgent(a) {

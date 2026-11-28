@@ -90,6 +90,7 @@ window.onSiteReady(function () {
   function listingsAll() { return (window.LISTINGS || []).slice().sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }); }
   function byDeal(list) { return state.deal === "all" ? list : list.filter(function (l) { return l.deal === state.deal; }); }
   function coordOf(l) {
+    if (typeof l.lat === "number" && typeof l.lng === "number") return [l.lat, l.lng];
     var sp = DATA.sitePlaces[l.gov] || {};
     if (sp[l.place]) return sp[l.place];
     var g = govData(l.gov);
@@ -131,11 +132,18 @@ window.onSiteReady(function () {
   map.attributionControl.addAttribution("OCHA · Natural Earth · Leaflet");
   mapEl.setAttribute("aria-label", "خريطة سوريا");
   mapEl.classList.toggle("is-dark", dark);
-  [["context", 210], ["sat", 220], ["govs", 400], ["subs", 410], ["places", 420], ["labels", 450]].forEach(function (p) {
+  [["context", 210], ["streets", 215], ["sat", 220], ["govs", 400], ["subs", 410], ["places", 420], ["labels", 450]].forEach(function (p) {
     var pane = map.createPane(p[0]);
     pane.style.zIndex = p[1];
-    if (p[0] === "context" || p[0] === "sat" || p[0] === "labels") pane.style.pointerEvents = "none";
+    if (p[0] === "context" || p[0] === "streets" || p[0] === "sat" || p[0] === "labels") pane.style.pointerEvents = "none";
   });
+  /* gatekart (OpenStreetMap) når man zoomer inn i vanlig kartvisning */
+  var STREET_Z = 12;
+  var streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    pane: "streets", minZoom: STREET_Z, maxZoom: 19, maxNativeZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+  });
+  function streetMode() { return state.layer === "map" && map.getZoom() >= STREET_Z; }
   var placeRenderer = L.canvas({ pane: "places", padding: 0.3 });
   detail.addTo(map); pins.addTo(map); subLabels.addTo(map); placeLabels.addTo(map);
 
@@ -148,6 +156,10 @@ window.onSiteReady(function () {
     mapEl.classList.toggle("z-8", z >= 8);
     mapEl.classList.toggle("z-10", z >= 10);
     mapEl.classList.toggle("z-11", z >= 10.75);
+    var wasStreets = mapEl.classList.contains("is-streets");
+    mapEl.classList.toggle("is-streets", streetMode());
+    if (state.layer === "map" && !map.hasLayer(streets)) streets.addTo(map);
+    if (wasStreets !== streetMode() && DATA) { restyleGovs(); if (state.gov && GOVDATA[state.gov]) drawGovDetail(state.gov); }
     var showPins = z >= 8.25 || !!state.gov;
     if (showPins) { if (!map.hasLayer(pins)) pins.addTo(map); } else if (map.hasLayer(pins)) map.removeLayer(pins);
     mapEl.classList.toggle("has-pins", showPins);
@@ -157,7 +169,7 @@ window.onSiteReady(function () {
   function govStyle(id) {
     var n = govCounts(id).shown;
     var bin = n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4;
-    var sat = state.layer === "sat";
+    var sat = state.layer === "sat" || streetMode();
     var selected = state.gov === id, other = state.gov && !selected;
     return {
       pane: "govs", color: selected ? COL.select : sat ? "rgba(255,255,255,.9)" : COL.border,
@@ -245,7 +257,8 @@ window.onSiteReady(function () {
     detail.clearLayers(); subLabels.clearLayers(); placeLabels.clearLayers();
     var d = GOVDATA[id]; if (!d) return;
     var sat = state.layer === "sat";
-    detail.addLayer(L.polygon(govData(id).geom, { pane: "places", color: COL.select, weight: 3, fill: false, interactive: false }));
+    detail.addLayer(L.polygon(govData(id).geom, { pane: "subs", color: COL.select, weight: 3, fill: false, interactive: false }));
+    var streetsOn = streetMode();
     d.subs.forEach(function (s) {
       var sel = state.sub === s.id;
       var poly = L.polygon(s.geom, {
@@ -260,6 +273,7 @@ window.onSiteReady(function () {
         subLabels.addLayer(L.marker(s.center, { pane: "labels", interactive: false, keyboard: false,
           icon: L.divIcon({ className: "atlas-sub-label" + (sel ? " is-selected" : ""), html: "<span>" + esc(s.name) + "</span>", iconSize: [0, 0] }) }));
       }
+      if (streetsOn) return;
       s.places.forEach(function (p, i) {
         var k = p[3];
         var dot = L.circleMarker([p[1], p[2]], {
@@ -589,11 +603,14 @@ window.onSiteReady(function () {
           bounds: [[29.5, 30.9], [41, 46.4]], attribution: "ESA WorldCover 2021 · EOxCloudless" });
       }
       satImage.addTo(map); satTiles.addTo(map);
+      if (map.hasLayer(streets)) map.removeLayer(streets);
       if (contextLayer) map.removeLayer(contextLayer);
     } else {
       if (satImage) { map.removeLayer(satImage); map.removeLayer(satTiles); }
       if (contextLayer && !map.hasLayer(contextLayer)) contextLayer.addTo(map);
+      if (!map.hasLayer(streets)) streets.addTo(map);
     }
+    zoomClass();
     restyleGovs();
     if (state.gov && GOVDATA[state.gov]) drawGovDetail(state.gov);
     legend();

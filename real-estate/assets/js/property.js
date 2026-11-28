@@ -179,7 +179,8 @@ window.onSiteReady(function () {
     '<section class="pv-block" id="pv-location" aria-labelledby="pv-loc-h"><h2 id="pv-loc-h">الموقع</h2>' +
       '<a class="pv-place" id="pv-place" href="map.html' + (g ? "#" + g.id : "") + '">' + i("pin") + "<span>" + e(locText) + "</span></a>" +
       '<div class="pv-map" id="pv-map" role="img" aria-label="خريطة موقع العقار التقريبي في ' + e(locText) + '"><p class="pv-map-wait">جارٍ تحميل الخريطة…</p></div>' +
-      '<p class="pv-fine">الموقع على الخريطة تقريبي. نرسل لك العنوان الدقيق بعد تأكيد موعد المعاينة.</p>' +
+      '<p class="pv-fine" id="pv-loc-note">الموقع على الخريطة تقريبي. نرسل لك العنوان الدقيق بعد تأكيد موعد المعاينة.</p>' +
+      '<div class="pv-open" id="pv-open" hidden></div>' +
       '<div class="pv-row-head"><h2>عن المنطقة</h2><a class="pv-link" id="pv-explore" href="map.html' + (g ? "#" + g.id : "") + '">استكشف ' + i("arrow") + "</a></div>" +
       '<div class="pv-area" id="pv-area"></div>' +
     "</section>";
@@ -417,7 +418,9 @@ window.onSiteReady(function () {
       var govGeo = null;
       data.govs.forEach(function (x) { if (x.id === l.gov) govGeo = x; });
       if (!govGeo) throw new Error("gov");
-      var exact = (data.sitePlaces[l.gov] || {})[l.place];
+      var precise = typeof l.lat === "number" && typeof l.lng === "number";
+      var showExact = precise && !!l.exactLocation;
+      var exact = precise ? [l.lat, l.lng] : (data.sitePlaces[l.gov] || {})[l.place];
       var at = exact || govGeo.center;
 
       /* الناحية والمكان لرابط «استكشف» */
@@ -429,9 +432,30 @@ window.onSiteReady(function () {
       $("pv-explore").setAttribute("href", "map.html" + hash);
 
       mapEl.innerHTML = "";
-      var map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0.5, attributionControl: true, minZoom: 6, maxZoom: 16 });
+      var map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0.5, attributionControl: true, minZoom: 6, maxZoom: precise ? 19 : 16 });
       map.attributionControl.setPrefix('<a href="map.html' + hash + '">خريطة سوريا</a>');
       map.attributionControl.addAttribution("OCHA · Leaflet");
+
+      /* knapper for å åpne stedet i kartappen på mobilen */
+      var q = encodeURIComponent(l.title + " — " + locText);
+      var ll = at[0].toFixed(5) + "," + at[1].toFixed(5);
+      $("pv-open").innerHTML =
+        '<a class="pv-chip" href="https://maps.apple.com/?ll=' + ll + "&q=" + q + '" target="_blank" rel="noopener">' + i("map") + "افتح في خرائط Apple</a>" +
+        '<a class="pv-chip" href="https://www.google.com/maps/search/?api=1&query=' + ll + '" target="_blank" rel="noopener">' + i("map") + "افتح في خرائط Google</a>";
+      $("pv-open").hidden = false;
+      $("pv-loc-note").textContent = showExact ? "الموقع كما حدّده الوسيط على الخريطة."
+        : precise ? "يظهر الموقع ضمن دائرة تقريبية. نرسل لك العنوان الدقيق بعد تأكيد موعد المعاينة."
+        : "الموقع على الخريطة تقريبي. نرسل لك العنوان الدقيق بعد تأكيد موعد المعاينة.";
+
+      if (precise) {
+        /* gatekart rundt boligen */
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+        }).addTo(map);
+        if (showExact) L.marker(at, { keyboard: false, title: locText, icon: L.divIcon({ className: "pv-map-pin", html: "<span>" + i("home") + "</span>", iconSize: [0, 0] }) }).addTo(map);
+        else L.circle(at, { radius: 380, color: "#e76f51", weight: 2, fillColor: "#e76f51", fillOpacity: 0.16, interactive: false }).addTo(map);
+        map.setView(at, showExact ? 16 : 15);
+      } else {
       data.context.forEach(function (c) { L.polygon(c.geom, { color: "#d3dcdd", weight: 1, fillColor: "#eef1f1", fillOpacity: 1, interactive: false }).addTo(map); });
       data.govs.forEach(function (x) {
         L.polygon(x.geom, { color: "#ffffff", weight: 1.5, fillColor: x.id === l.gov ? "#f7fbfa" : "#e8eded", fillOpacity: 1, interactive: false }).addTo(map);
@@ -448,6 +472,7 @@ window.onSiteReady(function () {
       L.marker(at, { keyboard: false, title: locText, icon: L.divIcon({ className: "pv-map-pin", html: "<span>" + i("home") + "</span>", iconSize: [0, 0] }) }).addTo(map);
       if (exact) map.setView(at, l.gov === "damascus" ? 13 : 12);
       else map.fitBounds(L.polygon(govGeo.geom).getBounds(), { padding: [10, 10] });
+      }
 
       /* عن المنطقة */
       var y = new Date().getFullYear();

@@ -36,7 +36,9 @@ Annonsen følger samme rekkefølge som boligannonsene på FINN:
 10. «الموقع»: kart over området (omtrentlig plassering) og «عن المنطقة» med soloppgang og solnedgang om sommeren og vinteren, og nærmeste byer og bydeler.
 11. «لديك سؤال عن العقار؟»: megleren med knapper for å ringe, sende melding og se meglerne i provinsen.
 
-Kartet i annonsen lastes først når kunden blar ned til det, så toppen av siden laster like raskt som før.
+Kartet i annonsen lastes først når kunden blar ned til det, så toppen av siden laster like raskt som før. Under kartet er det knapper som åpner stedet i Apple Maps og Google Maps, slik at kunden kan få veibeskrivelse i appen på telefonen.
+
+**Hvorfor ikke Apple Maps direkte i siden?** Apple Maps på nettsider (MapKit JS) krever et betalt medlemskap i Apple Developer Program og en nøkkel som lages på serveren. Kartet bruker derfor OpenStreetMap, som har detaljerte gater med arabiske navn i syriske byer. Får firmaet et Apple-utviklerkonto, kan kartet byttes.
 
 ## Kartet over Syria (`map.html`)
 
@@ -49,13 +51,14 @@ Kartet ligger i menyen som «خريطة سوريا», mellom «الوسطاء» 
 - **«قمر صناعي»** viser satellittbilder. Standard er det lette kartet, som laster raskt også på trege nett.
 - Adressen oppdateres når du velger noe, så du kan dele en lenke direkte til en provins eller et sted, for eksempel `map.html#aleppo`.
 
-Boliger plasseres på kartet etter stedet de er lagt inn med (by eller bydel). 314 av de 317 stedene i listen har koordinater. Resten, og steder som legges til senere, vises midt i provinsen. Punktene for bydelene i Damaskus er omtrentlige.
+Har megleren plassert boligen på kartet, vises den der (nøyaktig eller som område, se over). Når man zoomer inn, vises gatekart fra OpenStreetMap under provinsene. Ellers plasseres boligen etter stedet den er lagt inn med (by eller bydel). 314 av de 317 stedene i listen har koordinater. Resten, og steder som legges til senere, vises midt i provinsen. Punktene for bydelene i Damaskus er omtrentlige.
 
 **Kilder** (vises under «مصادر الخريطة» på kartet, og må beholdes):
 - Grenser for provinser og underdistrikter: OCHA COD-AB, CC BY 3.0 IGO
 - Byer og landsbyer: OCHA, OpenSyria og GeoNames, CC BY
 - Nabolandene: Natural Earth
 - Satellittbilder: EOxCloudless 2016 (oversiktsbildet i `assets/map/`) og ESA WorldCover 2021, CC BY 4.0. De detaljerte satellittbildene hentes fra `wmts.terrascope.be` og `tiles.maps.eox.at`, som derfor er tillatt i sikkerhetsreglene for bilder.
+- Gatekart: OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL), hentet fra `tile.openstreetmap.org`, som er tillatt i sikkerhetsreglene for bilder. OpenStreetMap-serverne er gratis, men drives av frivillige og er ikke laget for nettsteder med mye trafikk. Får siden mange besøkende, bør dere bytte til en kartleverandør med avtale (for eksempel MapTiler eller Apple MapKit JS). Da er det bare adressen til kartbildene som må endres.
 - Kartbiblioteket Leaflet 1.9.4 (BSD-lisens), hentet fra den offisielle utgaven
 
 Kartdataene er laget fra «syria-atlas»-pakken med `node tools/build-map-data.js /sti/til/syria-atlas/data`. Skriptet beholder bare arabiske navn og finner koordinater til stedene i `assets/js/locations.js`. Kjør det på nytt hvis du legger til nye steder i den listen.
@@ -82,6 +85,8 @@ Første gang serveren starter, kopieres eksempelboligene, meglerne og innstillin
 - **Legg inn og rediger bolig:**
   - Alle feltene som vises på nettsiden: provins og by eller bydel, pris i USD eller SYP, månedlig eller årlig leie, areal, rom, etasje, standard (الإكساء), retning, eierform (طابو أخضر o.l.), møblert, fasiliteter og megler.
   - Bilder lastes opp fra PC eller mobil og forminskes automatisk før opplasting. Det første bildet er hovedbildet, og rekkefølgen kan endres.
+  - Plassering på kartet: klikk på gatekartet der boligen ligger, eller dra nålen. På mobil kan megleren trykke «استخدم موقعي الحالي» når hen står ved boligen. Panelet advarer hvis punktet ligger i en annen provins enn den som er valgt.
+  - «أظهر الموقع الدقيق للزوار»: når dette er på, ser besøkende nøyaktig nål. Ellers ser de en sirkel på omtrent en halv kilometer, og serveren sender bare et avrundet punkt. De nøyaktige koordinatene kommer aldri ut på nettsiden.
   - Plantegning (valgfritt): vises under knappen «المخطط» i annonsen.
   - Visningstider (valgfritt): opptil seks, med dato og fra–til, og en kort tekst. Tider som har passert, skjules automatisk på nettsiden.
   - For utleie: forskudd (antall måneder) og depositum (التأمين).
@@ -139,6 +144,7 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
   - Content-Security-Policy: bare egne skript, ingen innramming, skrift bare fra Google Fonts.
   - `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` og `Cross-Origin-Opener-Policy`.
   - HSTS ved https.
+  - Posisjonen til enheten (geolocation) er bare tillatt i panelet, der megleren kan plassere en bolig. På resten av nettsiden er den slått av.
 - **Data:**
   - `data/` har rettighet 700 og filene 600, så bare brukeren som kjører serveren kan lese dem.
   - `data/`, `server/`, `.env` og `package.json` sendes aldri til nettleseren.

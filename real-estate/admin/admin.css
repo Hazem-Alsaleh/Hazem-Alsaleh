@@ -225,3 +225,17 @@ table.data .c-date { white-space: nowrap; }
 #plan-box .thumb img { aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
 .agent-photo-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .avatar-photo { object-fit: cover; padding: 0; }
+
+/* اختيار موقع العقار على الخريطة */
+.loc-map { height: 340px; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); direction: ltr; display: grid; place-items: center; }
+.loc-map .leaflet-container, .loc-map.leaflet-container { font-family: var(--font-body); }
+.loc-map .leaflet-control-attribution { font-size: 0.7rem; }
+.loc-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.loc-read { display: inline-flex; align-items: center; gap: 0.3rem; margin-inline-end: auto; font-size: 0.9rem; color: var(--ink-2); }
+.loc-warn { margin: 0; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--brand-soft); color: var(--ink); font-size: 0.88rem; }
+.loc-pin span {
+  position: absolute; left: 0; bottom: 8px; transform: translateX(-50%); width: 40px; height: 40px; display: grid; place-items: center; cursor: grab;
+  border-radius: 50%; background: #e76f51; color: #fff; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+.loc-pin span::after { content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #e76f51; border-bottom: 0; }
+.loc-pin .icon { width: 20px; height: 20px; }

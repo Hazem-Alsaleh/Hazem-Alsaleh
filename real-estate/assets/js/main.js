@@ -174,7 +174,7 @@
   function cardHTML(l, showDeal) {
     var href = "property.html?id=" + encodeURIComponent(l.id);
     var ims = (l.images || []).slice(0, CARD_MAX_IMAGES);
-    var badge = showDeal ? dealLabel(l.deal) : l.featured ? "مميز" : isNew(l) ? "جديد" : "";
+    var badge = showDeal ? dealLabel(l.deal) : isNew(l) ? "جديد" : "";
     var slides = ims.map(function (im, k) {
       return '<a class="card-slide" href="' + href + '" tabindex="-1" aria-hidden="true">' +
         '<img src="' + thumb(im) + '" data-full="' + img(im) + '" alt="" width="600" height="570"' + (k ? ' loading="lazy"' : ' loading="lazy"') + "></a>";

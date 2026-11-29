@@ -56,7 +56,44 @@
   var PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice"];
 
   function reply(status, data) {
+    if (status === 204) return Promise.resolve(new Response(null, { status: 204 }));
     return Promise.resolve(new Response(JSON.stringify(data), { status: status, headers: { "Content-Type": "application/json" } }));
+  }
+
+  /* besøksstatistikk i demoen: alle besøk herfra er samme «person» (samme nettleser) */
+  function syriaDay(t) { return new Date((t == null ? Date.now() : t) + 3 * 3600e3).toISOString().slice(0, 10); }
+  function addDays(day, n) { var d = new Date(day + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function trackEvent(id, type) {
+    var st = db.stats || (db.stats = { days: {}, seen: {} });
+    var day = syriaDay();
+    if (st.seenDay !== day) { st.seenDay = day; st.seen = {}; }
+    var d = st.days[day] || (st.days[day] = {});
+    var b = d[id] || (d[id] = { v: 0, u: 0, c: 0 }), all = d._all || (d._all = { v: 0, u: 0, c: 0 });
+    if (type === "view") {
+      b.v++; all.v++;
+      if (!st.seen["v" + id]) { st.seen["v" + id] = 1; b.u++; }
+      if (!st.seen.all) { st.seen.all = 1; all.u++; }
+    } else { b.c++; all.c++; }
+    save();
+  }
+  function statsReport(days) {
+    days = Math.max(1, Math.min(365, Number(days) || 30));
+    var st = db.stats || { days: {} }, end = syriaDay(), dates = [];
+    for (var i = days - 1; i >= 0; i--) dates.push(addDays(end, -i));
+    var daily = dates.map(function (dd) { var b = (st.days[dd] || {})._all || { v: 0, u: 0, c: 0 }; return { date: dd, views: b.v, visitors: b.u, contacts: b.c }; });
+    var per = {};
+    dates.forEach(function (dd, k) {
+      var day = st.days[dd] || {};
+      Object.keys(day).forEach(function (key) {
+        if (key === "_all") return;
+        var pp = per[key] || (per[key] = { id: Number(key), views: 0, visitors: 0, contacts: 0, daily: dates.map(function (x) { return { date: x, views: 0, visitors: 0, contacts: 0 }; }) });
+        var b = day[key];
+        pp.views += b.v; pp.visitors += b.u; pp.contacts += b.c;
+        pp.daily[k] = { date: dd, views: b.v, visitors: b.u, contacts: b.c };
+      });
+    });
+    var totals = daily.reduce(function (t, x) { return { views: t.views + x.views, visitors: t.visitors + x.visitors, contacts: t.contacts + x.contacts }; }, { views: 0, visitors: 0, contacts: 0 });
+    return { from: dates[0], to: end, days: days, daily: daily, totals: totals, listings: Object.keys(per).map(function (k) { return per[k]; }).sort(function (a, b) { return b.views - a.views; }) };
   }
   function bad(errors) { return reply(400, { error: "تحقق من الحقول المحددة", errors: errors }); }
   function find(list, id) { id = Number(id); for (var i = 0; i < list.length; i++) if (Number(list[i].id) === id) return list[i]; return null; }
@@ -91,6 +128,12 @@
       var row = Object.assign(vi.value, { id: db.next.inquiries++, status: "new", createdAt: nowISO(), notify: "off" });
       db.inquiries.push(row); save();
       return reply(201, { ok: true });
+    }
+
+    if (method === "POST" && path === "/public/track") {
+      var tl = find(db.listings, body && body.listingId);
+      if (tl && tl.status === "published" && body && (body.type === "view" || body.type === "contact")) trackEvent(String(tl.id), body.type);
+      return reply(204);
     }
 
     /* innlogging */
@@ -192,6 +235,7 @@
     }
 
     /* innstillinger og e-post */
+    if (path === "/admin/stats") return reply(200, statsReport(query.get("days")));
     if (path === "/admin/settings" && method === "GET") return reply(200, { settings: db.settings });
     if (path === "/admin/settings" && method === "PUT") {
       var vs = V.validateSettings(body);

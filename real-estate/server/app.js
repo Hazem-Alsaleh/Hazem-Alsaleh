@@ -11,6 +11,7 @@ const { validateListing, validateAgent, validateSettings, validateInquiry, parse
 const { createMailer } = require("./lib/mailer");
 const { buildInquiryEmail, buildTestEmail, recipientsFor } = require("./lib/notify");
 const { renderPage, listingMeta } = require("./lib/meta");
+const { createStats } = require("./lib/stats");
 
 /* Content-Security-Policy: bare egne skript, Google Fonts for skrift, ingen innramming av siden */
 const CSP = [
@@ -57,6 +58,7 @@ function createApp(options) {
   if (!store.exists("users")) store.write("users", []);
 
   const auth = createAuth(store, { secureCookie: options.secureCookie });
+  const stats = createStats(store, { flushMs: options.statsFlushMs, now: options.now });
   const mailer = options.mailer || createMailer(process.env);
   // adressen nettsiden har utad, brukes i lenkene i e-postene (aldri hentet fra forespørselen)
   const siteUrl = /^https?:\/\/[^\s"'<>]+$/.test(options.siteUrl || "") ? options.siteUrl.replace(/\/+$/, "") : "";
@@ -179,6 +181,24 @@ function createApp(options) {
     const row = store.insert("inquiries", Object.assign(v.value, { status: "new", createdAt: new Date().toISOString() }));
     res.status(201).json({ ok: true, id: row.id });
     notifyInquiry(row);
+  });
+
+  /* besøksstatistikk: åpning av en annonse og klikk på «ring»/WhatsApp (se lib/stats.js) */
+  const trackHits = new Map();
+  app.post("/api/public/track", json, (req, res) => {
+    const id = Number(req.body && req.body.listingId);
+    const type = req.body && req.body.type;
+    const l = Number.isInteger(id) ? store.get("listings", id) : null;
+    if (!l || l.status !== "published" || !["view", "contact"].includes(type)) return res.status(204).end();
+    if (auth.currentUser(req)) return res.status(204).end(); // administratorer telles ikke
+    const now = Date.now();
+    const hits = (trackHits.get(req.ip) || []).filter((t) => now - t < 3600e3);
+    if (hits.length >= 300) return res.status(204).end();
+    hits.push(now);
+    trackHits.set(req.ip, hits);
+    if (trackHits.size > 20000) trackHits.forEach((v, k) => { if (!v.some((t) => now - t < 3600e3)) trackHits.delete(k); });
+    stats.record(req, id, type);
+    res.status(204).end();
   });
 
   /* ---------- innlogging ---------- */
@@ -306,6 +326,7 @@ function createApp(options) {
   });
 
   /* innstillinger */
+  admin.get("/stats", (req, res) => res.json(stats.report(req.query.days)));
   admin.get("/settings", (req, res) => res.json({ settings: settings() }));
   admin.get("/notify/status", (req, res) => {
     res.json({ configured: mailer.configured, server: mailer.server, from: mailer.from || "", siteUrl });
@@ -413,6 +434,7 @@ function createApp(options) {
   });
 
   app.locals.store = store;
+  app.locals.stats = stats;
   return app;
 }
 

@@ -29,6 +29,7 @@
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>',
@@ -244,6 +245,7 @@
             '<a href="#/listings" data-nav="/listings">' + icon("layers") + "العقارات</a>" +
             '<a href="#/listings/new" data-nav="/listings/new">' + icon("plus") + "إضافة عقار</a>" +
             '<a href="#/inquiries" data-nav="/inquiries">' + icon("chat") + 'الطلبات <span class="count-badge" id="inq-badge"' + (n ? "" : " hidden") + ">" + n + "</span></a>" +
+            '<a href="#/stats" data-nav="/stats">' + icon("chart") + "الإحصاءات</a>" +
             '<a href="#/agents" data-nav="/agents">' + icon("users") + "الوسطاء</a>" +
             '<a href="#/settings" data-nav="/settings">' + icon("gear") + "الإعدادات</a>" +
             '<span class="sep"></span>' +
@@ -308,6 +310,7 @@
     if ((m = h.match(/^\/listings\/copy\/(\d+)$/))) return viewEditor(view, null, Number(m[1]));
     if (h === "/inquiries") { viewInquiries(view); return refreshInquiries(true); }
     if (h === "/agents") return viewAgents(view);
+    if (h === "/stats") return viewStats(view);
     if (h === "/settings") return viewSettings(view);
     viewDashboard(view);
     return refreshInquiries(true);
@@ -360,6 +363,7 @@
         '<a class="stat" href="#/listings"><strong>' + rent + "</strong><span>للإيجار</span></a>" +
         '<a class="stat" href="#/listings"><strong>' + drafts + "</strong><span>مسودة غير منشورة</span></a>" +
         '<a class="stat' + (n ? " attention" : "") + '" href="#/inquiries"><strong>' + n + "</strong><span>طلب جديد</span></a>" +
+        '<a class="stat" href="#/stats"><strong id="dash-views">…</strong><span>مشاهدة للإعلانات في آخر 7 أيام</span></a>' +
       "</div>" +
       (todo.length ? '<section class="panel"><h2>قبل إطلاق الموقع</h2><ul class="checklist">' +
         todo.map(function (t) { return "<li>" + icon("alert") + '<a href="' + t[1] + '">' + esc(t[0]) + "</a></li>"; }).join("") + "</ul></section>" : "") +
@@ -375,6 +379,9 @@
           }).join("") + "</ul>" : '<p class="muted">لا توجد عقارات بعد.</p>') +
         "</section>" +
       "</div>";
+    api("GET", "/admin/stats?days=7").then(function (d) {
+      var el = $("#dash-views"); if (el) el.textContent = Number(d.totals.views).toLocaleString("en-US");
+    }).catch(function () { var el = $("#dash-views"); if (el) el.textContent = "–"; });
   }
 
   /* ---------- قائمة العقارات ---------- */
@@ -618,11 +625,20 @@
               (id ? '<button type="button" class="btn btn-danger btn-block" id="delete-btn">' + icon("trash") + "حذف العقار</button>" : "") +
             "</div>" +
             (id ? '<div class="meta-list"><span>أُضيف: ' + fmtDate(l.createdAt) + "</span><span>آخر تعديل: " + fmtDate(l.updatedAt, true) + "</span></div>" : "") +
+            (id ? '<a class="listing-stats" href="#/stats" id="listing-stats"><strong>…</strong><span>مشاهدة في آخر 30 يوماً</span></a>' : "") +
           "</div></section>" +
         "</aside>" +
       "</form>";
 
     var form = $("#editor");
+    if (id) api("GET", "/admin/stats?days=30").then(function (d) {
+      var box = $("#listing-stats"); if (!box) return;
+      var x = null;
+      d.listings.forEach(function (r) { if (r.id === id) x = r; });
+      x = x || { views: 0, visitors: 0, contacts: 0 };
+      box.innerHTML = "<strong>" + Number(x.views).toLocaleString("en-US") + "</strong><span>مشاهدة في آخر 30 يوماً · " +
+        Number(x.visitors).toLocaleString("en-US") + " زائر مختلف · " + Number(x.contacts).toLocaleString("en-US") + " تواصل</span>";
+    }).catch(function () { var box = $("#listing-stats"); if (box) box.hidden = true; });
 
     /* الموقع: المدينة حسب المحافظة */
     function fillPlaces(selected) {
@@ -963,6 +979,120 @@
     });
     if (id) $("#delete-btn").addEventListener("click", function () {
       deleteListing(l, function () { dirty = false; location.hash = "#/listings"; });
+    });
+  }
+
+  /* ---------- الإحصاءات ---------- */
+  var statsDays = 30;
+  var DAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var MONTHS_AR = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
+  function dayLabel(iso, withWeekday) {
+    var p = iso.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return (withWeekday ? DAYS_AR[d.getUTCDay()] + " " : "") + Number(p[2]) + " " + MONTHS_AR[+p[1] - 1];
+  }
+  function fmtN(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function niceMax(v) {
+    if (v <= 4) return 4;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    var steps = [1, 2, 3, 4, 5, 6, 8, 10];
+    for (var i = 0; i < steps.length; i++) if (m <= steps[i] && (steps[i] * p) % 2 === 0) return steps[i] * p;
+    return 10 * p;
+  }
+  function viewStats(view) {
+    view.innerHTML =
+      '<div class="admin-head"><div><h1>الإحصاءات</h1><p>كم مرة فُتحت إعلانات العقارات، وكم شخصاً مختلفاً فتحها، وكم مرة ضغط الزوار على الاتصال أو واتساب.</p></div>' +
+        '<div class="tabs" role="group" aria-label="الفترة">' + [[7, "7 أيام"], [30, "30 يوماً"], [90, "90 يوماً"]].map(function (t) {
+          return '<button type="button" data-days="' + t[0] + '" aria-pressed="' + (statsDays === t[0] ? "true" : "false") + '">' + t[1] + "</button>";
+        }).join("") + "</div></div>" +
+      '<div id="stats-body"><div class="panel"><p class="muted">جارٍ تحميل الإحصاءات…</p></div></div>';
+    $$("[data-days]", view).forEach(function (b) {
+      b.addEventListener("click", function () { statsDays = Number(b.getAttribute("data-days")); viewStats(view); });
+    });
+    api("GET", "/admin/stats?days=" + statsDays).then(function (d) { renderStats(d); }).catch(function (e) {
+      if (e.status === 401) return fail(e);
+      $("#stats-body").innerHTML = '<div class="panel empty"><h3>تعذّر تحميل الإحصاءات</h3><p>' + esc(e.message) + "</p></div>";
+    });
+  }
+  function renderStats(d) {
+    var box = $("#stats-body");
+    var t = d.totals;
+    var avg = Math.round(t.views / d.days * 10) / 10;
+    var html =
+      '<div class="stats">' +
+        '<div class="stat"><strong>' + fmtN(t.views) + "</strong><span>مشاهدة للإعلانات</span></div>" +
+        '<div class="stat"><strong>' + fmtN(t.visitors) + "</strong><span>زائر مختلف (مجموع الأيام)</span></div>" +
+        '<div class="stat"><strong>' + fmtN(t.contacts) + "</strong><span>ضغطة على اتصال أو واتساب</span></div>" +
+        '<div class="stat"><strong>' + fmtN(avg) + "</strong><span>متوسط المشاهدات يومياً</span></div>" +
+      "</div>";
+    var peak = Math.max.apply(null, d.daily.map(function (x) { return x.views; }).concat([1]));
+    var top = niceMax(peak);
+    var every = d.days <= 7 ? 1 : d.days <= 30 ? 7 : 15;
+    var ticks = [top, top / 2, 0];
+    html +=
+      '<section class="panel stats-chart-panel"><div class="panel-head"><h2>المشاهدات اليومية</h2><span class="muted small">' + dayLabel(d.from) + " – " + dayLabel(d.to) + "</span></div>" +
+        '<div class="chart" id="stats-chart">' +
+          '<div class="chart-grid" aria-hidden="true">' + ticks.map(function (v) { return "<span><i>" + fmtN(v) + "</i></span>"; }).join("") + "</div>" +
+          '<div class="chart-bars">' + d.daily.map(function (x, i) {
+            var h = x.views ? Math.max(2, x.views / top * 100) : 0;
+            var label = dayLabel(x.date, true) + ": " + x.views + " مشاهدة، " + x.visitors + " زائر مختلف، " + x.contacts + " تواصل";
+            return '<button type="button" class="chart-col" data-i="' + i + '" aria-label="' + esc(label) + '"><span class="chart-bar" style="height:' + h + '%"></span>' +
+              ((d.days - 1 - i) % every === 0 ? '<span class="chart-x">' + dayLabel(x.date) + "</span>" : "") + "</button>";
+          }).join("") + "</div>" +
+          '<div class="chart-tip" id="chart-tip" hidden></div>' +
+        "</div>" +
+        '<details class="chart-table"><summary>عرض الأرقام يوماً بيوم</summary><div class="table-wrap"><table class="data"><thead><tr><th>اليوم</th><th>المشاهدات</th><th>زوار مختلفون</th><th>اتصال / واتساب</th></tr></thead><tbody>' +
+          d.daily.slice().reverse().map(function (x) { return "<tr><td>" + dayLabel(x.date, true) + "</td><td>" + fmtN(x.views) + "</td><td>" + fmtN(x.visitors) + "</td><td>" + fmtN(x.contacts) + "</td></tr>"; }).join("") +
+        "</tbody></table></div></details>" +
+      "</section>";
+    var byId = {};
+    d.listings.forEach(function (x) { byId[x.id] = x; });
+    var rows = state.listings.filter(function (l) { return l.status === "published" || byId[l.id]; }).map(function (l) {
+      return { l: l, s: byId[l.id] || { views: 0, visitors: 0, contacts: 0, daily: [] } };
+    }).sort(function (a, b) { return b.s.views - a.s.views || b.s.visitors - a.s.visitors; });
+    html +=
+      '<section class="panel"><div class="panel-head"><h2>حسب العقار</h2><span class="muted small">اضغط على عقار لرؤية أيامه</span></div>' +
+      (rows.length
+        ? '<div class="table-wrap"><table class="data stats-table"><thead><tr><th>العقار</th><th>المشاهدات</th><th>زوار مختلفون</th><th>اتصال / واتساب</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            var days = (r.s.daily || []).filter(function (x) { return x.views || x.contacts; }).reverse();
+            return '<tr class="stats-row" data-id="' + r.l.id + '" tabindex="0" aria-expanded="false"><td class="c-title"><span>' + esc(r.l.title) + "</span><small>#" + r.l.id + " · " + esc(govName(r.l.gov)) + (r.l.status !== "published" ? " · " + esc(STATUS[r.l.status] || r.l.status) : "") + "</small></td>" +
+              "<td><b>" + fmtN(r.s.views) + "</b></td><td>" + fmtN(r.s.visitors) + "</td><td>" + fmtN(r.s.contacts) + "</td></tr>" +
+              '<tr class="stats-days" data-for="' + r.l.id + '" hidden><td colspan="4">' + (days.length
+                ? '<table class="data mini"><tbody>' + days.map(function (x) { return "<tr><td>" + dayLabel(x.date, true) + "</td><td>" + fmtN(x.views) + " مشاهدة</td><td>" + fmtN(x.visitors) + " زائر مختلف</td><td>" + fmtN(x.contacts) + " تواصل</td></tr>"; }).join("") + "</tbody></table>"
+                : '<p class="muted small">لم يُفتح هذا الإعلان في هذه الفترة.</p>') + "</td></tr>";
+          }).join("") + "</tbody></table></div>"
+        : '<p class="muted">لا توجد عقارات منشورة بعد.</p>') +
+      "</section>" +
+      '<p class="muted small stats-note">«زائر مختلف» يعني شخصاً مختلفاً في اليوم نفسه، بحسب الجهاز والاتصال، دون ملفات تعريف الارتباط ودون حفظ عناوين IP. الشخص الذي يزور الإعلان في يومين يُحسب مرة في كل يوم. لا تُحسب زياراتك أنت وأنت مسجّل الدخول، ولا زيارات محركات البحث.</p>';
+    box.innerHTML = html;
+
+    var tip = $("#chart-tip"), chart = $("#stats-chart");
+    function show(btn) {
+      var x = d.daily[+btn.getAttribute("data-i")];
+      tip.textContent = "";
+      var h = document.createElement("strong"); h.textContent = dayLabel(x.date, true); tip.appendChild(h);
+      [[x.views, "مشاهدة"], [x.visitors, "زائر مختلف"], [x.contacts, "اتصال / واتساب"]].forEach(function (r) {
+        var row = document.createElement("span"); var b = document.createElement("b"); b.textContent = fmtN(r[0]);
+        row.appendChild(b); row.appendChild(document.createTextNode(" " + r[1])); tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var cr = chart.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      var left = br.left - cr.left + br.width / 2 - tip.offsetWidth / 2;
+      tip.style.left = Math.max(0, Math.min(cr.width - tip.offsetWidth, left)) + "px";
+    }
+    $$(".chart-col", box).forEach(function (b) {
+      b.addEventListener("mouseenter", function () { show(b); });
+      b.addEventListener("focus", function () { show(b); });
+      b.addEventListener("mouseleave", function () { tip.hidden = true; });
+      b.addEventListener("blur", function () { tip.hidden = true; });
+    });
+    $$(".stats-row", box).forEach(function (r) {
+      function toggle() {
+        var sub = $('.stats-days[data-for="' + r.getAttribute("data-id") + '"]', box);
+        sub.hidden = !sub.hidden; r.setAttribute("aria-expanded", sub.hidden ? "false" : "true");
+      }
+      r.addEventListener("click", toggle);
+      r.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); } });
     });
   }
 

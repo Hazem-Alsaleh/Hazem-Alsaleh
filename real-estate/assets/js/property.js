@@ -252,6 +252,21 @@ window.onSiteReady(function () {
   if (others.length) S.renderRow($("similar"), others.slice(0, 10), { nav: $("similar").previousElementSibling.querySelector(".head-links") });
   else $("similar").closest("section").hidden = true;
 
+  /* besøksstatistikk (bare med serveren): én visning når siden åpnes, og klikk på «ring» eller WhatsApp */
+  function track(type) {
+    if (window.DATA_SOURCE !== "server" || !window.fetch) return;
+    try {
+      fetch("api/public/track", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ listingId: l.id, type: type }) }).catch(function () {});
+    } catch (err) { /* ignorer */ }
+  }
+  track("view");
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[href]");
+    if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^tel:/.test(h) || /^https:\/\/wa\.me\//.test(h)) track("contact");
+  });
+
   /* حجز المعاينة */
   function openBooking(slot) {
     var box = $("viewing-box"), btn = $("pv-book");

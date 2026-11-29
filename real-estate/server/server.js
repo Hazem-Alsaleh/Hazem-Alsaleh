@@ -49,3 +49,9 @@ app.listen(port, host, () => {
     console.log("\nلا يوجد مستخدم بعد. أنشئ حساب المدير بالأمر:  npm run create-admin\n");
   }
 });
+
+// lagre besøksstatistikken før serveren stopper
+["SIGINT", "SIGTERM"].forEach((sig) => process.on(sig, () => {
+  try { app.locals.stats.flush(); } catch (e) { /* ignorer */ }
+  process.exit(0);
+}));

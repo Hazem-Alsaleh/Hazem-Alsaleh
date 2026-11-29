@@ -282,6 +282,32 @@ test("exact position is only public when the agent allows it", async () => {
   await call("DELETE", "/api/admin/listings/" + hidden.id);
 });
 
+test("listing views, different visitors and contact clicks are counted per day", async () => {
+  const saved = cookie; cookie = "";
+  const A = { "User-Agent": "Mozilla/5.0 (Test A)" }, B = { "User-Agent": "Mozilla/5.0 (Test B)" };
+  assert.strictEqual((await call("GET", "/api/admin/stats")).status, 401, "stats need login");
+  for (const h of [A, A, B]) assert.strictEqual((await call("POST", "/api/public/track", { listingId: 101, type: "view" }, h)).status, 204);
+  await call("POST", "/api/public/track", { listingId: 101, type: "view" }, { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" });
+  await call("POST", "/api/public/track", { listingId: 101, type: "contact" }, A);
+  await call("POST", "/api/public/track", { listingId: 9999, type: "view" }, A);
+  await call("POST", "/api/public/track", { listingId: 101, type: "hack" }, A);
+  cookie = saved;
+  await call("POST", "/api/public/track", { listingId: 101, type: "view" }, A); // innlogget administrator telles ikke
+
+  const r = await call("GET", "/api/admin/stats?days=7");
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.daily.length, 7);
+  const today = r.data.daily[6];
+  assert.deepStrictEqual([today.views, today.visitors, today.contacts], [3, 2, 1]);
+  const l = r.data.listings.find((x) => x.id === 101);
+  assert.deepStrictEqual([l.views, l.visitors, l.contacts], [3, 2, 1]);
+  assert.ok(!r.data.listings.some((x) => x.id === 9999));
+
+  app.locals.stats.flush();
+  const raw = fs.readFileSync(path.join(tmp, "data", "stats.json"), "utf8");
+  assert.ok(!raw.includes("127.0.0.1") && !raw.includes("Test A"), "no IP addresses or browser strings are stored");
+});
+
 test("map page and its data are served", async () => {
   const page = await fetch(base + "/map.html");
   assert.strictEqual(page.status, 200);

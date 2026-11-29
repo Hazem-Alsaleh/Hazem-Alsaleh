@@ -20,6 +20,32 @@ En arabisk nettside for salg og utleie av boliger i alle Syrias 14 provinser. Te
 | `data/` | Opprettes ved første start. Her lagres boliger, meglere, innstillinger, henvendelser og brukere (JSON-filer). Ikke i git. |
 | `uploads/` | Bilder lastet opp fra panelet. Ikke i git. |
 
+## Boligkortene
+
+Boligene vises som kort i samme stil som Airbnb:
+- avrundet bilde der kunden kan bla gjennom opptil seks bilder uten å åpne annonsen, med sveip på mobil eller piler og prikker på PC
+- et hvitt merke med «جديد» på boliger som er lagt ut de siste sju dagene, eller «للبيع»/«للإيجار» der salg og leie står blandet
+- tittel som «شقة في المزة», deretter areal og rom, og pris
+
+På forsiden, på salg- og leiesidene og under «عقارات مشابهة» står kortene i rader som kan blas sidelengs med pilene i overskriftslinjen. Salg- og leiesidene har også en egen rad for hver provins med minst tre boliger. Søkeresultatene vises i rutenett.
+
+WhatsApp vises med den offisielle WhatsApp-logoen (fra Simple Icons, CC0) i en rund knapp i stedet for en stor grønn knapp.
+
+## Besøksstatistikk
+
+Under «الإحصاءات» i panelet ser administratoren:
+- hvor mange ganger annonsene er åpnet hver dag
+- hvor mange forskjellige personer som åpnet dem
+- hvor mange ganger noen trykket «ring» eller WhatsApp i en annonse
+
+Statistikken vises for de siste 7, 30 eller 90 dagene, samlet og per bolig, med tall for hver dag. Redigeringssiden for en bolig viser tallene for de siste 30 dagene, og oversikten viser visningene den siste uken.
+
+Personvern:
+- Ingen informasjonskapsler (cookies) og ingen IP-adresser lagres.
+- «Forskjellige personer» telles med en kort, saltet hash av IP-adresse og nettleser. Saltet byttes hver dag og kastes, så samme person kan ikke følges fra dag til dag. Den som besøker en annonse to dager, telles én gang hver dag.
+- Innloggede administratorer og kjente roboter telles ikke. En person kan gi maks 20 visninger per annonse per dag.
+- Tallene lagres i `data/stats.json` (bare tall per dag), og eldre data enn omtrent ett år slettes automatisk.
+
 ## Boligannonsen (`property.html`)
 
 Annonsen følger samme rekkefølge som boligannonsene på FINN:

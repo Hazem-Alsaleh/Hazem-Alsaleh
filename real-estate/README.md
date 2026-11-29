@@ -74,13 +74,13 @@ npm run create-admin   # lag første bruker (brukernavn + passord på minst 10 t
 npm start              # http://localhost:3000  og panelet på http://localhost:3000/admin/
 ```
 
-Første gang serveren starter, kopieres eksempelboligene, meglerne og innstillingene fra `assets/js/` inn i `data/`. Etter det er det `data/` som gjelder, og alt endres i panelet.
+Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js` inn i `data/`. Nettstedet starter uten boliger og meglere. Legg dem inn i panelet. Etter det er det `data/` som gjelder, og alt endres i panelet.
 
 `npm run create-admin` kan også brukes til å gi en eksisterende bruker nytt passord, hvis noen har glemt det.
 
 ## Hva panelet kan
 
-- **Oversikt:** antall publiserte boliger, til salgs og til leie, utkast og nye henvendelser. Har også en sjekkliste over det som må gjøres før lansering (firmanavn, ekte telefonnummer, bytte ut eksempelboliger).
+- **Oversikt:** antall publiserte boliger, til salgs og til leie, utkast og nye henvendelser. Har også en sjekkliste over det som må gjøres før lansering (firmanavn, ekte telefonnummer, legge inn meglere og den første boligen).
 - **Boliger:** søk og filtrer, endre status direkte i listen (publisert / utkast / solgt / utleid), merk som «fremhevet» (vises på forsiden), rediger, kopier og slett.
 - **Legg inn og rediger bolig:**
   - Alle feltene som vises på nettsiden: provins og by eller bydel, pris i USD eller SYP, månedlig eller årlig leie, areal, rom, etasje, standard (الإكساء), retning, eierform (طابو أخضر o.l.), møblert, fasiliteter og megler.
@@ -187,7 +187,7 @@ Variablene kan settes i filen `real-estate/.env` (se `.env.example`).
 
 ## Uten server (GitHub Pages)
 
-Nettsiden fungerer også som ren statisk side. Da vises eksempeldataene fra `assets/js/`, og skjemaene sendes via WhatsApp i stedet for å lagres. Panelet krever serveren, og forklarer det hvis det åpnes uten.
+Nettsiden fungerer også som ren statisk side. Da vises boligene og meglerne fra `assets/js/listings.js` (tomme lister som standard), og skjemaene sendes via WhatsApp i stedet for å lagres. Panelet krever serveren, og forklarer det hvis det åpnes uten.
 
 ## Demo av panelet uten server
 
@@ -211,17 +211,14 @@ Testene sjekker blant annet:
 - e-postvarsel: mottakere, at innhold fra besøkende escapes, feilhåndtering og at adressene ikke er offentlige
 - at datafilene ikke kan lastes ned
 
-## Eksempeldata og bilder
+## Bilder
 
-Alle boliger og meglernavn i startdataene er eksempler. Bytt dem ut med ekte boliger i panelet. Slå deretter av merknaden «eksempler» under Innstillinger.
+Nettstedet har ingen eksempelboliger eller eksempelmeglere. Merknaden «أمثلة توضيحية» nederst på siden er av som standard, og kan slås på under Innstillinger.
 
-Bildene er fra Unsplash og kan brukes fritt etter Unsplash-lisensen:
+Bildene på sidene er fra Unsplash og kan brukes fritt etter Unsplash-lisensen:
 
 | Fil | Brukes i | Fotograf |
 | --- | --- | --- |
 | `site-damascus-courtyard.jpg` | Hovedbildet på forsiden (Qasr al-Azem, Damaskus) | Laila H |
 | `site-syria-facade.jpg` | Verdivurdering på forsiden | Ghazal Magh |
 | `site-aleppo-alley.jpg` | «Selg eller lei ut»-siden (gamlebyen i Aleppo) | Fadi Alagi |
-| Øvrige bilder i `assets/img/` | Eksempelboligene | Ulike fotografer på Unsplash |
-
-Bildene av eksempelboligene er generelle stockbilder og skal byttes ut med bilder av de ekte boligene.

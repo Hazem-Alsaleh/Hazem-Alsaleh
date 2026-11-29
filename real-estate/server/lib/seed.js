@@ -40,7 +40,7 @@ function seedData() {
     return Object.assign({}, a, { id: i + 1, phone: "", whatsapp: "", email: "" });
   });
   return {
-    settings: Object.assign({ showSampleNotice: true, notifyEnabled: false, notifyAgent: true, notifyEmails: [] }, W.SITE_CONFIG),
+    settings: Object.assign({ showSampleNotice: false, notifyEnabled: false, notifyAgent: true, notifyEmails: [] }, W.SITE_CONFIG),
     agents,
     listings: W.LISTINGS.map((l) => Object.assign({}, l, {
       agent: agentIds[l.agent] || null,

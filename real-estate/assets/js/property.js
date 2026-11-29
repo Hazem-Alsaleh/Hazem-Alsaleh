@@ -249,7 +249,8 @@ window.onSiteReady(function () {
     var sb = (b.gov === l.gov ? 2 : 0) + (b.type === l.type ? 1 : 0);
     return sb - sa || String(b.date).localeCompare(String(a.date));
   });
-  S.renderCards($("similar"), others.slice(0, 3));
+  if (others.length) S.renderCards($("similar"), others.slice(0, 3));
+  else $("similar").closest("section").hidden = true;
 
   /* حجز المعاينة */
   function openBooking(slot) {

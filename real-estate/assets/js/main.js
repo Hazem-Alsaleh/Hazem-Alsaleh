@@ -170,6 +170,18 @@
   function renderCards(container, list, showDeal) {
     container.innerHTML = list.map(function (l) { return cardHTML(l, !!showDeal); }).join("");
   }
+  /* når det ikke finnes boliger ennå */
+  function emptyListings(container, deal) {
+    var what = deal === "rent" ? "للإيجار" : deal === "sale" ? "للبيع" : "";
+    var msg = "مرحباً، أبحث عن عقار" + (what ? " " + what : "");
+    container.innerHTML =
+      '<div class="empty-state" style="grid-column: 1 / -1">' +
+        "<h3>لا توجد عقارات " + (what || "معروضة") + " حالياً</h3>" +
+        "<p>نضيف عقارات جديدة باستمرار. أخبرنا بما تبحث عنه وسيتواصل معك وسيط من منطقتك عند توفّر عقار مناسب.</p>" +
+        '<div class="cta-actions"><a class="btn btn-primary" href="contact.html">أخبرنا بما تبحث عنه</a>' +
+        '<a class="btn btn-ghost" href="' + waLink(msg) + '" target="_blank" rel="noopener">' + icon("chat") + "واتساب</a></div>" +
+      "</div>";
+  }
 
   /* ---------- قوائم المحافظات والمدن ---------- */
   function fillGovSelect(sel, allLabel) {
@@ -368,7 +380,7 @@
         "</div>" +
         '<div class="container footer-bottom">' +
           "<p>© " + year + " " + esc(C.companyName) + ". جميع الحقوق محفوظة.</p>" +
-          (C.showSampleNotice !== false ? '<p class="footer-note">العقارات والأسماء المعروضة حالياً أمثلة توضيحية.</p>' : "") +
+          (C.showSampleNotice === true ? '<p class="footer-note">العقارات والأسماء المعروضة حالياً أمثلة توضيحية.</p>' : "") +
         "</div>" +
       "</footer>";
   }
@@ -399,7 +411,7 @@
     roomsLabel: roomsLabel, img: img, thumb: thumb, findListing: findListing, agentById: agentById, initials: initials, avatarHTML: avatarHTML,
     brandMark: function () { return BRAND_MARK; },
     waLink: waLink, telLink: telLink,
-    toast: toast, cardHTML: cardHTML, renderCards: renderCards, fillGovSelect: fillGovSelect,
+    toast: toast, cardHTML: cardHTML, renderCards: renderCards, emptyListings: emptyListings, fillGovSelect: fillGovSelect,
     fillPlaceSelect: fillPlaceSelect, fillTypeSelect: fillTypeSelect, wireForm: wireForm
   };
 })();

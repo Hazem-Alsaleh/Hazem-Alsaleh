@@ -16,6 +16,14 @@ const fakeMailer = {
 const app = createApp({ dataDir: path.join(tmp, "data"), uploadsDir: path.join(tmp, "uploads"), mailer: fakeMailer, siteUrl: "https://aqar.example/" });
 const tick = () => new Promise((r) => setTimeout(r, 30));
 app.locals.store.insert("users", { username: "admin", password: hashPassword("correct-horse-battery"), createdAt: new Date().toISOString() });
+// egne testdata (nettstedet starter uten boliger og meglere)
+const NOW = new Date().toISOString();
+app.locals.store.write("agents", [{ id: 1, name: "وسيط الاختبار", role: "وسيط عقاري", govs: ["damascus"], languages: "العربية", phone: "", whatsapp: "", email: "" }]);
+app.locals.store.write("listings", [{
+  id: 101, deal: "sale", type: "apartment", title: "شقة للاختبار", gov: "damascus", place: "المزة", price: 100000, currency: "USD",
+  size: 120, rooms: 3, baths: 1, images: ["site-syria-facade"], features: [], description: "", agent: 1,
+  status: "published", date: "2026-11-01", createdAt: NOW, updatedAt: NOW
+}]);
 
 let server, base, cookie = "";
 const H = { "Content-Type": "application/json", "X-Requested-With": "aqar-admin" };
@@ -34,12 +42,22 @@ async function call(method, url, body, headers) {
 test.before(() => new Promise((r) => { server = app.listen(0, () => { base = "http://127.0.0.1:" + server.address().port; r(); }); }));
 test.after(() => { server.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
 
-test("public data contains seeded published listings", async () => {
+test("a fresh install starts without sample listings, agents or sample notice", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aqar-fresh-"));
+  const fresh = createApp({ dataDir: path.join(dir, "data"), uploadsDir: path.join(dir, "uploads"), mailer: fakeMailer });
+  assert.deepStrictEqual(fresh.locals.store.list("listings"), []);
+  assert.deepStrictEqual(fresh.locals.store.list("agents"), []);
+  assert.strictEqual(fresh.locals.store.read("settings").showSampleNotice, false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("public data contains published listings without internal fields", async () => {
   const r = await call("GET", "/api/public/data");
   assert.strictEqual(r.status, 200);
-  assert.ok(r.data.listings.length >= 20);
+  assert.strictEqual(r.data.listings.length, 1);
   assert.ok(!("status" in r.data.listings[0]));
   assert.strictEqual(typeof r.data.listings[0].agent, "number");
+  assert.strictEqual(r.data.settings.showSampleNotice, false);
 });
 
 test("admin endpoints require login", async () => {
@@ -283,13 +301,13 @@ test("map page and its data are served", async () => {
 test("link previews escape listing data", async () => {
   const r = await call("POST", "/api/admin/listings", {
     deal: "sale", type: "apartment", title: '"><script>alert(1)</script>', gov: "damascus", place: "المزة",
-    price: 1000, size: 50, status: "published", images: ["villa-1"]
+    price: 1000, size: 50, status: "published", images: ["site-syria-facade"]
   });
   assert.strictEqual(r.status, 201);
   const html = await (await fetch(base + "/property.html?id=" + r.data.listing.id)).text();
   assert.ok(!html.includes("<script>alert(1)"), "no raw script tag");
   assert.match(html, /<meta property="og:title" content="&quot;&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/aqar\.example\/assets\/img\/villa-1\.jpg">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/aqar\.example\/assets\/img\/site-syria-facade\.jpg">/);
   await call("DELETE", "/api/admin/listings/" + r.data.listing.id);
 });
 

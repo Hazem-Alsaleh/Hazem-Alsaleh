@@ -345,7 +345,9 @@
     if (s.email === "info@example.com") todo.push(["أدخل البريد الإلكتروني للشركة", "#/settings"]);
     if (!s.notifyEnabled) todo.push(["فعّل إشعارات البريد لتصلك الطلبات الجديدة فور وصولها", "#/settings"]);
     else if (!state.notify.configured) todo.push(["إشعارات البريد مفعّلة لكن خادم البريد (SMTP) غير مضبوط على الخادم", "#/settings"]);
-    if (s.showSampleNotice) todo.push(["استبدل العقارات والوسطاء التجريبيين بالحقيقيين، ثم ألغِ ملاحظة «أمثلة توضيحية» من الإعدادات", "#/listings"]);
+    if (!state.agents.length) todo.push(["أضف الوسطاء ليظهروا في الموقع وفي صفحات العقارات", "#/agents"]);
+    if (!pub.length) todo.push(["أضف أول عقار وانشره ليظهر في الموقع", "#/listings/new"]);
+    if (s.showSampleNotice) todo.push(["ألغِ ملاحظة «أمثلة توضيحية» من الإعدادات", "#/settings"]);
 
     var recentInq = state.inquiries.slice(0, 5);
     var recentL = L.slice(0, 5);

@@ -7,7 +7,7 @@
  */
 (function () {
   "use strict";
-  var KEY = "aqar-demo-v1", IMG_KEY = "aqar-demo-img-v1";
+  var KEY = "aqar-demo-v2", IMG_KEY = "aqar-demo-img-v2";
   var V = window.DemoValidate;
   var realFetch = window.fetch.bind(window);
 
@@ -27,23 +27,19 @@
     });
     var maxId = listings.reduce(function (m, l) { return Math.max(m, Number(l.id) || 0); }, 100);
     return {
-      v: 1,
-      settings: Object.assign({ showSampleNotice: true, notifyEnabled: false, notifyAgent: true, notifyEmails: [] }, clone(window.SITE_CONFIG || {})),
+      v: 2,
+      settings: Object.assign({ showSampleNotice: false, notifyEnabled: false, notifyAgent: true, notifyEmails: [] }, clone(window.SITE_CONFIG || {})),
       agents: agents,
       listings: listings,
-      inquiries: [
-        { id: 2, kind: "viewing", listingId: listings[0] ? listings[0].id : null, name: "محمد الأحمد", phone: "0933 123 456", status: "new",
-          fields: [["الموعد", "السبت، 13:00–14:00"], ["ملاحظات", "أفضّل المعاينة مع زوجتي"]], createdAt: now, notify: "off" },
-        { id: 1, kind: "valuation", listingId: null, name: "سلمى خليل", phone: "0944 765 432", status: "in-progress",
-          fields: [["المحافظة", "حمص"], ["نوع العقار", "شقة"]], createdAt: now, notify: "off" }
-      ],
+      inquiries: [],
       users: [{ id: 1, username: "demo", name: "مدير تجريبي", createdAt: now, lastLogin: now }],
-      next: { listings: maxId + 1, agents: agents.length + 1, inquiries: 3, users: 2 },
+      next: { listings: maxId + 1, agents: agents.length + 1, inquiries: 1, users: 2 },
       session: false
     };
   }
   var db = read(KEY);
-  if (!db || db.v !== 1) { db = seed(); write(KEY, db); }
+  if (!db || db.v !== 2) { db = seed(); write(KEY, db); }
+  try { localStorage.removeItem("aqar-demo-v1"); localStorage.removeItem("aqar-demo-img-v1"); } catch (e) { /* ignorer */ }
   var imgs = read(IMG_KEY) || {};
   function save() { if (!write(KEY, db)) console.warn("demo: lagring feilet"); }
 

@@ -24,10 +24,11 @@ window.onSiteReady(function () {
   /* أحدث العقارات */
   var list = window.LISTINGS.filter(function (l) { return l.deal === deal; })
     .sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.date.localeCompare(a.date); });
-  S.renderCards($("deal-listings"), list.slice(0, 8));
   var n = list.length;
+  if (n) S.renderCards($("deal-listings"), list.slice(0, 8)); else S.emptyListings($("deal-listings"), deal);
   var word = n === 1 ? "عقار واحد" : n === 2 ? "عقاران" : n <= 10 ? n + " عقارات" : n + " عقاراً";
-  $("deal-all").textContent = (deal === "rent" ? "كل العقارات للإيجار" : "كل العقارات للبيع") + " (" + word + ")";
+  $("deal-all").textContent = (deal === "rent" ? "كل العقارات للإيجار" : "كل العقارات للبيع") + (n ? " (" + word + ")" : "");
+  $("deal-all").hidden = !n;
 
   /* نموذج أصحاب العقارات */
   var sgov = $("s-gov"), splace = $("s-place"), slabel = $("s-place-label");

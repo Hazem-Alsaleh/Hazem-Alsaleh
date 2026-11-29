@@ -39,9 +39,10 @@ window.onSiteReady(function () {
   var allLink = document.getElementById("featured-all");
   function showFeatured(deal) {
     var list = L.filter(function (l) { return l.deal === deal; }).sort(newest).slice(0, 8);
-    S.renderCards(grid, list);
+    if (list.length) S.renderCards(grid, list); else S.emptyListings(grid, deal);
     allLink.setAttribute("href", "properties.html?deal=" + deal);
     allLink.textContent = deal === "rent" ? "كل العقارات للإيجار" : "كل العقارات للبيع";
+    allLink.hidden = !list.length;
     document.querySelectorAll("[data-featured]").forEach(function (t) {
       t.setAttribute("aria-selected", t.getAttribute("data-featured") === deal ? "true" : "false");
     });

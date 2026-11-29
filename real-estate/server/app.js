@@ -391,7 +391,7 @@ function createApp(options) {
   /* Sidene sendes med firmanavn i tittelen og forhåndsvisning (Open Graph) for deling */
   function sendPage(req, res, page) {
     const s = settings();
-    let meta = { path: page === "index.html" ? "" : page, image: "assets/img/site-damascus-courtyard.jpg" };
+    let meta = { path: page === "index.html" ? "" : page, image: "assets/img/site-living-room.jpg" };
     if (page === "property.html") {
       const l = store.get("listings", req.query.id);
       if (l && l.status === "published") meta = listingMeta(l, s.companyName);

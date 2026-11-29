@@ -21,7 +21,7 @@ const NOW = new Date().toISOString();
 app.locals.store.write("agents", [{ id: 1, name: "وسيط الاختبار", role: "وسيط عقاري", govs: ["damascus"], languages: "العربية", phone: "", whatsapp: "", email: "" }]);
 app.locals.store.write("listings", [{
   id: 101, deal: "sale", type: "apartment", title: "شقة للاختبار", gov: "damascus", place: "المزة", price: 100000, currency: "USD",
-  size: 120, rooms: 3, baths: 1, images: ["site-syria-facade"], features: [], description: "", agent: 1,
+  size: 120, rooms: 3, baths: 1, images: ["site-villa"], features: [], description: "", agent: 1,
   status: "published", date: "2026-11-01", createdAt: NOW, updatedAt: NOW
 }]);
 
@@ -327,13 +327,13 @@ test("map page and its data are served", async () => {
 test("link previews escape listing data", async () => {
   const r = await call("POST", "/api/admin/listings", {
     deal: "sale", type: "apartment", title: '"><script>alert(1)</script>', gov: "damascus", place: "المزة",
-    price: 1000, size: 50, status: "published", images: ["site-syria-facade"]
+    price: 1000, size: 50, status: "published", images: ["site-villa"]
   });
   assert.strictEqual(r.status, 201);
   const html = await (await fetch(base + "/property.html?id=" + r.data.listing.id)).text();
   assert.ok(!html.includes("<script>alert(1)"), "no raw script tag");
   assert.match(html, /<meta property="og:title" content="&quot;&gt;&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/aqar\.example\/assets\/img\/site-syria-facade\.jpg">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/aqar\.example\/assets\/img\/site-villa\.jpg">/);
   await call("DELETE", "/api/admin/listings/" + r.data.listing.id);
 });
 

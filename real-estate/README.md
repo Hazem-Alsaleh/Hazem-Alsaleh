@@ -243,10 +243,11 @@ Testene sjekker blant annet:
 
 Nettstedet har ingen eksempelboliger eller eksempelmeglere. Merknaden «أمثلة توضيحية» nederst på siden er av som standard, og kan slås på under Innstillinger.
 
-Bildene på sidene er fra Unsplash og kan brukes fritt etter Unsplash-lisensen:
+Bildene på sidene er ekte boligbilder uten skilt, fra Unsplash, og kan brukes fritt etter Unsplash-lisensen:
 
 | Fil | Brukes i | Fotograf |
 | --- | --- | --- |
-| `site-damascus-courtyard.jpg` | Hovedbildet på forsiden (Qasr al-Azem, Damaskus) | Laila H |
-| `site-syria-facade.jpg` | Verdivurdering på forsiden | Ghazal Magh |
-| `site-aleppo-alley.jpg` | «Selg eller lei ut»-siden (gamlebyen i Aleppo) | Fadi Alagi |
+| `site-living-room.jpg` | Hovedbildet på forsiden (lys stue) | Clay Banks |
+| `site-villa.jpg` | Verdivurdering på forsiden (villa med basseng) | Frames For Your Heart |
+| `site-kitchen.jpg` | «Lei ut»-feltet på leiesiden (kjøkken) | roam in color |
+| `site-living-view.jpg` | «Selg»-feltet på salgssiden (stue med glassvegg) | Caroline Badran |

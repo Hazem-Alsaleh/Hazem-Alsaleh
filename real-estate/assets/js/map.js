@@ -431,9 +431,48 @@ window.onSiteReady(function () {
       peek.innerHTML = "<span>" + esc(sel) + "</span><b>التفاصيل ↓</b>";
       peek.hidden = false;
     } else peek.hidden = true;
+    backButton();
+    /* hvert nytt steg blir et steg i nettleserens historikk, så «tilbake» på telefonen går ett nivå opp */
     var h = state.gov ? "#" + [state.gov, state.sub, state.place].filter(function (x) { return x != null; }).join("/") : location.pathname + location.search;
-    if (history.replaceState) history.replaceState(null, "", h);
+    var changed = (h.charAt(0) === "#" ? h : "") !== location.hash;
+    if (changed && !booting && !popping && history.pushState) history.pushState(null, "", h);
+    else if (history.replaceState) history.replaceState(null, "", h);
   }
+
+  /* ---------- tilbake ett steg ---------- */
+  var backBtn = $("atlas-back"), booting = true, popping = false;
+  function singleSub() { return !!(state.gov && GOVDATA[state.gov] && GOVDATA[state.gov].subs.length === 1); }
+  function backTarget() {
+    if (state.area) return { label: "رجوع إلى التفاصيل", go: closeArea };
+    if (state.place != null && state.sub && !singleSub()) {
+      var sb = findSub(state.gov, state.sub);
+      return { label: "رجوع إلى ناحية " + sb.name, go: function () { selectSub(state.gov, state.sub, true); } };
+    }
+    if (state.sub || state.place != null) return { label: "رجوع إلى " + (state.gov === "damascus" ? "" : "محافظة ") + govData(state.gov).name, go: function () { selectGov(state.gov, true); } };
+    if (state.gov) return { label: "رجوع إلى سوريا", go: function () { selectCountry(true); } };
+    return null;
+  }
+  function backButton() {
+    var t = backTarget();
+    backBtn.hidden = !t;
+    if (t) { backBtn.innerHTML = S.icon("back") + "<span>" + esc(t.label) + "</span>"; backBtn.setAttribute("aria-label", t.label); }
+  }
+  backBtn.addEventListener("click", function () { var t = backTarget(); if (t) t.go(); });
+  function applyHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+    if (h[0] && govData(h[0])) {
+      if (h[2] != null && h[2] !== "") return selectPlace(h[0], h[1], +h[2], true);
+      if (h[1]) return selectSub(h[0], h[1], true);
+      return selectGov(h[0], true);
+    }
+    if (state.gov || state.area) return selectCountry(true);
+    render();
+  }
+  window.addEventListener("popstate", function () {
+    if (!DATA) return;
+    popping = true;
+    Promise.resolve(applyHash()).catch(function () {}).then(function () { popping = false; });
+  });
   function focusMapOnMobile() {
     if (window.innerWidth <= 900) {
       var top = mapEl.getBoundingClientRect().top;
@@ -651,12 +690,7 @@ window.onSiteReady(function () {
     map.fitBounds(outlineLayer.getBounds(), { padding: [16, 16] });
     zoomClass();
     drawPins(); legend();
-    var h = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
-    if (h[0] && govData(h[0])) {
-      if (h[2] != null && h[2] !== "") selectPlace(h[0], h[1], +h[2], true);
-      else if (h[1]) selectSub(h[0], h[1], true);
-      else selectGov(h[0], true);
-    } else render();
+    Promise.resolve(applyHash()).catch(function () {}).then(function () { booting = false; });
   }).catch(function () {
     body.innerHTML = '<p class="atlas-empty">تعذّر تحميل الخريطة. تأكد من اتصالك بالإنترنت ثم أعد تحميل الصفحة.</p>';
   });

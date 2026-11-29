@@ -174,6 +174,35 @@ window.onSiteReady(function () {
       "</div>" +
     "</section>";
 
+  /* المعالم القريبة (من OpenStreetMap، تُجلب عند حفظ العقار في لوحة التحكم) */
+  function nearbyHTML() {
+    var list = Array.isArray(l.nearby) ? l.nearby.filter(function (x) { return x && typeof x.d === "number"; }) : [];
+    if (!list.length) return "";
+    var CATS = [
+      ["school", "school", "التعليم"], ["health", "health", "الصحة"], ["pharmacy", "pharmacy", "الصيدليات"], ["shop", "shop", "التسوّق"],
+      ["worship", "worship", "دور العبادة"], ["park", "park", "الحدائق والملاعب"], ["university", "university", "الجامعات والمعاهد"], ["transport", "bus", "المواصلات"]
+    ];
+    var KIND = {
+      kindergarten: "روضة أطفال", school: "مدرسة", university: "جامعة", college: "معهد", hospital: "مستشفى", clinic: "مركز صحي", doctors: "عيادة",
+      pharmacy: "صيدلية", mosque: "جامع", church: "كنيسة", worship: "دار عبادة", supermarket: "سوبرماركت", convenience: "بقالية", bakery: "فرن",
+      marketplace: "سوق", mall: "مركز تسوق", park: "حديقة", playground: "ملعب أطفال", bus_station: "كراج"
+    };
+    function dist(m) { return m < 1000 ? "<bdi>" + m + "</bdi> م" : "<bdi>" + (Math.round(m / 100) / 10) + "</bdi> كم"; }
+    var exact = typeof l.lat === "number" && !!l.exactLocation;
+    var cards = CATS.map(function (c) {
+      var items = list.filter(function (x) { return x.c === c[0]; }).slice(0, 3);
+      if (!items.length) return "";
+      return '<div class="pv-card"><h3>' + i(c[1]) + c[2] + "</h3><dl>" + items.map(function (x) {
+        var kind = KIND[x.k] || "";
+        var name = x.n ? e(x.n) + (kind && x.n.indexOf(kind) === -1 ? "<small>" + kind + "</small>" : "") : kind;
+        return row(name, dist(x.d));
+      }).join("") + "</dl></div>";
+    }).join("");
+    return '<h3 class="pv-sub-h">قريب من العقار</h3><div class="pv-area pv-nearby">' + cards + "</div>" +
+      '<p class="pv-fine">' + (exact ? "المسافات في خط مستقيم من العقار." : "المسافات تقريبية في خط مستقيم من وسط المنطقة الظاهرة على الخريطة.") +
+      ' المصدر: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>، وقد لا تكون البيانات كاملة.</p>';
+  }
+
   /* 10. الموقع وعن المنطقة */
   var location_ =
     '<section class="pv-block" id="pv-location" aria-labelledby="pv-loc-h"><h2 id="pv-loc-h">الموقع</h2>' +
@@ -183,6 +212,7 @@ window.onSiteReady(function () {
       '<div class="pv-open" id="pv-open" hidden></div>' +
       '<div class="pv-row-head"><h2>عن المنطقة</h2><a class="pv-link" id="pv-explore" href="map.html' + (g ? "#" + g.id : "") + '">استكشف ' + i("arrow") + "</a></div>" +
       '<div class="pv-area" id="pv-area"></div>' +
+      nearbyHTML() +
     "</section>";
 
   /* 11. التواصل */
@@ -482,9 +512,7 @@ window.onSiteReady(function () {
       });
       if (precise) {
         /* gatekart rundt boligen (dekker grunnkartet når det lastes) */
-        var tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-        });
+        var tiles = L.tileLayer(window.MAPKIT.TILE_URL, { maxZoom: 19, attribution: window.MAPKIT.TILE_ATTRIBUTION });
         var tLoaded = 0, tFailed = 0;
         tiles.on("tileload", function () { tLoaded++; });
         tiles.on("tileerror", function () {

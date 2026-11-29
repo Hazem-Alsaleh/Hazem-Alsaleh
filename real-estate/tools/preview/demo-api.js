@@ -99,11 +99,13 @@
   function find(list, id) { id = Number(id); for (var i = 0; i < list.length; i++) if (Number(list[i].id) === id) return list[i]; return null; }
   function user() { return db.users[0]; }
   function publicListing(l) {
-    var r = clone(l); delete r.status; delete r.createdAt; delete r.updatedAt;
+    var r = clone(l); delete r.status; delete r.createdAt; delete r.updatedAt; delete r.nearby;
     if (typeof r.lat === "number" && !r.exactLocation) {
       r.lat = Math.round(Math.round(r.lat / 0.005) * 0.005 * 1e4) / 1e4;
       r.lng = Math.round(Math.round(r.lng / 0.005) * 0.005 * 1e4) / 1e4;
     }
+    var near = V.publicNearby(l.nearby, r.lat, r.lng, !!r.exactLocation);
+    if (near.length) r.nearby = near;
     return r;
   }
   function blobToDataURL(b) {

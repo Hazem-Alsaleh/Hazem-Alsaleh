@@ -17,6 +17,10 @@
 
   /* ---------- أدوات ---------- */
   var ICONS = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 5v4h4M4 13a8 8 0 0 0 14.6 4.5M20 19v-4h-4"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
     home: '<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
     layers: '<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -299,12 +303,13 @@
     var sb = $("#sidebar");
     if (sb && sb.classList.contains("open")) $("#nav-toggle").click();
     $$(".side-nav a[data-nav]").forEach(function (a) {
-      var on = a.getAttribute("data-nav") === h || (a.getAttribute("data-nav") === "/listings" && /^\/listings\/(\d+|copy\/\d+)$/.test(h));
+      var on = a.getAttribute("data-nav") === h || (a.getAttribute("data-nav") === "/listings" && /^\/listings\/(\d+|copy\/\d+|map)$/.test(h));
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
     var m;
-    if (h === "/listings") return viewListings(view);
+    if (h === "/listings") { listFilter.view = "list"; return viewListings(view); }
+    if (h === "/listings/map") { listFilter.view = "map"; return viewListings(view); }
     if (h === "/listings/new") return viewEditor(view, null);
     if ((m = h.match(/^\/listings\/(\d+)$/))) return viewEditor(view, Number(m[1]));
     if ((m = h.match(/^\/listings\/copy\/(\d+)$/))) return viewEditor(view, null, Number(m[1]));
@@ -351,6 +356,8 @@
     if (!state.agents.length) todo.push(["أضف الوسطاء ليظهروا في الموقع وفي صفحات العقارات", "#/agents"]);
     if (!pub.length) todo.push(["أضف أول عقار وانشره ليظهر في الموقع", "#/listings/new"]);
     if (s.showSampleNotice) todo.push(["ألغِ ملاحظة «أمثلة توضيحية» من الإعدادات", "#/settings"]);
+    var noLoc = pub.filter(function (l) { return typeof l.lat !== "number"; }).length;
+    if (noLoc) todo.push([(noLoc === 1 ? "عقار منشور واحد" : noLoc === 2 ? "عقاران منشوران" : noLoc + " عقارات منشورة") + " بلا موقع محدد على الخريطة", "#/listings/map"]);
 
     var recentInq = state.inquiries.slice(0, 5);
     var recentL = L.slice(0, 5);
@@ -384,14 +391,108 @@
     }).catch(function () { var el = $("#dash-views"); if (el) el.textContent = "–"; });
   }
 
+  /* ---------- الخرائط: لصق رابط أو إحداثيات، والمعالم القريبة ---------- */
+  /*
+   * Leser posisjonen fra det administratoren limer inn:
+   * Google Maps (…/@33.51,36.27,17z, …!3d33.51!4d36.27, ?q=33.51,36.27), Apple Maps (?ll=, ?coordinate=),
+   * OpenStreetMap (#map=17/33.51/36.27, ?mlat=&mlon=), geo:-lenker, grader/minutter/sekunder og «33.51, 36.27».
+   */
+  function parseCoords(text) {
+    var t = String(text || "").trim();
+    if (!t) return null;
+    t = t.replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[\u06F0-\u06F9]/g, function (d) { return d.charCodeAt(0) - 0x6F0; })
+      .replace(/\u060C/g, ",").replace(/\u066B/g, ".");
+    try { t = decodeURIComponent(t); } catch (err) { /* behold teksten */ }
+    var N = "(-?\\d{1,3}(?:\\.\\d+)?)", m;
+    var isLink = /^(https?:|geo:|www\.|maps\.|[a-z0-9.-]+\.[a-z]{2,}\/)/i.test(t);
+    function out(a, b, src) {
+      var la = Number(a), lo = Number(b);
+      if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return null;
+      // noen lim inn lengde først: bytt hvis det bare da havner i Syria
+      var inSy = function (x, y) { return x > 32 && x < 37.5 && y > 35.4 && y < 42.6; };
+      if (!inSy(la, lo) && inSy(lo, la)) { var s = la; la = lo; lo = s; }
+      return { lat: la, lng: lo, src: src };
+    }
+    if ((m = t.match(new RegExp("!3d" + N + "!4d" + N)))) return out(m[1], m[2], "الرابط");
+    if ((m = t.match(new RegExp("[?&](?:q|query|ll|sll|daddr|destination|coordinate|center)=" + N + ",\\s*" + N)))) return out(m[1], m[2], "الرابط");
+    if ((m = t.match(new RegExp("[?&]mlat=" + N + "&mlon=" + N)))) return out(m[1], m[2], "الرابط");
+    if ((m = t.match(new RegExp("#map=\\d+(?:\\.\\d+)?/" + N + "/" + N)))) return out(m[1], m[2], "الرابط");
+    if ((m = t.match(new RegExp("@" + N + "," + N)))) return out(m[1], m[2], "الرابط");
+    if ((m = t.match(new RegExp("^geo:" + N + "," + N, "i")))) return out(m[1], m[2], "الرابط");
+    if (isLink) return null;
+    var D = "(\\d{1,3})\\s*°\\s*(\\d{1,2})\\s*['′’]\\s*(\\d{1,2}(?:\\.\\d+)?)\\s*(?:\"|″|”|'')?\\s*";
+    if ((m = t.match(new RegExp("^" + D + "([NSشج])[\\s,]+" + D + "([EWشغ])$", "i")))) {
+      var dms = function (d, mi, se) { return Number(d) + Number(mi) / 60 + Number(se) / 3600; };
+      var la = dms(m[1], m[2], m[3]), lo = dms(m[5], m[6], m[7]);
+      if (/[Sج]/i.test(m[4])) la = -la;
+      if (/[Wغ]/i.test(m[8])) lo = -lo;
+      return out(la, lo, "الإحداثيات");
+    }
+    if ((m = t.match(new RegExp("^\\(?" + N + "\\s*[,\\s]\\s*" + N + "\\)?$"))) && m[1].indexOf(".") !== -1 && m[2].indexOf(".") !== -1) return out(m[1], m[2], "الإحداثيات");
+    return null;
+  }
+
+  var NEARBY_CATS = [["school", "التعليم"], ["health", "الصحة"], ["pharmacy", "الصيدليات"], ["shop", "التسوّق"], ["worship", "دور العبادة"], ["park", "الحدائق والملاعب"], ["university", "الجامعات والمعاهد"], ["transport", "المواصلات"]];
+  var NEARBY_KIND = {
+    kindergarten: "روضة أطفال", school: "مدرسة", university: "جامعة", college: "معهد", hospital: "مستشفى", clinic: "مركز صحي", doctors: "عيادة",
+    pharmacy: "صيدلية", mosque: "جامع", church: "كنيسة", worship: "دار عبادة", supermarket: "سوبرماركت", convenience: "بقالية", bakery: "فرن",
+    marketplace: "سوق", mall: "مركز تسوق", park: "حديقة", playground: "ملعب أطفال", bus_station: "كراج"
+  };
+  function nearbyKind(t) {
+    var a = t.amenity, sh = t.shop, le = t.leisure;
+    if (a === "kindergarten" || a === "school") return ["school", a];
+    if (a === "university" || a === "college") return ["university", a];
+    if (a === "hospital" || a === "clinic" || a === "doctors") return ["health", a];
+    if (a === "pharmacy") return ["pharmacy", "pharmacy"];
+    if (a === "place_of_worship") return ["worship", t.religion === "muslim" ? "mosque" : t.religion === "christian" ? "church" : "worship"];
+    if (a === "marketplace") return ["shop", "marketplace"];
+    if (sh === "supermarket" || sh === "convenience" || sh === "bakery" || sh === "mall") return ["shop", sh];
+    if (le === "park" || le === "playground") return ["park", le];
+    if (a === "bus_station") return ["transport", "bus_station"];
+    return null;
+  }
+  /* henter steder innen 1,5 km fra OpenStreetMap (Overpass) og beholder de fem nærmeste av hver kategori */
+  function fetchNearby(at) {
+    var A = "(around:1500," + at.lat + "," + at.lng + ")";
+    var q = "[out:json][timeout:25];(" +
+      "nwr" + A + '["amenity"~"^(kindergarten|school|university|college|hospital|clinic|doctors|pharmacy|place_of_worship|marketplace|bus_station)$"];' +
+      "nwr" + A + '["shop"~"^(supermarket|convenience|bakery|mall)$"];' +
+      "nwr" + A + '["leisure"~"^(park|playground)$"];' +
+      ");out center tags 400;";
+    return fetch("https://overpass-api.de/api/interpreter", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(q) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var all = [];
+        (d.elements || []).forEach(function (el) {
+          var t = el.tags || {}, ck = nearbyKind(t);
+          var la = el.lat != null ? el.lat : el.center && el.center.lat, lo = el.lon != null ? el.lon : el.center && el.center.lon;
+          if (!ck || la == null || lo == null) return;
+          var name = String(t["name:ar"] || t.name || "").trim().slice(0, 80);
+          all.push({ c: ck[0], k: ck[1], n: name, lat: Math.round(la * 1e5) / 1e5, lng: Math.round(lo * 1e5) / 1e5, d: MAPKIT.km([at.lat, at.lng], [la, lo]) });
+        });
+        all.sort(function (a, b) { return a.d - b.d; });
+        var per = {}, seen = {};
+        return all.filter(function (x) {
+          var key = x.c + "|" + (x.n || x.lat + "," + x.lng);
+          if (seen[key]) return false; // samme sted registrert flere ganger
+          seen[key] = 1;
+          return (per[x.c] = (per[x.c] || 0) + 1) <= 5;
+        }).map(function (x) { return { c: x.c, k: x.k, n: x.n, lat: x.lat, lng: x.lng }; });
+      });
+  }
+
   /* ---------- قائمة العقارات ---------- */
-  var listFilter = { q: "", deal: "", status: "", gov: "" };
+  var listFilter = { q: "", deal: "", status: "", gov: "", view: "list" };
   function viewListings(view) {
     var counts = {};
     state.listings.forEach(function (l) { counts[l.status] = (counts[l.status] || 0) + 1; });
     view.innerHTML =
       '<div class="admin-head"><div><h1>العقارات</h1><p>' + state.listings.length + " عقار مسجّل</p></div>" +
-        '<div class="head-actions"><a class="btn btn-primary" href="#/listings/new">' + icon("plus") + "إضافة عقار</a></div></div>" +
+        '<div class="head-actions">' +
+          '<div class="view-toggle" role="radiogroup" aria-label="طريقة العرض">' +
+            '<button type="button" role="radio" data-view="list" aria-checked="' + (listFilter.view !== "map") + '">' + icon("list") + "قائمة</button>" +
+            '<button type="button" role="radio" data-view="map" aria-checked="' + (listFilter.view === "map") + '">' + icon("map") + "خريطة</button></div>" +
+          '<a class="btn btn-primary" href="#/listings/new">' + icon("plus") + "إضافة عقار</a></div></div>" +
       '<section class="panel">' +
         '<div class="filters-row">' +
           '<div class="field grow"><label for="lf-q">بحث</label><input id="lf-q" type="search" placeholder="العنوان، الحي، رقم العقار" value="' + esc(listFilter.q) + '"></div>' +
@@ -404,7 +505,64 @@
     ["q", "deal", "status", "gov"].forEach(function (k) {
       $("#lf-" + k).addEventListener(k === "q" ? "input" : "change", function () { listFilter[k] = this.value.trim(); renderListTable(); });
     });
+    $$(".view-toggle [data-view]", view).forEach(function (b) {
+      b.addEventListener("click", function () { location.hash = b.getAttribute("data-view") === "map" ? "#/listings/map" : "#/listings"; });
+    });
     renderListTable();
+  }
+
+  /* خريطة كل العقارات في لوحة التحكم، مع قائمة العقارات التي لم يُحدَّد موقعها */
+  function renderListMap(box, rows) {
+    var placed = rows.filter(function (l) { return typeof l.lat === "number" && typeof l.lng === "number"; });
+    var missing = rows.filter(function (l) { return typeof l.lat !== "number"; });
+    box.innerHTML =
+      '<div class="admin-map" id="admin-map"><p class="muted small">جارٍ تحميل الخريطة…</p></div>' +
+      '<div class="admin-map-legend"><span><i class="lg-sale"></i>منشور للبيع</span><span><i class="lg-rent"></i>منشور للإيجار</span><span><i class="lg-draft"></i>مسودة</span><span><i class="lg-done"></i>مباع أو مؤجّر</span></div>' +
+      (missing.length
+        ? '<div class="no-loc"><h3>' + icon("alert") + "عقارات بلا موقع على الخريطة (" + missing.length + ")</h3>" +
+          '<p class="muted small">تظهر هذه العقارات في الموقع في وسط المدينة أو الحي فقط. افتح العقار وحدّد مكانه على الخريطة.</p><ul class="mini-list">' +
+          missing.map(function (l) {
+            return '<li><div><a href="#/listings/' + l.id + '">' + esc(l.title) + "</a><small>#" + l.id + " · " + esc(locationLabel(l)) + "</small></div>" +
+              '<span class="status st-' + l.status + '">' + STATUS[l.status] + "</span></li>";
+          }).join("") + "</ul></div>"
+        : '<p class="muted small no-loc-ok">' + icon("check") + "كل العقارات المعروضة هنا لها موقع على الخريطة.</p>");
+    function pinIcon(list, spot) {
+      var l = list[0].l;
+      if (list.length > 1 && !spot) return MAPKIT.pinIcon(list, spot);
+      var st = l.status === "published" ? (l.deal === "rent" ? "is-rent" : "is-sale") : l.status === "draft" ? "st-draft" : "st-done";
+      var text = list.length > 1 ? list.length + " عقارات" : MAPKIT.pinPrice(l);
+      return L.divIcon({ className: "atlas-pin " + st, html: "<span>" + esc(text) + "</span>", iconSize: [0, 0] });
+    }
+    function popup(list) {
+      return '<div class="admin-pop">' + list.map(function (x) {
+        var l = x.l;
+        return '<a class="admin-pop-item" href="#/listings/' + l.id + '">' +
+          (l.images && l.images[0] ? '<img src="' + esc(imgSrc(l.images[0])) + '" alt="">' : '<span class="admin-pop-noimg">' + icon("image") + "</span>") +
+          "<span><strong>" + esc(l.title) + "</strong><small>#" + l.id + " · " + esc(priceText(l)) + '</small><span class="status st-' + l.status + '">' + STATUS[l.status] + "</span></span></a>";
+      }).join("") + "</div>";
+    }
+    Promise.all([MAPKIT.loadLeaflet("../"), MAPKIT.json("../assets/map/syria.json")]).then(function (res) {
+      var el = $("#admin-map");
+      if (!el || !document.body.contains(el)) return;
+      var data = res[1];
+      el.innerHTML = "";
+      var m = L.map(el, { zoomSnap: 0.5, minZoom: 6, maxZoom: 18, scrollWheelZoom: false });
+      m.attributionControl.setPrefix(false);
+      m.attributionControl.addAttribution("OCHA · Leaflet");
+      m.setView([34.8, 38.5], 6.5);
+      MAPKIT.baseMap(m, data);
+      MAPKIT.baseDetail(m, data, "../");
+      MAPKIT.streets(m);
+      var cl = MAPKIT.cluster(m, {
+        icon: pinIcon, popup: popup,
+        title: function (list, spot) { return list.length === 1 ? list[0].l.title : list.length + " عقارات" + (spot ? "" : "، اضغط للتكبير"); }
+      });
+      cl.set(placed.map(function (l) { return { at: [l.lat, l.lng], l: l }; }));
+      if (placed.length) m.fitBounds(L.latLngBounds(placed.map(function (l) { return [l.lat, l.lng]; })), { padding: [48, 48], maxZoom: 15 });
+      m.once("click focus", function () { m.scrollWheelZoom.enable(); });
+    }).catch(function () {
+      var el = $("#admin-map"); if (el) el.innerHTML = '<p class="muted small">تعذّر تحميل الخريطة.</p>';
+    });
   }
 
   function renderListTable() {
@@ -424,6 +582,7 @@
       box.innerHTML = '<div class="empty"><h3>لا توجد عقارات مطابقة</h3><p>غيّر التصفية أو أضف عقاراً جديداً.</p><a class="btn btn-primary" href="#/listings/new">إضافة عقار</a></div>';
       return;
     }
+    if (listFilter.view === "map") { renderListMap(box, rows); return; }
     box.innerHTML =
       '<div class="table-wrap"><table class="data"><thead><tr><th><span class="sr-only">الصورة</span></th><th>العقار</th><th>السعر</th><th>الحالة</th><th>مميز</th><th>آخر تعديل</th><th><span class="sr-only">إجراءات</span></th></tr></thead><tbody>' +
       rows.map(function (l) {
@@ -563,15 +722,23 @@
             '<div class="field" data-field="place"><label for="f-place" id="f-place-label">' + (g ? g.placeLabel : "المدينة / الحي") + '</label><select id="f-place" name="place"></select></div>' +
             field("district", "المنطقة أو الشارع (اختياري)", '<input id="f-district" name="district" maxlength="60" value="' + esc(l.district || "") + '" placeholder="مثال: فيلات غربية">', "span-2") +
             '<div class="field span-2" data-field="lat"><span class="label">الموقع على الخريطة</span>' +
-              '<p class="muted small" style="margin:0">اضغط على الخريطة في مكان العقار بالضبط، أو اسحب العلامة. يمكنك التكبير لرؤية الشوارع والأبنية.</p>' +
+              '<p class="muted small" style="margin:0">ابحث عن الحي أو البلدة، أو الصق رابط الموقع من خرائط Google أو Apple أو الإحداثيات. ثم اضغط على الخريطة في مكان العقار بالضبط، أو اسحب العلامة.</p>' +
+              '<div class="loc-search"><label class="sr-only" for="loc-q">ابحث عن مكان أو الصق رابط الموقع</label>' + icon("search") +
+                '<input id="loc-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="ابحث عن حي أو بلدة، أو الصق رابط خرائط Google أو الإحداثيات" role="combobox" aria-expanded="false" aria-controls="loc-results" aria-autocomplete="list">' +
+                '<ul class="loc-results" id="loc-results" role="listbox" hidden></ul></div>' +
+              '<p class="loc-msg" id="loc-msg" role="status" hidden></p>' +
               '<div class="loc-map" id="loc-map"><p class="muted small">جارٍ تحميل الخريطة…</p></div>' +
               '<div class="loc-tools"><span class="loc-read" id="loc-read"></span>' +
                 '<button type="button" class="btn btn-ghost btn-sm" id="loc-me">' + icon("pin") + "استخدم موقعي الحالي</button>" +
                 '<button type="button" class="btn btn-ghost btn-sm" id="loc-clear">' + icon("trash") + "إزالة الموقع</button></div>" +
               '<p class="loc-warn" id="loc-warn" hidden></p>' +
+              '<p class="loc-suggest" id="loc-suggest" hidden></p>' +
               '<p class="muted small loc-note" id="loc-note" hidden>خريطة الشوارع غير متاحة هنا، فتظهر خريطة مبسطة بالمحافظات والمدن والقرى. كبّر الخريطة لرؤية أسماء القرى والأحياء.</p>' +
               '<label class="check"><input type="checkbox" name="exactLocation"' + (l.exactLocation ? " checked" : "") + "> أظهر الموقع الدقيق للزوار</label>" +
               '<p class="muted small" style="margin:0">إذا لم تختر ذلك يرى الزوار منطقة تقريبية بقطر نصف كيلومتر تقريباً، ولا يُرسَل الموقع الدقيق إلى المتصفح.</p>' +
+              '<div class="nearby-box" id="nearby-box"><div class="nearby-head"><h3>معالم قريبة تظهر في الإعلان</h3>' +
+                '<button type="button" class="btn btn-ghost btn-sm" id="nearby-refresh">' + icon("refresh") + "جلب من جديد</button></div>" +
+                '<p class="muted small" id="nearby-status"></p><div class="nearby-list" id="nearby-list"></div></div>' +
             "</div>" +
           "</div></section>" +
 
@@ -740,7 +907,7 @@
 
     /* الموقع على الخريطة */
     var pos = typeof l.lat === "number" ? { lat: l.lat, lng: l.lng } : null;
-    var locMap = null, locMarker = null, mapData = null;
+    var locMap = null, locMarker = null, mapData = null, govCache = {};
     function inRing(la, lo, ring) {
       var c = false;
       for (var a = 0, b = ring.length - 1; a < ring.length; b = a++) {
@@ -758,22 +925,67 @@
       return null;
     }
     function locRead() {
-      $("#loc-read").innerHTML = pos ? icon("pin") + '<bdi dir="ltr">' + pos.lat.toFixed(5) + ", " + pos.lng.toFixed(5) + "</bdi>" : "لم يُحدَّد الموقع بعد";
+      $("#loc-read").innerHTML = pos ? icon("pin") + '<bdi dir="ltr">' + pos.lat.toFixed(5) + ", " + pos.lng.toFixed(5) + '</bdi><span id="loc-near"></span>' : "لم يُحدَّد الموقع بعد";
       $("#loc-clear").hidden = !pos;
       var warn = $("#loc-warn"), sel = form.elements.gov.value, at = pos && govAt(pos.lat, pos.lng);
-      if (pos && sel && at && at.id !== sel) { warn.hidden = false; warn.textContent = "تنبيه: الموقع المحدد يقع في محافظة " + at.name + "، لا في المحافظة المختارة."; }
+      if (pos && sel && at && at.id !== sel) {
+        warn.hidden = false;
+        warn.innerHTML = "تنبيه: الموقع المحدد يقع في محافظة " + esc(at.name) + "، لا في المحافظة المختارة. " +
+          '<button type="button" class="btn btn-ghost btn-sm" data-use-gov="' + esc(at.id) + '">غيّر المحافظة إلى ' + esc(at.name) + "</button>";
+      }
       else if (pos && mapData && !at) { warn.hidden = false; warn.textContent = "تنبيه: الموقع المحدد خارج حدود سوريا."; }
       else warn.hidden = true;
+      /* اقتراح المدينة أو الحي الأقرب إلى العلامة */
+      var sug = $("#loc-suggest"), np = pos && at && sel === at.id ? nearestSite(at.id, [pos.lat, pos.lng]) : null;
+      if (np && np.name !== form.elements.place.value) {
+        sug.hidden = false;
+        sug.innerHTML = "الأقرب إلى العلامة في قائمة «" + esc(gov(at.id) ? gov(at.id).placeLabel : "المدينة") + "»: <strong>" + esc(placeShort(np.name)) + "</strong> " +
+          '<button type="button" class="btn btn-ghost btn-sm" data-use-place="' + esc(np.name) + '">اختر ' + esc(placeShort(np.name)) + "</button>";
+      } else sug.hidden = true;
+      /* أقرب تجمّع سكاني (مدينة أو بلدة أو قرية أو حي) للتأكد من المكان */
+      if (pos && at) {
+        var here = pos;
+        govDetail(at.id).then(function (d) {
+          if (pos !== here || !$("#loc-near")) return;
+          var best = null, bd = 1e9;
+          d.subs.forEach(function (sb) { sb.places.forEach(function (pl) { var dd = MAPKIT.km([here.lat, here.lng], [pl[1], pl[2]]); if (dd < bd) { bd = dd; best = pl; } }); });
+          if (best && bd < 8) $("#loc-near").textContent = " · قرب " + best[0] + (bd >= 0.5 ? " (" + (Math.round(bd * 10) / 10) + " كم)" : "");
+        }).catch(function () {});
+      }
+    }
+    function govDetail(id) {
+      if (!govCache[id]) govCache[id] = MAPKIT.json("../assets/map/gov/" + id + ".json");
+      return govCache[id];
+    }
+    function hasPlace(name) { return Array.prototype.some.call(form.elements.place.options, function (o) { return o.value === name; }); }
+    function nearestSite(gid, at) {
+      var sp = (mapData && mapData.sitePlaces[gid]) || {}, best = null, bd = 1e9;
+      Object.keys(sp).forEach(function (name) { var d = MAPKIT.km(at, sp[name]); if (d < bd && hasPlace(name)) { bd = d; best = name; } });
+      return best && bd <= (gid === "damascus" ? 3 : 12) ? { name: best, d: bd } : null;
+    }
+    /* تعبئة المحافظة والمدينة من مكان العلامة إذا كانتا فارغتين */
+    function autoFill() {
+      var at = pos && govAt(pos.lat, pos.lng);
+      if (!at) return;
+      var f = form.elements, filled = [];
+      if (!f.gov.value) { f.gov.value = at.id; fillPlaces(""); filled.push("محافظة " + at.name); }
+      if (f.gov.value === at.id && !f.place.value) {
+        var np = nearestSite(at.id, [pos.lat, pos.lng]);
+        if (np) { f.place.value = np.name; filled.push(placeShort(np.name)); }
+      }
+      if (filled.length) toast("اخترنا من مكان العلامة: " + filled.join("، "));
     }
     var PIN = function () { return L.divIcon({ className: "loc-pin", html: "<span>" + icon("home") + "</span>", iconSize: [0, 0] }); };
-    function setPos(latlng, pan) {
+    /* user = valgt av administratoren nå (klikk, dra, lenke, egen posisjon): fyll inn provins og sted og hent nabolaget */
+    function setPos(latlng, pan, user) {
       pos = { lat: Math.round(latlng.lat * 1e6) / 1e6, lng: Math.round(latlng.lng * 1e6) / 1e6 };
       dirty = true;
       if (!locMarker) {
         locMarker = L.marker([pos.lat, pos.lng], { draggable: true, icon: PIN(), keyboard: true, title: "موقع العقار" }).addTo(locMap);
-        locMarker.on("dragend", function () { setPos(locMarker.getLatLng()); });
+        locMarker.on("dragend", function () { setPos(locMarker.getLatLng(), false, true); });
       } else locMarker.setLatLng([pos.lat, pos.lng]);
       if (pan) locMap.setView([pos.lat, pos.lng], Math.max(locMap.getZoom(), streetsOK ? 16 : 13), { animate: false });
+      if (user) { autoFill(); scheduleNearby(); }
       locRead();
     }
     function placeCenter() {
@@ -785,7 +997,7 @@
       return null;
     }
     /* eget grunnkart under gatekartet: vises alltid, og er det eneste som vises hvis gatekartet ikke kan hentes */
-    var govCache = {}, baseDrawn = {}, villageLayer = null, streetsOK = true;
+    var baseDrawn = {}, villageLayer = null, streetsOK = true;
     function drawBase() {
       ["base", "baseDots", "baseLabels"].forEach(function (n, k) {
         var pane = locMap.createPane(n); pane.style.zIndex = 150 + k * 5; pane.style.pointerEvents = "none";
@@ -806,10 +1018,7 @@
       if (z < 9 || !mapData) return;
       var c = locMap.getCenter(), gg = govAt(c.lat, c.lng);
       if (!gg) return;
-      if (!govCache[gg.id]) {
-        govCache[gg.id] = fetch("../assets/map/gov/" + gg.id + ".json").then(function (r) { return r.json(); });
-      }
-      govCache[gg.id].then(function (d) {
+      govDetail(gg.id).then(function (d) {
         if (!baseDrawn[gg.id]) {
           baseDrawn[gg.id] = true;
           var dots = L.canvas({ pane: "baseDots" });
@@ -836,9 +1045,7 @@
       $("#loc-map").innerHTML = "";
       locMap = L.map($("#loc-map"), { scrollWheelZoom: false, zoomSnap: 0.5, minZoom: 6, maxZoom: 19 });
       drawBase();
-      var tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-      });
+      var tiles = L.tileLayer(MAPKIT.TILE_URL, { maxZoom: 19, attribution: MAPKIT.TILE_ATTRIBUTION });
       var loaded = 0, failed = 0;
       tiles.on("tileload", function () { loaded++; $("#loc-note").hidden = true; locMap.getContainer().classList.add("has-streets"); });
       tiles.on("tileerror", function () {
@@ -857,7 +1064,7 @@
       else if (c) locMap.setView(c.at, c.z);
       else locMap.setView([34.8, 38.5], 6.5);
       if (pos) { var p0 = pos; locMarker = null; setPos(L.latLng(p0.lat, p0.lng)); dirty = false; }
-      locMap.on("click", function (ev) { setPos(ev.latlng); });
+      locMap.on("click", function (ev) { setPos(ev.latlng, false, true); });
       baseDetail();
       locRead();
     }
@@ -868,9 +1075,9 @@
       }
       return new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = "../assets/vendor/leaflet/leaflet.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
     }
-    Promise.all([loadLeaflet(), fetch("../assets/map/syria.json").then(function (r) { return r.json(); }).catch(function () { return null; })])
-      .then(function (res) { mapData = res[1]; initLocMap(); })
-      .catch(function () { $("#loc-map").innerHTML = '<p class="muted small">تعذّر تحميل الخريطة.</p>'; });
+    var mapReady = Promise.all([loadLeaflet(), MAPKIT.json("../assets/map/syria.json").catch(function () { return null; })])
+      .then(function (res) { mapData = res[1]; initLocMap(); });
+    mapReady.catch(function () { $("#loc-map").innerHTML = '<p class="muted small">تعذّر تحميل الخريطة.</p>'; });
     form.elements.place.addEventListener("change", function () {
       if (!locMap || pos) { locRead(); return; }
       var c = placeCenter(); if (c) locMap.setView(c.at, c.z, { animate: false });
@@ -883,14 +1090,192 @@
     $("#loc-clear").addEventListener("click", function () {
       pos = null; dirty = true;
       if (locMarker) { locMap.removeLayer(locMarker); locMarker = null; }
-      locRead();
+      nearby = []; nearbyAt = ""; nearbyReq++; clearTimeout(nearbyTimer);
+      locRead(); renderNearby();
     });
+    form.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-use-gov],[data-use-place]");
+      if (!b) return;
+      if (b.hasAttribute("data-use-gov")) { form.elements.gov.value = b.getAttribute("data-use-gov"); fillPlaces(""); autoFill(); }
+      else form.elements.place.value = b.getAttribute("data-use-place");
+      dirty = true; locRead();
+    });
+
+    /* البحث عن مكان، أو لصق رابط أو إحداثيات */
+    var qEl = $("#loc-q"), resEl = $("#loc-results"), msgEl = $("#loc-msg");
+    var PLACES = null, placesLoading = null, results = [], active = -1, nomiTimer = null, lastNomi = 0;
+    var KIND_AR = ["مدينة", "بلدة", "قرية", "حي"];
+    function norm(t) {
+      return String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+    }
+    function locMsg(t, warn) { msgEl.hidden = !t; msgEl.textContent = t || ""; msgEl.classList.toggle("is-warn", !!warn); }
+    function loadPlaces() {
+      if (!placesLoading) placesLoading = mapReady.then(function () { return MAPKIT.json("../assets/map/places.json"); }).then(function (d) {
+        PLACES = d.map(function (r) {
+          var gg = mapData && mapData.govs[r[1]];
+          return { name: r[0], n: norm(r[0]), gov: gg ? gg.id : "", govName: gg ? gg.name : "", lat: r[3], lng: r[4], k: r[5] };
+        });
+        return PLACES;
+      });
+      placesLoading.catch(function () { placesLoading = null; });
+      return placesLoading;
+    }
+    function searchPlaces(q) {
+      var n = norm(q); if (n.length < 2 || !PLACES) return [];
+      var starts = [], has = [];
+      PLACES.forEach(function (pl) {
+        var i = pl.n.indexOf(n); if (i === -1) return;
+        (i === 0 || pl.n.indexOf(" " + n) !== -1 ? starts : has).push({ type: "place", p: pl });
+      });
+      var rank = function (a, b) { return (a.p.k === 3 ? 0.5 : a.p.k) - (b.p.k === 3 ? 0.5 : b.p.k); };
+      return starts.sort(rank).concat(has.sort(rank)).slice(0, 7);
+    }
+    function showResults(list, withOSM) {
+      results = list.slice();
+      var q = qEl.value.trim();
+      if (withOSM && q.length >= 3) results.push({ type: "osm" });
+      active = -1; qEl.removeAttribute("aria-activedescendant");
+      if (!results.length) { resEl.hidden = true; resEl.innerHTML = ""; qEl.setAttribute("aria-expanded", "false"); return; }
+      resEl.innerHTML = results.map(function (r, i) {
+        var a = '<li role="option" id="loc-r' + i + '" data-i="' + i + '"';
+        if (r.type === "osm") return a + ' class="loc-r-osm">' + icon("search") + "<span><strong>ابحث عن «" + esc(q) + "» في OpenStreetMap</strong><small>الشوارع والمباني والمعالم</small></span></li>";
+        if (r.type === "addr") return a + "><strong>" + esc(r.title) + "</strong><small>" + esc(r.sub) + "</small></li>";
+        return a + "><strong>" + esc(r.p.name) + "</strong><small>" + KIND_AR[r.p.k] + " · محافظة " + esc(r.p.govName) + "</small></li>";
+      }).join("");
+      resEl.hidden = false; qEl.setAttribute("aria-expanded", "true");
+    }
+    function resNote(t) { results = []; resEl.innerHTML = '<li class="loc-r-note">' + t + "</li>"; resEl.hidden = false; qEl.setAttribute("aria-expanded", "true"); }
+    /* Nominatim (OpenStreetMap): høyst ett søk i sekundet, og bare når man ber om det */
+    function searchOSM(q) {
+      resNote("جارٍ البحث في OpenStreetMap…");
+      clearTimeout(nomiTimer);
+      nomiTimer = setTimeout(function () {
+        lastNomi = Date.now();
+        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=sy&accept-language=ar&limit=6&q=" + encodeURIComponent(q), { headers: { Accept: "application/json" } })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (d) {
+            var list = (d || []).map(function (x) {
+              var parts = String(x.display_name || "").split(/\s*[,،]\s*/);
+              return { type: "addr", title: x.name || parts[0], sub: parts.slice(x.name ? 0 : 1).filter(function (t) { return t && t !== x.name && t !== "سوريا"; }).slice(0, 3).join("، "), lat: Number(x.lat), lng: Number(x.lon) };
+            }).filter(function (x) { return isFinite(x.lat) && isFinite(x.lng); });
+            if (list.length) showResults(list, false);
+            else resNote("لم نجد «" + esc(q) + "» في OpenStreetMap. جرّب اسم الحي أو الشارع فقط.");
+          })
+          .catch(function () { resNote("تعذّر البحث في OpenStreetMap الآن. ابحث في القائمة أو حدّد المكان على الخريطة."); });
+      }, Math.max(0, 1100 - (Date.now() - lastNomi)));
+    }
+    function choose(i) {
+      var r = results[i]; if (!r) return;
+      if (r.type === "osm") { searchOSM(qEl.value.trim()); return; }
+      resEl.hidden = true; qEl.setAttribute("aria-expanded", "false");
+      if (!locMap) return;
+      if (r.type === "addr") {
+        qEl.value = r.title;
+        locMap.setView([r.lat, r.lng], streetsOK ? 17 : 13);
+        locMsg("انقر على الخريطة على مبنى العقار بالضبط.");
+        return;
+      }
+      var pl = r.p, f = form.elements;
+      qEl.value = pl.name;
+      locMap.setView([pl.lat, pl.lng], streetsOK ? (pl.k === 0 ? 14 : 16) : 13);
+      if (!f.gov.value && pl.gov) { f.gov.value = pl.gov; fillPlaces(""); dirty = true; }
+      if (f.gov.value === pl.gov && !f.place.value && hasPlace(pl.name)) { f.place.value = pl.name; dirty = true; }
+      locRead();
+      locMsg("انقر على الخريطة في مكان العقار بالضبط.");
+    }
+    var SHORT_RE = /(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i;
+    qEl.addEventListener("input", function () {
+      var v = qEl.value, c = parseCoords(v);
+      if (c) {
+        showResults([], false);
+        if (!locMap) return;
+        if (c.lat < 32.2 || c.lat > 37.4 || c.lng < 35.5 || c.lng > 42.5) { locMsg("هذه الإحداثيات خارج سوريا. تأكد من الرابط أو الأرقام.", true); return; }
+        setPos(L.latLng(c.lat, c.lng), true, true);
+        locMsg("وُضعت العلامة على الموقع من " + c.src + ". تأكد منها على الخريطة، واسحبها إن لزم.");
+        return;
+      }
+      if (SHORT_RE.test(v)) {
+        showResults([], false);
+        locMsg("الروابط المختصرة (maps.app.goo.gl) لا تحتوي على الإحداثيات. افتح الرابط في المتصفح ثم انسخ الرابط الكامل من شريط العنوان، أو انسخ الإحداثيات من خرائط Google (اضغط مطولاً على المكان).", true);
+        return;
+      }
+      locMsg("");
+      if (v.trim().length < 2) { showResults([], false); return; }
+      loadPlaces().then(function () { if (qEl.value === v) showResults(searchPlaces(v), true); });
+    });
+    qEl.addEventListener("focus", function () { loadPlaces(); });
+    qEl.addEventListener("keydown", function (ev) {
+      var items = resEl.querySelectorAll("[role=option]");
+      if (ev.key === "Enter") {
+        ev.preventDefault(); // ellers lagres skjemaet
+        if (resEl.hidden || !items.length) return;
+        choose(active === -1 ? 0 : active);
+      } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        if (!items.length) return;
+        ev.preventDefault();
+        active = (active + (ev.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        items.forEach(function (el, j) { el.setAttribute("aria-selected", j === active ? "true" : "false"); });
+        qEl.setAttribute("aria-activedescendant", "loc-r" + active);
+        items[active].scrollIntoView({ block: "nearest" });
+      } else if (ev.key === "Escape") { resEl.hidden = true; qEl.setAttribute("aria-expanded", "false"); }
+    });
+    resEl.addEventListener("mousedown", function (ev) { var li = ev.target.closest("[data-i]"); if (li) { ev.preventDefault(); choose(Number(li.getAttribute("data-i"))); } });
+    document.addEventListener("click", function (ev) { if (resEl && !ev.target.closest(".loc-search")) { resEl.hidden = true; qEl.setAttribute("aria-expanded", "false"); } });
+
+    /* المعالم القريبة من OpenStreetMap (Overpass): تُجلب عند وضع العلامة وتُحفظ مع العقار */
+    var nearby = (l.nearby || []).slice(), nearbyAt = l.nearbyAt || "", nearbyTimer = null, nearbyReq = 0, nearbyState = "";
+    function scheduleNearby() {
+      clearTimeout(nearbyTimer);
+      nearbyState = "loading"; renderNearby();
+      nearbyTimer = setTimeout(loadNearby, 900);
+    }
+    function loadNearby() {
+      if (!pos) return;
+      var my = ++nearbyReq;
+      nearbyState = "loading"; renderNearby();
+      fetchNearby(pos).then(function (items) {
+        if (my !== nearbyReq) return;
+        nearby = items; nearbyAt = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); nearbyState = ""; dirty = true;
+        renderNearby();
+      }).catch(function () {
+        if (my !== nearbyReq) return;
+        nearbyState = "error"; renderNearby();
+      });
+    }
+    function renderNearby() {
+      var st = $("#nearby-status"), list = $("#nearby-list"), btn = $("#nearby-refresh");
+      if (!st) return;
+      btn.hidden = !pos || nearbyState === "loading";
+      if (!pos) { st.textContent = "حدّد موقع العقار على الخريطة لنجلب المدارس والصيدليات والأسواق والمساجد القريبة من OpenStreetMap."; list.innerHTML = ""; return; }
+      if (nearbyState === "loading") { st.textContent = "جارٍ جلب المعالم القريبة من OpenStreetMap…"; return; }
+      if (nearbyState === "error") { st.textContent = "تعذّر جلب المعالم القريبة الآن. يمكنك الحفظ بدونها والمحاولة لاحقاً بزر «جلب من جديد»."; return; }
+      if (!nearbyAt) { st.textContent = "لم تُجلب المعالم القريبة لهذا العقار بعد."; list.innerHTML = ""; return; }
+      if (!nearby.length) { st.textContent = "لم نجد معالم مسجّلة في OpenStreetMap على بعد 1.5 كم من العقار."; list.innerHTML = ""; return; }
+      st.textContent = "من OpenStreetMap، جُلبت في " + fmtDate(nearbyAt + "T12:00:00") + ". يظهر في الإعلان أقرب ثلاثة من كل نوع. احذف ما ليس صحيحاً.";
+      list.innerHTML = NEARBY_CATS.map(function (c) {
+        var items = nearby.map(function (x, k) { return { x: x, k: k, d: MAPKIT.km([pos.lat, pos.lng], [x.lat, x.lng]) }; })
+          .filter(function (o) { return o.x.c === c[0]; }).sort(function (a, b) { return a.d - b.d; });
+        if (!items.length) return "";
+        return '<div class="nearby-cat"><strong>' + c[1] + "</strong><ul>" + items.map(function (o) {
+          var kind = NEARBY_KIND[o.x.k] || "";
+          return "<li><span>" + (o.x.n ? esc(o.x.n) + (o.x.n.indexOf(kind) === -1 ? ' <small class="muted">' + kind + "</small>" : "") : kind) + "</span>" +
+            '<span class="muted small">' + (o.d < 1 ? Math.round(o.d * 1000 / 10) * 10 + " م" : (Math.round(o.d * 10) / 10) + " كم") + "</span>" +
+            '<button type="button" class="icon-btn" data-near-del="' + o.k + '" aria-label="احذف ' + esc(o.x.n || kind) + '">' + icon("close") + "</button></li>";
+        }).join("") + "</ul></div>";
+      }).join("");
+    }
+    $("#nearby-refresh").addEventListener("click", loadNearby);
+    $("#nearby-list").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-near-del]"); if (!b) return;
+      nearby.splice(Number(b.getAttribute("data-near-del")), 1); dirty = true; renderNearby();
+    });
+    renderNearby();
     $("#loc-me").addEventListener("click", function () {
       if (!navigator.geolocation) { toast("المتصفح لا يدعم تحديد الموقع", true); return; }
       var btn = this; btn.disabled = true;
       navigator.geolocation.getCurrentPosition(function (p) {
         btn.disabled = false;
-        if (locMap) setPos(L.latLng(p.coords.latitude, p.coords.longitude), true);
+        if (locMap) setPos(L.latLng(p.coords.latitude, p.coords.longitude), true, true);
         if (p.coords.accuracy > 60) toast("دقة الموقع حوالي " + Math.round(p.coords.accuracy) + " م. اسحب العلامة إلى المكان الصحيح إن لزم.");
       }, function () { btn.disabled = false; toast("تعذّر تحديد موقعك. اسمح للمتصفح باستخدام الموقع أو اختر المكان يدوياً.", true); },
       { enableHighAccuracy: true, timeout: 15000 });
@@ -958,7 +1343,8 @@
         agent: f.agent.value, status: f.status.value, featured: f.featured.checked,
         deposit: f.deposit.value, advanceMonths: f.advanceMonths.value,
         viewings: viewings.filter(function (v) { return v.date || v.from || v.to; }), viewingNote: f.viewingNote.value, floorplan: floorplan,
-        lat: pos ? pos.lat : "", lng: pos ? pos.lng : "", exactLocation: f.exactLocation.checked
+        lat: pos ? pos.lat : "", lng: pos ? pos.lng : "", exactLocation: f.exactLocation.checked,
+        nearby: pos ? nearby : [], nearbyAt: pos ? nearbyAt : ""
       };
     }
     form.addEventListener("submit", function (ev) {

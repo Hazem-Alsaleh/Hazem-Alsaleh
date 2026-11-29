@@ -7,14 +7,14 @@ const express = require("express");
 const { Store } = require("./lib/store");
 const { reference, seedData, ROOT } = require("./lib/seed");
 const { createAuth, hashPassword, verifyPassword, validatePassword, publicUser } = require("./lib/auth");
-const { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails } = require("./lib/validate");
+const { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby } = require("./lib/validate");
 const { createMailer } = require("./lib/mailer");
 const { buildInquiryEmail, buildTestEmail, recipientsFor } = require("./lib/notify");
 const { renderPage, listingMeta } = require("./lib/meta");
 const { createStats } = require("./lib/stats");
 
 /* Content-Security-Policy: bare egne skript, Google Fonts for skrift, ingen innramming av siden */
-const CSP = [
+const cspWith = (connect) => [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -22,12 +22,15 @@ const CSP = [
   // satellittbilder på kartsiden (map.html)
   // og gatekart fra OpenStreetMap (kartene og plasseringen i panelet)
   "img-src 'self' data: blob: https://wmts.terrascope.be https://tiles.maps.eox.at https://tile.openstreetmap.org",
-  "connect-src 'self'",
+  "connect-src " + connect,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'"
 ].join("; ");
+const CSP = cspWith("'self'");
+// panelet slår opp steder (Nominatim) og nabolaget (Overpass) i OpenStreetMap direkte fra nettleseren
+const CSP_ADMIN = cspWith("'self' https://nominatim.openstreetmap.org https://overpass-api.de");
 
 const PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice"];
 const SETTINGS_DEFAULTS = { notifyEnabled: false, notifyAgent: true, notifyEmails: [] };
@@ -70,7 +73,7 @@ function createApp(options) {
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    res.setHeader("Content-Security-Policy", CSP);
+    res.setHeader("Content-Security-Policy", req.path.startsWith("/admin") ? CSP_ADMIN : CSP);
     res.setHeader("X-Frame-Options", "DENY");
     // panelet kan bruke posisjonen til mobilen for å plassere en bolig
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=" + (req.path.startsWith("/admin") ? "(self)" : "()") + ", payment=()");
@@ -102,13 +105,16 @@ function createApp(options) {
   const today = () => new Date().toISOString().slice(0, 10);
 
   function publicListing(l) {
-    const { status, createdAt, updatedAt, ...rest } = l;
+    const { status, createdAt, updatedAt, nearby, ...rest } = l;
     // uten «vis nøyaktig sted» sendes bare et område (omtrent 500 m), aldri de nøyaktige koordinatene
     if (typeof rest.lat === "number" && !rest.exactLocation) {
       rest.lat = Math.round(rest.lat / 0.005) * 0.005;
       rest.lng = Math.round(rest.lng / 0.005) * 0.005;
       rest.lat = Math.round(rest.lat * 1e4) / 1e4; rest.lng = Math.round(rest.lng * 1e4) / 1e4;
     }
+    // nabolaget: avstander regnes fra punktet over, ikke fra den nøyaktige adressen
+    const near = publicNearby(nearby, rest.lat, rest.lng, !!rest.exactLocation);
+    if (near.length) rest.nearby = near;
     return rest;
   }
   function publicAgent(a) {

@@ -61,12 +61,21 @@ Annonsen følger samme rekkefølge som boligannonsene på FINN:
 7. «المزايا» (fasiliteter).
 8. «عن العقار» med «عرض المزيد».
 9. «مواعيد المعاينة»: visningstider med «أضف إلى التقويم» (kalenderfil) og knapp for å melde seg på visning. Uten faste tider kan kunden be om en tid.
-10. «الموقع»: kart over området (omtrentlig plassering) og «عن المنطقة» med soloppgang og solnedgang om sommeren og vinteren, og nærmeste byer og bydeler.
+10. «الموقع»: kart over området (omtrentlig plassering) og «عن المنطقة» med soloppgang og solnedgang om sommeren og vinteren, og nærmeste byer og bydeler. Under står «قريب من العقار»: de nærmeste skolene, helsestedene, apotekene, butikkene, moskeene og kirkene, parkene og bussholdeplassene, med avstand (se «Nabolaget» under).
 11. «لديك سؤال عن العقار؟»: megleren med knapper for å ringe, sende melding og se meglerne i provinsen.
 
 Kartet i annonsen lastes først når kunden blar ned til det, så toppen av siden laster like raskt som før. Under kartet er det knapper som åpner stedet i Apple Maps og Google Maps, slik at kunden kan få veibeskrivelse i appen på telefonen.
 
 **Hvorfor ikke Apple Maps direkte i siden?** Apple Maps på nettsider (MapKit JS) krever et betalt medlemskap i Apple Developer Program og en nøkkel som lages på serveren. Kartet bruker derfor OpenStreetMap, som har detaljerte gater med arabiske navn i syriske byer. Får firmaet et Apple-utviklerkonto, kan kartet byttes.
+
+## Nabolaget («قريب من العقار»)
+
+Når megleren plasserer boligen på kartet i panelet, henter panelet steder innen 1,5 km fra OpenStreetMap (gjennom den gratis Overpass-tjenesten): skoler og barnehager, universiteter, sykehus og legesentre, apotek, butikker, bakerier og markeder, moskeer og kirker, parker og lekeplasser, og busstasjoner. De fem nærmeste av hver sort vises i panelet. Megleren kan fjerne det som er feil eller hente på nytt med «جلب من جديد». Stedene lagres med boligen når den lagres.
+
+- Stedene hentes bare én gang per bolig (og på nytt når nålen flyttes), ikke for hver besøkende. Det holder bruken av den gratis tjenesten lav.
+- Annonsen viser de tre nærmeste av hver sort, med avstand i luftlinje.
+- **Personvern:** er det nøyaktige stedet skjult, regnes avstandene fra det avrundede punktet som vises på kartet, ikke fra adressen, og avrundes til 50 m. Ellers kunne man regnet seg fram til adressen. Koordinatene til stedene sendes ikke til nettsiden.
+- OpenStreetMap er laget av frivillige og er ikke fullstendig, særlig utenfor de store byene. Annonsen sier det.
 
 ## Kartet over Syria (`map.html`)
 
@@ -74,20 +83,28 @@ Kartet ligger i menyen som «خريطة سوريا», mellom «الوسطاء» 
 
 - **Provinsene** er farget etter hvor mange boliger som er lagt ut der, og viser antallet. Velg «للبيع» eller «للإيجار» for å se bare salg eller leie.
 - **Klikk på en provins** for å se underdistriktene (النواحي), byene og landsbyene, boligene i provinsen, megleren som har området, og knapper rett til søket.
-- **Boligene** vises som nåler med pris: korall for salg og grønnblå for leie. Klikk på en nål for å se boligen.
+- **Boligene** vises som nåler med pris: korall for salg og grønnblå for leie. Klikk på en nål for å se boligen. Ligger flere boliger tett, samles de i én rund markør med antallet. Trykk på den for å zoome inn. Står de på samme sted, vises en liste.
+- **«N عقارات في هذا الجزء من الخريطة»**: knappen nederst på kartet (øverst på mobil) viser en liste over boligene du ser i kartet. Listen følger kartet: flytt eller zoom, og den oppdateres. Står musen over en bolig i listen, markeres den på kartet.
 - **Søkefeltet** finner alle 7 636 byer, landsbyer og bydeler i Syria.
 - **«قمر صناعي»** viser satellittbilder. Standard er det lette kartet, som laster raskt også på trege nett.
 - Adressen oppdateres når du velger noe, så du kan dele en lenke direkte til en provins eller et sted, for eksempel `map.html#aleppo`.
 
-Har megleren plassert boligen på kartet, vises den der (nøyaktig eller som område, se over). Når man zoomer inn, vises gatekart fra OpenStreetMap under provinsene. Ellers plasseres boligen etter stedet den er lagt inn med (by eller bydel). 314 av de 317 stedene i listen har koordinater. Resten, og steder som legges til senere, vises midt i provinsen. Punktene for bydelene i Damaskus er omtrentlige.
+Har megleren plassert boligen på kartet, vises den der (nøyaktig eller som område, se over). Når man zoomer inn på en by (fra zoomnivå 12), vises gatekart fra OpenStreetMap med gater, bygninger, moskeer, skoler og apotek. I demoen på claude.ai vises ikke gatekartet, fordi den siden ikke kan hente bilder fra andre nettsteder. Der vises vårt eget kart med grenser, byer, landsbyer og bydeler i stedet. Ellers plasseres boligen etter stedet den er lagt inn med (by eller bydel). 314 av de 317 stedene i listen har koordinater. Resten, og steder som legges til senere, vises midt i provinsen. Punktene for bydelene i Damaskus er omtrentlige.
 
 **Kilder** (vises under «مصادر الخريطة» på kartet, og må beholdes):
 - Grenser for provinser og underdistrikter: OCHA COD-AB, CC BY 3.0 IGO
 - Byer og landsbyer: OCHA, OpenSyria og GeoNames, CC BY
 - Nabolandene: Natural Earth
 - Satellittbilder: EOxCloudless 2016 (oversiktsbildet i `assets/map/`) og ESA WorldCover 2021, CC BY 4.0. De detaljerte satellittbildene hentes fra `wmts.terrascope.be` og `tiles.maps.eox.at`, som derfor er tillatt i sikkerhetsreglene for bilder.
-- Gatekart: OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL), hentet fra `tile.openstreetmap.org`, som er tillatt i sikkerhetsreglene for bilder. OpenStreetMap-serverne er gratis, men drives av frivillige og er ikke laget for nettsteder med mye trafikk. Får siden mange besøkende, bør dere bytte til en kartleverandør med avtale (for eksempel MapTiler eller Apple MapKit JS). Da er det bare adressen til kartbildene som må endres.
+- Gatekart: OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL), hentet fra `tile.openstreetmap.org`, som er tillatt i sikkerhetsreglene for bilder. OpenStreetMap-serverne er gratis, men drives av frivillige og er ikke laget for nettsteder med mye trafikk. Får siden mange besøkende, bør dere bytte til en kartleverandør med avtale (for eksempel Stadia Maps eller MapTiler, fra omtrent $20–30 i måneden). Adressen til kartbildene står bare ett sted: `TILE_URL` og `TILE_ATTRIBUTION` i `assets/js/mapkit.js`. Husk også å legge den nye adressen inn i `img-src` i sikkerhetsreglene i `server/app.js`.
+- Nabolaget: OpenStreetMap-data hentet gjennom Overpass (`overpass-api.de`), og stedssøket i panelet gjennom Nominatim (`nominatim.openstreetmap.org`). Begge er gratis med rimelig bruk. Panelet bruker dem bare når megleren ber om det, og Nominatim høyst én gang i sekundet.
 - Kartbiblioteket Leaflet 1.9.4 (BSD-lisens), hentet fra den offisielle utgaven
+
+`assets/js/mapkit.js` har det som er felles for alle kartene: lasting av Leaflet og kartdataene, gatekartet med reserve til vårt eget grunnkart (med byer, landsbyer og bydeler når man zoomer inn) hvis gatekartet ikke kan hentes, og grupperingen av nåler.
+
+## Søkeresultatene på kart
+
+I søkeresultatene (`properties.html`) kan kunden velge «قائمة» eller «خريطة». På kartet vises resultatene som nåler med pris (gruppert når de ligger tett), og kortene under kartet viser bare boligene i kartutsnittet. Teksten under kartet sier hvor mange av resultatene som er i bildet. Kartet zoomer til resultatene når søket endres. Valget huskes i adressen (`&view=map`), så lenken kan deles.
 
 Kartdataene er laget fra «syria-atlas»-pakken med `node tools/build-map-data.js /sti/til/syria-atlas/data`. Skriptet beholder bare arabiske navn og finner koordinater til stedene i `assets/js/locations.js`. Kjør det på nytt hvis du legger til nye steder i den listen.
 
@@ -110,10 +127,15 @@ Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js`
 
 - **Oversikt:** antall publiserte boliger, til salgs og til leie, utkast og nye henvendelser. Har også en sjekkliste over det som må gjøres før lansering (firmanavn, ekte telefonnummer, legge inn meglere og den første boligen).
 - **Boliger:** søk og filtrer, endre status direkte i listen (publisert / utkast / solgt / utleid), merk som «fremhevet» (vises på forsiden), rediger, kopier og slett.
+  - «خريطة» viser alle boligene på kart, med samme filtre. Fargene viser status: korall og grønnblå for publisert salg og leie, grå for utkast, mørk grå for solgt og utleid. Under kartet står boligene som ikke har fått plassering ennå, med lenke for å redigere dem. Oversikten minner også om publiserte boliger uten plassering.
 - **Legg inn og rediger bolig:**
   - Alle feltene som vises på nettsiden: provins og by eller bydel, pris i USD eller SYP, månedlig eller årlig leie, areal, rom, etasje, standard (الإكساء), retning, eierform (طابو أخضر o.l.), møblert, fasiliteter og megler.
   - Bilder lastes opp fra PC eller mobil og forminskes automatisk før opplasting. Det første bildet er hovedbildet, og rekkefølgen kan endres.
-  - Plassering på kartet: klikk på gatekartet der boligen ligger, eller dra nålen. På mobil kan megleren trykke «استخدم موقعي الحالي» når hen står ved boligen. Panelet advarer hvis punktet ligger i en annen provins enn den som er valgt.
+  - Plassering på kartet: klikk på gatekartet der boligen ligger, eller dra nålen. På mobil kan megleren trykke «استخدم موقعي الحالي» når hen står ved boligen.
+    - **Søk:** feltet over kartet finner alle 7 636 byer, landsbyer og bydeler med en gang. Det siste valget, «ابحث عن … في OpenStreetMap», søker etter gater, bygninger og steder.
+    - **Lim inn en lenke:** fra Google Maps, Apple Maps eller OpenStreetMap, eller koordinater (også med arabiske tall, og i grader/minutter/sekunder). Nålen settes rett på stedet. Korte lenker (maps.app.goo.gl) inneholder ikke koordinatene, og panelet forklarer hva man gjør da.
+    - **Utfylling:** er provins og by eller bydel tomme, fylles de ut fra nålen. Ellers foreslår panelet den nærmeste med en knapp. Ligger nålen i en annen provins enn den som er valgt, kommer en advarsel med knapp for å rette det. Under kartet står nærmeste by, landsby eller bydel, for eksempel «قرب المزة».
+    - **Nabolaget** hentes automatisk når nålen settes (se «Nabolaget» over).
   - «أظهر الموقع الدقيق للزوار»: når dette er på, ser besøkende nøyaktig nål. Ellers ser de en sirkel på omtrent en halv kilometer, og serveren sender bare et avrundet punkt. De nøyaktige koordinatene kommer aldri ut på nettsiden.
   - Plantegning (valgfritt): vises under knappen «المخطط» i annonsen.
   - Visningstider (valgfritt): opptil seks, med dato og fra–til, og en kort tekst. Tider som har passert, skjules automatisk på nettsiden.
@@ -173,6 +195,7 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
   - `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` og `Cross-Origin-Opener-Policy`.
   - HSTS ved https.
   - Posisjonen til enheten (geolocation) er bare tillatt i panelet, der megleren kan plassere en bolig. På resten av nettsiden er den slått av.
+  - Panelet kan i tillegg kontakte `nominatim.openstreetmap.org` (stedssøk) og `overpass-api.de` (nabolaget). Den offentlige nettsiden kan bare kontakte sin egen server.
 - **Data:**
   - `data/` har rettighet 700 og filene 600, så bare brukeren som kjører serveren kan lese dem.
   - `data/`, `server/`, `.env` og `package.json` sendes aldri til nettleseren.
@@ -224,7 +247,7 @@ Nettsiden fungerer også som ren statisk side. Da vises boligene og meglerne fra
 - svarer på alle kall fra panelet og skjemaene i nettleseren, med de samme valideringsreglene som serveren
 - lagrer alt bare i nettleseren til den som prøver, og har en knapp for å tilbakestille
 
-Boliger som legges inn i demoen, vises på demo-nettsiden, og visningsbestillinger fra nettsiden kommer inn under «الطلبات». Demoen er bare for å vise og teste, og skal aldri legges ut som den ekte nettsiden. Den ekte siden trenger serveren (`npm start`).
+Boliger som legges inn i demoen, vises på demo-nettsiden, og visningsbestillinger fra nettsiden kommer inn under «الطلبات». Demoen på claude.ai kan ikke hente noe fra andre nettsteder. Der mangler derfor gatekartet, stedssøket i OpenStreetMap og nabolaget. Søk i egne steder, innliming av lenker og utfylling virker. Demoen er bare for å vise og teste, og skal aldri legges ut som den ekte nettsiden. Den ekte siden trenger serveren (`npm start`).
 
 ## Tester
 
@@ -238,6 +261,7 @@ Testene sjekker blant annet:
 - henvendelser fra nettsiden
 - e-postvarsel: mottakere, at innhold fra besøkende escapes, feilhåndtering og at adressene ikke er offentlige
 - at datafilene ikke kan lastes ned
+- nabolaget: at bare gyldige steder i nærheten lagres, og at avstandene ikke avslører en skjult adresse
 
 ## Bilder
 

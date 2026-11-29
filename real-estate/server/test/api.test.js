@@ -282,6 +282,54 @@ test("exact position is only public when the agent allows it", async () => {
   await call("DELETE", "/api/admin/listings/" + hidden.id);
 });
 
+test("nearby places are cleaned, and public distances do not reveal a hidden address", async () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
+  const img = (await call("POST", "/api/admin/uploads", jpg, { "Content-Type": "image/jpeg" })).data.path;
+  const at = { lat: 33.503812, lng: 36.256123 };
+  const nearby = [
+    { c: "school", k: "school", n: "مدرسة <b>الأمل</b>", lat: 33.5051, lng: 36.2571 },
+    { c: "school", k: "kindergarten", n: "", lat: 33.5061, lng: 36.2581 },
+    { c: "school", k: "school", n: "مدرسة ٢", lat: 33.5071, lng: 36.2591 },
+    { c: "school", k: "school", n: "مدرسة ٣", lat: 33.5081, lng: 36.2601 },
+    { c: "pharmacy", k: "pharmacy", n: "صيدلية الشفاء", lat: 33.5039, lng: 36.2570 },
+    { c: "pharmacy", k: "pharmacy", n: "صيدلية الشفاء", lat: 33.5039, lng: 36.2570 },
+    { c: "health", k: "bakery", n: "خطأ", lat: 33.504, lng: 36.257 },
+    { c: "evil", k: "school", n: "x", lat: 33.504, lng: 36.257 },
+    { c: "park", k: "park", n: "بعيدة", lat: 33.6, lng: 36.4 },
+    "not an object"
+  ];
+  const base1 = { deal: "sale", type: "apartment", title: "شقة قرب مدرسة", gov: "damascus", place: "المزة", price: 1000, size: 90, status: "published", images: [img],
+    lat: at.lat, lng: at.lng, exactLocation: false, nearby, nearbyAt: "2026-11-29" };
+  let r = await call("POST", "/api/admin/listings", base1);
+  assert.strictEqual(r.status, 201);
+  const saved = r.data.listing;
+  assert.strictEqual(saved.nearbyAt, "2026-11-29");
+  assert.deepStrictEqual(saved.nearby.map((x) => x.c + ":" + x.k), ["school:school", "school:kindergarten", "school:school", "school:school", "pharmacy:pharmacy"],
+    "unknown kinds, duplicates, places far away and junk are dropped");
+  assert.strictEqual(saved.nearby[0].n, "مدرسة bالأمل/b", "no markup is kept");
+
+  let pub = (await call("GET", "/api/public/data")).data.listings.find((x) => x.id === saved.id);
+  assert.strictEqual(pub.nearby.filter((x) => x.c === "school").length, 3, "three nearest per category");
+  assert.ok(pub.nearby.every((x) => x.lat === undefined && x.lng === undefined), "no coordinates of places are public");
+  assert.ok(pub.nearby.every((x) => x.d % 50 === 0), "hidden address: distances are rounded");
+  const pharmacy = pub.nearby.find((x) => x.c === "pharmacy");
+  // fra det avrundede punktet (33.505, 36.255), ikke fra den nøyaktige adressen
+  const fromPublic = Math.round(Math.hypot((33.5039 - pub.lat) * 111.2, (36.2570 - pub.lng) * 111.2 * Math.cos(pub.lat * Math.PI / 180)) * 1000 / 50) * 50;
+  assert.strictEqual(pharmacy.d, Math.max(50, fromPublic));
+
+  r = await call("PUT", "/api/admin/listings/" + saved.id, Object.assign({}, saved, { exactLocation: true }));
+  pub = (await call("GET", "/api/public/data")).data.listings.find((x) => x.id === saved.id);
+  assert.strictEqual(pub.nearby.find((x) => x.c === "pharmacy").d, 80, "exact address: distance from the listing itself, to 10 m");
+
+  r = await call("PUT", "/api/admin/listings/" + saved.id, Object.assign({}, saved, { lat: "", lng: "" }));
+  assert.deepStrictEqual([r.data.listing.nearby, r.data.listing.nearbyAt], [[], ""], "no position, no nearby places");
+
+  const csp = (await fetch(base + "/admin/")).headers.get("content-security-policy");
+  assert.match(csp, /connect-src 'self' https:\/\/nominatim\.openstreetmap\.org https:\/\/overpass-api\.de/);
+  assert.match((await fetch(base + "/")).headers.get("content-security-policy"), /connect-src 'self';/, "the public site connects only to itself");
+  await call("DELETE", "/api/admin/listings/" + saved.id);
+});
+
 test("listing views, different visitors and contact clicks are counted per day", async () => {
   const saved = cookie; cookie = "";
   const A = { "User-Agent": "Mozilla/5.0 (Test A)" }, B = { "User-Agent": "Mozilla/5.0 (Test B)" };

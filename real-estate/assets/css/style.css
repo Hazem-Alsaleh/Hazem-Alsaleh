@@ -602,6 +602,22 @@ bdi.amount, .num { font-variant-numeric: tabular-nums; }
 .results-tools .field { flex-direction: row; align-items: center; gap: 0.5rem; }
 .results-tools .field select { min-height: 44px; width: auto; }
 .filter-toggle { display: none; }
+.view-toggle { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px; gap: 2px; background: var(--card); }
+.view-toggle button {
+  appearance: none; display: inline-flex; align-items: center; gap: 0.35rem; border: 0; background: none; border-radius: 999px; padding: 0.35rem 0.85rem;
+  min-height: 38px; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.view-toggle .icon { width: 1.05em; height: 1.05em; }
+.view-toggle [aria-checked="true"] { background: var(--brand-text); color: var(--card); }
+.results-map { margin-bottom: 1.5rem; }
+.results-map-canvas {
+  height: min(520px, 62vh); height: min(520px, 62svh); min-height: 320px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  background: #d9eaec; direction: ltr; font-family: var(--font-body); display: grid; place-items: center; position: relative; isolation: isolate;
+}
+.results-map-canvas.leaflet-container { display: block; }
+.results-map-wait { color: var(--muted); direction: rtl; padding: 1rem; }
+.results-map-note { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.9rem; }
+.results-map-note:empty { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
 .chips:empty { display: none; }
 .chip {
@@ -615,6 +631,7 @@ bdi.amount, .num { font-variant-numeric: tabular-nums; }
 @media (max-width: 960px) {
   .listing-layout { grid-template-columns: 1fr; padding-top: 1.25rem; }
   .filter-toggle { display: inline-flex; }
+  .results-tools { flex-wrap: wrap; }
   .filters {
     position: fixed; inset: 0; z-index: 90; max-height: none; background: var(--bg);
     padding: calc(env(safe-area-inset-top, 0px) + 1rem) var(--gutter-r) calc(env(safe-area-inset-bottom, 0px) + 1rem) var(--gutter-l);
@@ -939,7 +956,7 @@ main:focus { outline: none; }
 .atlas-wa-btn { justify-self: start; min-height: 46px; }
 .atlas-loading { color: var(--muted); }
 
-.atlas-stage { position: relative; min-height: 0; }
+.atlas-stage { position: relative; min-height: 0; isolation: isolate; }
 .atlas-map { position: absolute; inset: 0; background: #d9eaec; direction: ltr; font-family: var(--font-body); }
 .atlas-map.is-sat { background: #22302c; }
 .atlas-map:focus-visible { outline-offset: -3px; }
@@ -1014,6 +1031,40 @@ main:focus { outline: none; }
 .atlas-pin:hover span, .atlas-pin:focus-visible span { transform: translateX(-50%) scale(1.08); }
 .atlas-pin:focus-visible { outline: none; }
 .atlas-pin:focus-visible span { outline: 2px solid #133a40; outline-offset: 2px; }
+/* grupperte nåler (felles for alle kartene) */
+.mk-cluster span {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; direction: ltr;
+  background: #e76f51; color: #fff; font: 700 0.9rem/1 var(--font-body); border: 2px solid #fff;
+  box-shadow: 0 0 0 5px rgba(231, 111, 81, 0.3), 0 2px 8px rgba(20, 30, 32, 0.3); transition: transform 0.15s ease;
+}
+.mk-cluster.is-rent span { background: #1e5b61; box-shadow: 0 0 0 5px rgba(30, 91, 97, 0.28), 0 2px 8px rgba(20, 30, 32, 0.3); }
+.mk-cluster.is-mixed span { background: #133a40; box-shadow: 0 0 0 5px rgba(19, 58, 64, 0.28), 0 2px 8px rgba(20, 30, 32, 0.3); }
+.mk-cluster:hover span, .mk-cluster:focus-visible span { transform: scale(1.08); }
+.mk-cluster:focus-visible { outline: none; }
+.mk-cluster:focus-visible span { outline: 2px solid #133a40; outline-offset: 4px; }
+.mk-gov-label span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; direction: rtl; font: 600 0.78rem/1 var(--font-body); color: #133a40; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+
+.mk-z9 .mk-gov-label { display: none; }
+.mk-lbl span { position: absolute; transform: translate(-50%, -140%); white-space: nowrap; direction: rtl; font: 500 0.72rem/1 var(--font-body); color: #1c2b2e; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+.mk-lbl.k0 span { font-weight: 700; font-size: 0.8rem; }
+.mk-lbl.k2 span { font-size: 0.68rem; color: #34433f; }
+.mk-lbl { display: none; }
+.mk-z9 .mk-lbl.k0, .mk-z11 .mk-lbl.k1, .mk-z11 .mk-lbl.k3, .mk-z12 .mk-lbl.k2 { display: block; }
+.mk-dark .mk-lbl span, .mk-dark .mk-gov-label span { color: #d6efe7; text-shadow: 0 0 3px #0f1a1c, 0 0 3px #0f1a1c, 0 0 3px #0f1a1c; }
+.mk-dark { background: #15292c; }
+
+/* knappen «العقارات في هذا الجزء من الخريطة» */
+.atlas-area {
+  position: absolute; z-index: 800; left: 50%; bottom: 34px; transform: translateX(-50%); direction: rtl;
+  display: inline-flex; align-items: center; gap: 0.45rem; max-width: calc(100% - 140px); min-height: 44px; padding: 0.45rem 1rem;
+  border: 0; border-radius: 999px; background: var(--top-bg); color: #fff; font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; box-shadow: var(--shadow);
+}
+.atlas-area span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atlas-area .icon { color: var(--mint); flex: none; }
+.atlas-area:hover { background: var(--head-bg); }
+.atlas-area[hidden] { display: none; }
+.atlas-area-close { margin-top: 0.75rem; }
+
 .atlas-popup .leaflet-popup-content-wrapper { border-radius: var(--radius); padding: 0; }
 .atlas-popup .leaflet-popup-content { margin: 0.6rem; direction: rtl; font-family: var(--font-body); font-size: inherit; line-height: 1.5; }
 .atlas-pop { display: grid; gap: 0.4rem; max-height: 320px; overflow-y: auto; }
@@ -1050,6 +1101,8 @@ main:focus { outline: none; }
   .atlas-legend { top: auto; bottom: 26px; right: 10px; max-width: calc(100% - 80px); }
   .atlas-layers { top: 10px; left: 10px; }
   .atlas-tools { left: 10px; bottom: 30px; }
+  .atlas-area-long { display: none; }
+  .atlas-area { top: 10px; bottom: auto; left: auto; right: 10px; transform: none; max-width: calc(100% - 200px); min-height: 40px; padding: 0.35rem 0.8rem; font-size: 0.82rem; }
 }
 
 /* ---------- صفحة العقار (property.html) ---------- */
@@ -1133,7 +1186,7 @@ main:focus { outline: none; }
 .pv-book { margin-top: 1.3rem; min-height: 56px; font-size: 1.05rem; border-radius: 12px; }
 .pv-form { margin-top: 1.25rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .pv-place { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1rem; font-size: 1.15rem; font-weight: 600; color: var(--brand-text); }
-.pv-map { position: relative; height: 320px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #d9eaec; direction: ltr; font-family: var(--font-body); }
+.pv-map { position: relative; isolation: isolate; height: 320px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #d9eaec; direction: ltr; font-family: var(--font-body); }
 .pv-map-wait { display: grid; place-items: center; height: 100%; margin: 0; color: var(--muted); direction: rtl; text-align: center; padding: 1rem; }
 .pv-map .leaflet-control-attribution { direction: rtl; font-size: 0.7rem; }
 .pv-map-label span {
@@ -1159,6 +1212,12 @@ main:focus { outline: none; }
 .pv-card dt { color: var(--ink-2); }
 .pv-card dd { margin: 0; font-weight: 600; white-space: nowrap; }
 .pv-card-note { margin-top: 0.8rem; color: var(--muted); font-size: 0.85rem; }
+.pv-sub-h { margin: 1.5rem 0 0.75rem; font-family: var(--font-body); font-size: 1.1rem; }
+.pv-nearby { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pv-nearby dt { display: grid; min-width: 0; }
+.pv-nearby dt small { color: var(--muted); font-size: 0.78rem; }
+.pv-nearby .pv-card dl div { align-items: start; }
+@media (max-width: 860px) { .pv-nearby { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pv-contact { display: grid; gap: 0.2rem; padding: 1.5rem; border-radius: 20px; background: var(--top-bg); color: #fff; }
 .pv-contact-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .avatar.avatar-lg { width: 96px; height: 96px; font-size: 1.6rem; }

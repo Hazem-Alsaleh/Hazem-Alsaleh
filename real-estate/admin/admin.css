@@ -227,7 +227,7 @@ table.data .c-date { white-space: nowrap; }
 .avatar-photo { object-fit: cover; padding: 0; }
 
 /* اختيار موقع العقار على الخريطة */
-.loc-map { height: 340px; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); direction: ltr; display: grid; place-items: center; }
+.loc-map { position: relative; isolation: isolate; height: 340px; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); direction: ltr; display: grid; place-items: center; }
 .loc-map .leaflet-container, .loc-map.leaflet-container { font-family: var(--font-body); }
 .loc-map .leaflet-control-attribution { font-size: 0.7rem; }
 .loc-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
@@ -253,6 +253,67 @@ table.data .c-date { white-space: nowrap; }
 .loc-z9 .loc-lbl-gov { display: none; }
 .loc-z9 .loc-lbl-k0, .loc-z11 .loc-lbl-k1, .loc-z11 .loc-lbl-k3, .loc-z13 .loc-lbl-k2 { display: block; }
 .has-streets .loc-lbl:not(.loc-lbl-gov) { display: none; }
+
+/* البحث عن مكان أو لصق رابط */
+.loc-search { position: relative; }
+.loc-search > .icon { position: absolute; inset-inline-start: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.loc-search input { width: 100%; min-height: 46px; padding-inline-start: 2.4rem; }
+.loc-results {
+  position: absolute; z-index: 30; inset-inline: 0; top: calc(100% + 4px); margin: 0; padding: 0.3rem 0; list-style: none; max-height: 320px; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.loc-results [role=option] { display: grid; gap: 0.05rem; padding: 0.55rem 0.9rem; cursor: pointer; }
+.loc-results [role=option]:hover, .loc-results [aria-selected="true"] { background: var(--surface); }
+.loc-results small, .loc-r-note { color: var(--muted); font-size: 0.82rem; }
+.loc-r-note { padding: 0.55rem 0.9rem; }
+.loc-results .loc-r-osm { display: flex; align-items: center; gap: 0.6rem; border-top: 1px solid var(--line); }
+.loc-results .loc-r-osm > span { display: grid; }
+.loc-results .loc-r-osm .icon { flex: none; color: var(--brand-text); }
+.loc-msg { margin: 0; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 0.88rem; }
+.loc-msg.is-warn { background: var(--brand-soft); }
+.loc-suggest { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--ink-2); }
+.loc-warn .btn, .loc-suggest .btn { margin-inline-start: 0.25rem; }
+
+/* خريطة كل العقارات */
+.admin-map { position: relative; isolation: isolate; height: min(560px, 64vh); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: #d9eaec; direction: ltr; font-family: var(--font-body); display: grid; place-items: center; }
+.admin-map.leaflet-container { display: block; }
+.admin-map-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--ink-2); }
+.admin-map-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.admin-map-legend i { width: 12px; height: 12px; border-radius: 999px; background: #e76f51; }
+.admin-map-legend i.lg-rent { background: #1e5b61; }
+.admin-map-legend i.lg-draft { background: #8a9799; }
+.admin-map-legend i.lg-done { background: #4b5a5c; }
+.atlas-pin.st-draft span { background: #8a9799; }
+.atlas-pin.st-draft span::after { border-top-color: #8a9799; }
+.atlas-pin.st-done span { background: #4b5a5c; }
+.atlas-pin.st-done span::after { border-top-color: #4b5a5c; }
+.no-loc { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.no-loc h3 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.25rem; font-size: 1rem; font-family: var(--font-body); }
+.no-loc h3 .icon { color: var(--brand-text); }
+.no-loc-ok { display: flex; align-items: center; gap: 0.35rem; margin-top: 1rem; }
+.admin-pop { display: grid; gap: 0.4rem; max-height: 320px; overflow-y: auto; }
+.admin-pop-item { display: flex; gap: 0.6rem; align-items: center; padding: 0.35rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink); background: var(--card); }
+.admin-pop-item:hover { text-decoration: none; background: var(--surface); }
+.admin-pop-item img, .admin-pop-noimg { width: 76px; height: 58px; object-fit: cover; border-radius: 6px; flex: none; background: var(--surface); display: grid; place-items: center; color: var(--muted); }
+.admin-pop-item > span { display: grid; gap: 0.1rem; min-width: 0; font-size: 0.85rem; }
+.admin-pop-item strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-pop-item small { color: var(--muted); }
+.admin-pop-item .status { width: max-content; }
+.admin-head .head-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+/* المعالم القريبة */
+.nearby-box { display: grid; gap: 0.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.nearby-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.nearby-head h3 { margin: 0; font-size: 1rem; font-family: var(--font-body); }
+.nearby-box #nearby-status { margin: 0; }
+.nearby-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem 1.25rem; }
+.nearby-list:empty { display: none; }
+.nearby-cat strong { display: block; margin-bottom: 0.25rem; font-size: 0.9rem; }
+.nearby-cat ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }
+.nearby-cat li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; }
+.nearby-cat li > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nearby-cat .icon-btn { width: 30px; height: 30px; min-height: 30px; border-color: transparent; }
+.nearby-cat .icon-btn .icon { width: 14px; height: 14px; }
 
 /* الإحصاءات */
 :root { --chart: #008c80; }

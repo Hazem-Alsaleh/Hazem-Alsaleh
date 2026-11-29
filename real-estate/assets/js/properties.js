@@ -1,7 +1,8 @@
 window.onSiteReady(function () {
   "use strict";
   var S = window.SITE;
-  var L = window.LISTINGS;
+  var ALL = window.LISTINGS;
+  var M = window.MAPKIT;
   var TYPES = window.PROPERTY_TYPES;
 
   var form = document.getElementById("filter-form");
@@ -20,11 +21,12 @@ window.onSiteReady(function () {
   finish.innerHTML = '<option value="">الكل</option>' + window.FINISH_LEVELS.map(function (o) { return "<option>" + o + "</option>"; }).join("");
 
   /* الحالة */
-  var state = { deal: "" };
+  var state = { deal: "", view: "list" };
 
   function readURL() {
     var p = new URLSearchParams(location.search);
     state.deal = p.get("deal") === "rent" ? "rent" : "sale";
+    state.view = p.get("view") === "map" ? "map" : "list";
     gov.value = p.get("gov") || "";
     S.fillPlaceSelect(place, gov.value, placeLabel);
     place.value = p.get("place") || "";
@@ -75,6 +77,7 @@ window.onSiteReady(function () {
     if (f.furnished) p.set("furnished", "1");
     if (f.q) p.set("q", f.q);
     if (f.sort && f.sort !== "new") p.set("sort", f.sort);
+    if (state.view === "map") p.set("view", "map");
     var qs = p.toString();
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "")); } catch (e) { /* غير مدعوم */ }
   }
@@ -152,19 +155,90 @@ window.onSiteReady(function () {
 
   function update() {
     var f = collect();
-    var out = L.filter(function (l) { return matches(l, f); }).sort(sorters[f.sort] || sorters["new"]);
-    S.renderCards(results, out, false);
+    var out = ALL.filter(function (l) { return matches(l, f); }).sort(sorters[f.sort] || sorters["new"]);
+    current = out;
     empty.hidden = out.length > 0;
-    results.hidden = out.length === 0;
+    var showMap = state.view === "map" && out.length > 0;
+    mapBox.hidden = !showMap;
+    if (showMap) drawMap(out, f);
+    else { S.renderCards(results, out, false); results.hidden = out.length === 0; }
+    document.querySelectorAll(".view-toggle [data-view]").forEach(function (b) {
+      b.setAttribute("aria-checked", b.getAttribute("data-view") === state.view ? "true" : "false");
+    });
     var n = out.length;
-    var word = n === 1 ? "عقار واحد" : n === 2 ? "عقاران" : n >= 3 && n <= 10 ? n + " عقارات" : n + " عقاراً";
-    var total = L.filter(function (l) { return l.deal === f.deal; }).length;
+    var word = nWord(n);
+    var total = ALL.filter(function (l) { return l.deal === f.deal; }).length;
     count.innerHTML = (n === 0 ? "لا نتائج" : word) + " <span>من أصل " + total + "</span>";
     el("filter-apply").textContent = n ? "عرض " + word : "لا نتائج";
     headings(f);
     renderChips(f);
     writeURL(f);
   }
+
+  function nWord(n) { return n === 1 ? "عقار واحد" : n === 2 ? "عقاران" : n >= 3 && n <= 10 ? n + " عقارات" : n + " عقاراً"; }
+
+  /* ---------- عرض النتائج على الخريطة ---------- */
+  var mapBox = el("results-map-box"), mapNote = el("results-map-note");
+  var rmap = null, rclusters = null, mapData = null, mapLoading = null, lastFitKey = null, current = [];
+  function ensureMap() {
+    if (mapLoading) return mapLoading;
+    mapLoading = Promise.all([M.loadLeaflet(""), M.json("assets/map/syria.json")]).then(function (res) {
+      mapData = res[1];
+      var box = el("results-map");
+      box.innerHTML = "";
+      rmap = window.L.map(box, { zoomSnap: 0.5, minZoom: 6, maxZoom: 18, scrollWheelZoom: false, maxBounds: [[28.5, 29.5], [42.5, 48]], maxBoundsViscosity: 0.85 });
+      rmap.attributionControl.setPrefix(false);
+      rmap.attributionControl.addAttribution("OCHA · Leaflet");
+      rmap.setView([34.8, 38.5], 6.5);
+      M.baseMap(rmap, mapData);
+      M.baseDetail(rmap, mapData, "");
+      M.streets(rmap, { onFail: function () { box.classList.add("no-streets"); } });
+      rclusters = M.cluster(rmap, { icon: M.pinIcon, title: M.listingTitle, popup: M.listingPopup });
+      rmap.on("moveend", inView);
+      /* hjulet zoomer først når man har trykket i kartet, så siden kan rulles forbi det */
+      rmap.once("click focus", function () { rmap.scrollWheelZoom.enable(); });
+    });
+    mapLoading.catch(function () {
+      mapLoading = null;
+      el("results-map").innerHTML = '<p class="results-map-wait">تعذّر تحميل الخريطة. حاول مجدداً أو اعرض النتائج كقائمة.</p>';
+    });
+    return mapLoading;
+  }
+  function drawMap(out, f) {
+    results.hidden = true;
+    ensureMap().then(function () {
+      rmap.invalidateSize();
+      var items = out.map(function (l) { return { at: M.coordOf(l, mapData), l: l }; });
+      rclusters.set(items);
+      items = rclusters.items();
+      /* zoom til resultatene når søket endres, men ikke når bare sorteringen endres */
+      var key = JSON.stringify([f.deal, f.gov, f.place, f.type, f.smin, f.smax, f.rooms, f.own, f.finish, f.furnished, f.q]);
+      if (key !== lastFitKey) {
+        lastFitKey = key;
+        if (items.length) rmap.fitBounds(window.L.latLngBounds(items.map(function (x) { return x.at; })), { padding: [56, 56], maxZoom: 14, animate: false });
+      }
+      inView();
+    });
+  }
+  /* kortene under kartet følger kartutsnittet */
+  function inView() {
+    if (state.view !== "map" || !rmap || !current.length) return;
+    var b = rmap.getBounds();
+    var vis = current.filter(function (l) { var c = M.coordOf(l, mapData); return c && b.contains(c); });
+    S.renderCards(results, vis, false);
+    results.hidden = !vis.length;
+    mapNote.textContent = vis.length === current.length ? "كل النتائج ظاهرة في الخريطة."
+      : vis.length ? "يظهر " + nWord(vis.length) + " من أصل " + current.length + " في هذا الجزء من الخريطة. حرّك الخريطة أو صغّرها لترى البقية."
+      : "لا توجد نتائج في هذا الجزء من الخريطة. حرّك الخريطة أو صغّرها.";
+  }
+  document.querySelectorAll(".view-toggle [data-view]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (state.view === b.getAttribute("data-view")) return;
+      state.view = b.getAttribute("data-view");
+      lastFitKey = null;
+      update();
+    });
+  });
 
   /* الأحداث */
   gov.addEventListener("change", function () { S.fillPlaceSelect(place, gov.value, placeLabel); update(); });

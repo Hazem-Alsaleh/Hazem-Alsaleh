@@ -30,10 +30,12 @@ window.onSiteReady(function () {
   var SAT_BOUNDS = [[29.535229562948455, 30.9375], [40.97989806962013, 46.40625]];
   var KIND = ["مدينة", "بلدة", "قرية", "حي"];
 
-  var state = { deal: "all", layer: "map", gov: null, sub: null, place: null };
+  var state = { deal: "all", layer: "map", gov: null, sub: null, place: null, area: false };
   var DATA = null, GOVDATA = {}, PLACES = null, placesLoading = null;
   var govLayers = {}, govLabels = {}, contextLayer = null, outlineLayer = null;
-  var detail = L.layerGroup(), pins = L.layerGroup(), subLabels = L.layerGroup(), placeLabels = L.layerGroup();
+  var detail = L.layerGroup(), subLabels = L.layerGroup(), placeLabels = L.layerGroup();
+  var clusters = null, pins = null;
+  var M = window.MAPKIT;
   var satImage = null, satTiles = null;
 
   /* ---------- hjelpere ---------- */
@@ -41,21 +43,9 @@ window.onSiteReady(function () {
     return String(s || "").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه")
       .replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
   }
-  function nListings(n) {
-    if (n === 0) return "لا توجد عقارات";
-    if (n === 1) return "عقار واحد";
-    if (n === 2) return "عقاران";
-    return n <= 10 ? n + " عقارات" : n + " عقاراً";
-  }
+  var nListings = M.nListings;
   function nPlaces(n) { return n === 1 ? "تجمّع سكاني واحد" : n === 2 ? "تجمّعان سكانيان" : n <= 10 ? n + " تجمّعات سكانية" : S.fmtNum(n) + " تجمّعاً سكانياً"; }
   function nSubs(n) { return n === 1 ? "ناحية واحدة" : n === 2 ? "ناحيتان" : n <= 10 ? n + " نواحٍ" : n + " ناحية"; }
-  function short(n) {
-    if (n >= 1e9) return (Math.round(n / 1e8) / 10) + " مليار";
-    if (n >= 1e6) return (Math.round(n / 1e5) / 10) + " مليون";
-    if (n >= 1e4) return Math.round(n / 1e3) + " ألف";
-    return S.fmtNum(n);
-  }
-  function pinPrice(l) { return short(l.price) + (l.currency === "SYP" ? " ل.س" : " $"); }
   function shapeSVG(d) { return '<svg class="atlas-shape" viewBox="0 0 48 48" aria-hidden="true"><path d="' + esc(d || "") + '"/></svg>'; }
   function announce(t) { if (status) status.textContent = t; }
   function govData(id) { for (var i = 0; i < DATA.govs.length; i++) if (DATA.govs[i].id === id) return DATA.govs[i]; return null; }
@@ -107,14 +97,7 @@ window.onSiteReady(function () {
     if (!c.sale && !c.rent) return "لا توجد عقارات معروضة بعد";
     return [c.sale ? c.sale + " للبيع" : "", c.rent ? c.rent + " للإيجار" : ""].filter(Boolean).join(" · ");
   }
-  function itemHTML(l) {
-    var href = "property.html?id=" + encodeURIComponent(l.id);
-    return '<a class="atlas-item" href="' + href + '">' +
-      '<img loading="lazy" src="' + esc(S.thumb(l.images[0])) + '" data-full="' + esc(S.img(l.images[0])) + '" alt="" width="96" height="72">' +
-      '<span class="atlas-item-text"><span class="atlas-item-deal ' + (l.deal === "rent" ? "is-rent" : "is-sale") + '">' + S.dealLabel(l.deal) + "</span>" +
-      "<strong>" + esc(l.title) + "</strong><small>" + esc(S.locationLabel(l)) + "</small>" +
-      '<span class="atlas-item-price">' + S.priceHTML(l) + "</span></span></a>";
-  }
+  var itemHTML = M.listingItem;
   function listingsBlock(list, emptyText, moreHref) {
     if (!list.length) return '<p class="atlas-empty">' + emptyText + "</p>";
     var shown = list.slice(0, 6).map(itemHTML).join("");
@@ -139,10 +122,7 @@ window.onSiteReady(function () {
   });
   /* gatekart (OpenStreetMap) når man zoomer inn i vanlig kartvisning */
   var STREET_Z = 12;
-  var streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    pane: "streets", minZoom: STREET_Z, maxZoom: 19, maxNativeZoom: 19,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-  });
+  var streets = L.tileLayer(M.TILE_URL, { pane: "streets", minZoom: STREET_Z, maxZoom: 19, maxNativeZoom: 19, attribution: M.TILE_ATTRIBUTION });
   /* får nettleseren ikke hentet gatekartet, brukes vårt eget kart også når man zoomer inn */
   var streetsOK = true, sLoaded = 0, sFailed = 0;
   streets.on("tileload", function () { sLoaded++; });
@@ -152,7 +132,10 @@ window.onSiteReady(function () {
   });
   function streetMode() { return streetsOK && state.layer === "map" && map.getZoom() >= STREET_Z; }
   var placeRenderer = L.canvas({ pane: "places", padding: 0.3 });
-  detail.addTo(map); pins.addTo(map); subLabels.addTo(map); placeLabels.addTo(map);
+  /* boligene: nåler som står tett, samles i én rund markør med antallet */
+  clusters = M.cluster(map, { icon: M.pinIcon, title: M.listingTitle, popup: M.listingPopup });
+  pins = clusters.layer;
+  detail.addTo(map); subLabels.addTo(map); placeLabels.addTo(map);
 
   function fit(bounds, maxZoom) {
     var wide = mapEl.clientWidth > 560;
@@ -230,29 +213,59 @@ window.onSiteReady(function () {
 
   /* boliger som nåler */
   function drawPins() {
-    pins.clearLayers();
-    var groups = {};
-    byDeal(listingsAll()).forEach(function (l) {
-      var c = coordOf(l); if (!c) return;
-      var k = c[0].toFixed(4) + "," + c[1].toFixed(4);
-      (groups[k] = groups[k] || { at: c, list: [] }).list.push(l);
-    });
-    Object.keys(groups).forEach(function (k) {
-      var g = groups[k], one = g.list.length === 1, l = g.list[0];
-      var deals = g.list.reduce(function (s, x) { s[x.deal] = 1; return s; }, {});
-      var kind = deals.sale && deals.rent ? "is-mixed" : deals.rent ? "is-rent" : "is-sale";
-      var text = one ? pinPrice(l) : nListings(g.list.length);
-      var m = L.marker(g.at, {
-        riseOnHover: true, keyboard: true, title: one ? l.title : text + " في " + S.placeShort(l.place),
-        icon: L.divIcon({ className: "atlas-pin " + kind, html: "<span>" + esc(text) + "</span>", iconSize: [0, 0] })
-      });
-      m.bindPopup(function () {
-        return '<div class="atlas-pop">' + (one ? "" : "<p class=\"atlas-pop-title\">" + esc(S.placeShort(l.place)) + " · " + nListings(g.list.length) + "</p>") +
-          g.list.map(itemHTML).join("") + "</div>";
-      }, { className: "atlas-popup", maxWidth: 300, minWidth: 240, autoPanPadding: [24, 24] });
-      pins.addLayer(m);
-    });
+    clusters.set(byDeal(listingsAll()).map(function (l) { return { at: coordOf(l), l: l }; }));
+    updateArea();
   }
+
+  /* ---------- listen som følger kartet ---------- */
+  var areaBtn = $("atlas-area"), areaTimer = null, AREA_MAX = 60;
+  function visibleListings() {
+    var b = map.getBounds();
+    return byDeal(listingsAll()).filter(function (l) { var c = coordOf(l); return c && b.contains(c); });
+  }
+  function updateArea() {
+    if (!DATA) return;
+    if (state.area) { areaBtn.hidden = true; render(); return; }
+    var n = mapEl.classList.contains("has-pins") ? visibleListings().length : 0;
+    areaBtn.hidden = !n;
+    if (n) areaBtn.innerHTML = S.icon("list") + "<span>" + esc(nListings(n)) + '<span class="atlas-area-long"> في هذا الجزء من الخريطة</span></span>';
+  }
+  function renderArea() {
+    var list = visibleListings();
+    var dealWord = state.deal === "sale" ? " للبيع" : state.deal === "rent" ? " للإيجار" : "";
+    body.innerHTML =
+      '<div class="atlas-head"><p class="atlas-kicker">في هذا الجزء من الخريطة</p><h2>' + esc(nListings(list.length)) + dealWord + "</h2>" +
+        '<p class="atlas-meta">تتحدّث القائمة تلقائياً عندما تحرّك الخريطة أو تكبّرها.</p></div>' +
+      (list.length ? '<div class="atlas-items">' + list.slice(0, AREA_MAX).map(itemHTML).join("") + "</div>" +
+        (list.length > AREA_MAX ? '<p class="atlas-hint">تظهر أحدث ' + AREA_MAX + " عقاراً. كبّر الخريطة لتضييق القائمة.</p>" : "")
+        : '<p class="atlas-empty">لا توجد عقارات' + dealWord + " في هذا الجزء من الخريطة. حرّك الخريطة أو صغّرها لترى عقارات أخرى.</p>") +
+      '<button type="button" class="btn btn-ghost atlas-area-close" data-area-close>' + S.icon("close") + "إغلاق القائمة</button>";
+    return list.length;
+  }
+  function openArea() {
+    state.area = true; areaBtn.hidden = true;
+    render();
+    announce("العقارات الظاهرة في الخريطة");
+    if (window.innerWidth <= 900) $("atlas-panel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+  function closeArea() { state.area = false; render(); updateArea(); }
+  areaBtn.addEventListener("click", openArea);
+  /* pek på boligen i kartet når musen står over den i listen */
+  var hoverRing = null;
+  function hoverAt(at) {
+    if (hoverRing) { map.removeLayer(hoverRing); hoverRing = null; }
+    if (at) hoverRing = L.circleMarker(at, { pane: "labels", radius: 16, color: COL.select, weight: 3, fillColor: COL.select, fillOpacity: 0.18, interactive: false }).addTo(map);
+  }
+  body.addEventListener("mouseover", function (e) {
+    var a = e.target.closest && e.target.closest(".atlas-item[data-id]");
+    if (!a) return;
+    var id = a.getAttribute("data-id"), l = null;
+    (window.LISTINGS || []).forEach(function (x) { if (String(x.id) === id) l = x; });
+    hoverAt(l && mapEl.classList.contains("has-pins") ? coordOf(l) : null);
+  });
+  body.addEventListener("mouseleave", function () { hoverAt(null); });
+  body.addEventListener("mouseout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".atlas-item")) hoverAt(null); });
+  map.on("moveend", function () { clearTimeout(areaTimer); areaTimer = setTimeout(updateArea, 150); });
 
   /* ---------- detaljer for en provins ---------- */
   function loadGov(id) {
@@ -306,7 +319,8 @@ window.onSiteReady(function () {
     var sub = state.sub && findSub(state.gov, state.sub);
     var single = state.gov && GOVDATA[state.gov] && GOVDATA[state.gov].subs.length === 1;
     if (sub && !single) parts.push('<button type="button" data-go="sub">ناحية ' + esc(sub.name) + "</button>");
-    if (state.place != null && sub) parts.push("<span>" + esc(sub.places[state.place][0]) + "</span>");
+    if (state.place != null && sub) parts.push(state.area ? '<button type="button" data-go="place">' + esc(sub.places[state.place][0]) + "</button>" : "<span>" + esc(sub.places[state.place][0]) + "</span>");
+    if (state.area) parts.push("<span>العقارات الظاهرة في الخريطة</span>");
     parts[parts.length - 1] = parts[parts.length - 1].replace("<button", '<button aria-current="location"');
     return parts.join('<span class="sep" aria-hidden="true">/</span>');
   }
@@ -401,13 +415,18 @@ window.onSiteReady(function () {
   }
   function render() {
     crumbs.innerHTML = crumbsHTML();
-    if (state.place != null && state.sub) renderPlace();
+    var areaN = 0;
+    if (state.area) areaN = renderArea(); // listen over boligene i kartutsnittet
+    else if (state.place != null && state.sub) renderPlace();
     else if (state.sub) renderSub();
     else if (state.gov) renderGov();
     else renderCountry();
     mapEl.classList.toggle("has-gov", !!state.gov);
     var peek = $("atlas-peek");
-    if (state.gov) {
+    if (state.area) {
+      peek.innerHTML = "<span>" + esc(nListings(areaN)) + " في الخريطة</span><b>القائمة ↓</b>";
+      peek.hidden = false;
+    } else if (state.gov) {
       var sel = state.place != null && state.sub ? findSub(state.gov, state.sub).places[state.place][0] : state.sub ? "ناحية " + findSub(state.gov, state.sub).name : govData(state.gov).name;
       peek.innerHTML = "<span>" + esc(sel) + "</span><b>التفاصيل ↓</b>";
       peek.hidden = false;
@@ -424,14 +443,14 @@ window.onSiteReady(function () {
 
   /* ---------- valg ---------- */
   function selectCountry(move) {
-    state.gov = null; state.sub = null; state.place = null; zoomClass(); focusRing(null);
+    state.area = false; state.gov = null; state.sub = null; state.place = null; zoomClass(); focusRing(null);
     detail.clearLayers(); subLabels.clearLayers(); placeLabels.clearLayers();
     restyleGovs(); render();
     if (move) fit(outlineLayer.getBounds(), 7);
     announce("سوريا: كل المحافظات");
   }
   function selectGov(id, move) {
-    state.gov = id; state.sub = null; state.place = null; zoomClass(); focusRing(null);
+    state.area = false; state.gov = id; state.sub = null; state.place = null; zoomClass(); focusRing(null);
     restyleGovs(); render();
     if (move) { fit(govLayers[id].getBounds(), 12); focusMapOnMobile(); }
     announce("محافظة " + govData(id).name);
@@ -442,7 +461,7 @@ window.onSiteReady(function () {
   }
   function selectSub(govId, subId, move) {
     var go = function () {
-      state.gov = govId; state.sub = subId; state.place = null; zoomClass(); focusRing(null);
+      state.area = false; state.gov = govId; state.sub = subId; state.place = null; zoomClass(); focusRing(null);
       restyleGovs(); drawGovDetail(govId); render();
       var s = findSub(govId, subId);
       if (move && s) { fit(L.polygon(s.geom).getBounds(), 12); focusMapOnMobile(); }
@@ -453,7 +472,7 @@ window.onSiteReady(function () {
   function selectPlace(govId, subId, idx, move) {
     var go = function () {
       var changedSub = state.sub !== subId || state.gov !== govId;
-      state.gov = govId; state.sub = subId; state.place = idx;
+      state.area = false; state.gov = govId; state.sub = subId; state.place = idx;
       restyleGovs(); if (changedSub || !detail.getLayers().length) drawGovDetail(govId); render();
       var p = findSub(govId, subId).places[idx];
       focusRing([p[1], p[2]]);
@@ -554,7 +573,8 @@ window.onSiteReady(function () {
   $("atlas-fit").addEventListener("click", function () { selectCountry(true); });
   body.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.hasAttribute("data-gov")) selectGov(b.getAttribute("data-gov"), true);
+    if (b.hasAttribute("data-area-close")) closeArea();
+    else if (b.hasAttribute("data-gov")) selectGov(b.getAttribute("data-gov"), true);
     else if (b.hasAttribute("data-sub")) selectSub(state.gov, b.getAttribute("data-sub"), true);
     else if (b.hasAttribute("data-place")) selectPlace(state.gov, state.sub || GOVDATA[state.gov].subs[0].id, +b.getAttribute("data-place"), true);
   });
@@ -564,6 +584,7 @@ window.onSiteReady(function () {
     if (go === "country") selectCountry(true);
     else if (go === "gov") selectGov(state.gov, true);
     else if (go === "sub") selectSub(state.gov, state.sub, true);
+    else if (go === "place") selectPlace(state.gov, state.sub, state.place, true);
   });
   $("atlas-peek").addEventListener("click", function () {
     $("atlas-panel").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });

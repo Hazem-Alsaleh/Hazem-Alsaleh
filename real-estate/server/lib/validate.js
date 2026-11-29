@@ -27,6 +27,57 @@ function bool(v) { return v === true || v === "true" || v === 1 || v === "1" || 
 
 const EMAIL_RE = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
 
+/*
+ * Nabolaget: steder fra OpenStreetMap nær boligen (skoler, helse, butikker …), hentet én gang i panelet
+ * og lagret med boligen. c = kategori, k = type, n = navn (kan være tomt), lat/lng = stedets posisjon.
+ */
+const NEARBY_KINDS = {
+  school: ["kindergarten", "school"],
+  university: ["university", "college"],
+  health: ["hospital", "clinic", "doctors"],
+  pharmacy: ["pharmacy"],
+  worship: ["mosque", "church", "worship"],
+  shop: ["supermarket", "convenience", "bakery", "marketplace", "mall"],
+  park: ["park", "playground"],
+  transport: ["bus_station"]
+};
+const NEARBY_MAX = 40, NEARBY_KM = 3;
+function kmBetween(a, b) {
+  const dy = (a[0] - b[0]) * 111.2, dx = (a[1] - b[1]) * 111.2 * Math.cos(a[0] * Math.PI / 180);
+  return Math.sqrt(dx * dx + dy * dy);
+}
+function cleanNearby(input, lat, lng) {
+  if (!Array.isArray(input) || typeof lat !== "number" || typeof lng !== "number") return [];
+  const out = [], seen = new Set();
+  input.slice(0, 200).forEach((x) => {
+    if (!x || typeof x !== "object" || out.length >= NEARBY_MAX) return;
+    const c = String(x.c || ""), k = String(x.k || "");
+    if (!Object.prototype.hasOwnProperty.call(NEARBY_KINDS, c) || !NEARBY_KINDS[c].includes(k)) return;
+    const pl = Number(x.lat), pg = Number(x.lng);
+    if (!Number.isFinite(pl) || !Number.isFinite(pg) || kmBetween([lat, lng], [pl, pg]) > NEARBY_KM) return;
+    const n = str(x.n, 80).replace(/[\u0000-\u001f\u007f<>]/g, "").trim();
+    const p = [Math.round(pl * 1e5) / 1e5, Math.round(pg * 1e5) / 1e5];
+    const key = c + "|" + n + "|" + p.join(",");
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ c, k, n, lat: p[0], lng: p[1] });
+  });
+  return out;
+}
+/*
+ * Det besøkende ser: avstand fra punktet som vises på kartet (det avrundede området når det nøyaktige
+ * stedet er skjult, så avstandene ikke avslører adressen), de tre nærmeste i hver kategori, uten koordinater.
+ */
+function publicNearby(list, lat, lng, exact) {
+  if (!Array.isArray(list) || typeof lat !== "number" || typeof lng !== "number") return [];
+  const step = exact ? 10 : 50, per = {};
+  return list
+    .filter((x) => x && typeof x.lat === "number" && typeof x.lng === "number")
+    .map((x) => ({ c: x.c, k: x.k, n: x.n || "", d: Math.max(step, Math.round(kmBetween([lat, lng], [x.lat, x.lng]) * 1000 / step) * step) }))
+    .sort((a, b) => a.d - b.d)
+    .filter((x) => (per[x.c] = (per[x.c] || 0) + 1) <= 3);
+}
+
 function govById(id) { return reference.governorates.find((g) => g.id === id) || null; }
 
 function validateListing(input, ctx) {
@@ -60,6 +111,9 @@ function validateListing(input, ctx) {
     else { out.lat = Math.round(lat * 1e6) / 1e6; out.lng = Math.round(lng * 1e6) / 1e6; }
   }
   out.exactLocation = bool(input.exactLocation);
+  out.nearby = cleanNearby(input.nearby, out.lat, out.lng);
+  const nearbyAt = str(input.nearbyAt, 10);
+  out.nearbyAt = typeof out.lat === "number" && validDate(nearbyAt) ? nearbyAt : "";
 
   out.price = num(input.price);
   if (!(out.price > 0) || out.price > 1e13) e.price = "أدخل سعراً صحيحاً";
@@ -230,4 +284,4 @@ function validateInquiry(input) {
   return { value: out, errors: e, ok: Object.keys(e).length === 0 };
 }
 
-module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, STATUSES, INQUIRY_KINDS };
+module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby, NEARBY_KINDS, STATUSES, INQUIRY_KINDS };

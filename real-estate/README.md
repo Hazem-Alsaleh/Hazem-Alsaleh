@@ -87,7 +87,7 @@ Kartet ligger i menyen som «خريطة سوريا», mellom «الوسطاء» 
 - **«N عقارات في هذا الجزء من الخريطة»**: knappen nederst på kartet (øverst på mobil) viser en liste over boligene du ser i kartet. Listen følger kartet: flytt eller zoom, og den oppdateres. Står musen over en bolig i listen, markeres den på kartet.
 - **Søkefeltet** finner alle 7 636 byer, landsbyer og bydeler i Syria.
 - **«قمر صناعي»** viser satellittbilder. Standard er det lette kartet, som laster raskt også på trege nett.
-- **«رجوع»** øverst i kartet går ett steg tilbake: fra sted til underdistrikt, til provins og til hele Syria (og lukker listen over boligene i kartet). Tilbake-knappen i nettleseren og på telefonen gjør det samme.
+- **«رجوع»** ved siden av «كل العقارات / للبيع / للإيجار» (for seg selv, til venstre) går ett steg tilbake: fra sted til underdistrikt, til provins og til hele Syria (og lukker listen over boligene i kartet). Tilbake-knappen i nettleseren og på telefonen gjør det samme.
 - Adressen oppdateres når du velger noe, så du kan dele en lenke direkte til en provins eller et sted, for eksempel `map.html#aleppo`.
 
 Har megleren plassert boligen på kartet, vises den der (nøyaktig eller som område, se over). Når man zoomer inn på en by (fra zoomnivå 12), vises gatekart fra OpenStreetMap med gater, bygninger, moskeer, skoler og apotek. I demoen på claude.ai vises ikke gatekartet, fordi den siden ikke kan hente bilder fra andre nettsteder. Der vises vårt eget kart med grenser, byer, landsbyer og bydeler i stedet. Ellers plasseres boligen etter stedet den er lagt inn med (by eller bydel). 314 av de 317 stedene i listen har koordinater. Resten, og steder som legges til senere, vises midt i provinsen. Punktene for bydelene i Damaskus er omtrentlige.

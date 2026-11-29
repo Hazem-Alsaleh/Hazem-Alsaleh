@@ -30,10 +30,13 @@
           <input id="atlas-q" type="search" autocomplete="off" spellcheck="false" placeholder="ابحث عن مدينة أو بلدة أو حي" role="combobox" aria-expanded="false" aria-controls="atlas-results" aria-autocomplete="list">
           <ul class="atlas-results" id="atlas-results" role="listbox" hidden></ul>
         </div>
+        <div class="atlas-deal-row">
         <div class="atlas-deal" role="radiogroup" aria-label="نوع العرض">
           <button type="button" role="radio" data-deal="all" aria-checked="true">كل العقارات</button>
           <button type="button" role="radio" data-deal="sale" aria-checked="false">للبيع</button>
           <button type="button" role="radio" data-deal="rent" aria-checked="false">للإيجار</button>
+        </div>
+        <button type="button" class="atlas-back" id="atlas-back" hidden></button>
         </div>
       </div>
       <div class="atlas-panel-body" id="atlas-body">
@@ -43,7 +46,6 @@
 
     <section class="atlas-stage" aria-label="الخريطة">
       <div id="atlas-map" class="atlas-map"></div>
-      <button type="button" class="atlas-back" id="atlas-back" hidden></button>
       <div class="atlas-layers" role="radiogroup" aria-label="شكل الخريطة">
         <button type="button" role="radio" data-layer="map" aria-checked="true">خريطة</button>
         <button type="button" role="radio" data-layer="sat" aria-checked="false">قمر صناعي</button>

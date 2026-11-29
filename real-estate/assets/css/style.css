@@ -1053,13 +1053,13 @@ main:focus { outline: none; }
 .mk-dark .mk-lbl span, .mk-dark .mk-gov-label span { color: #d6efe7; text-shadow: 0 0 3px #0f1a1c, 0 0 3px #0f1a1c, 0 0 3px #0f1a1c; }
 .mk-dark { background: #15292c; }
 
-/* knappen «رجوع» øverst i kartet: ett nivå opp (område → provins → Syria) */
+/* knappen «رجوع» ved siden av «كل العقارات / للبيع / للإيجار», for seg selv til venstre: ett nivå opp (sted → område → provins → Syria) */
+.atlas-deal-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .atlas-back {
-  position: absolute; z-index: 800; top: 66px; left: 14px; direction: rtl; display: inline-flex; align-items: center; gap: 0.35rem;
-  max-width: min(320px, calc(100% - 28px)); min-height: 42px; padding: 0.4rem 0.9rem 0.4rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 999px;
-  background: var(--card); color: var(--ink); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; box-shadow: var(--shadow-sm);
+  display: inline-flex; align-items: center; gap: 0.3rem; flex: none; min-height: 44px; padding: 0.35rem 0.9rem 0.35rem 0.75rem;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--ink);
+  font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer;
 }
-.atlas-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .atlas-back .icon { flex: none; color: var(--brand-text); }
 .atlas-back:hover { border-color: var(--ink); }
 .atlas-back[hidden] { display: none; }
@@ -1113,7 +1113,6 @@ main:focus { outline: none; }
   .atlas-layers { top: 10px; left: 10px; }
   .atlas-tools { left: 10px; bottom: 30px; }
   .atlas-area-long { display: none; }
-  .atlas-back { top: 58px; left: 10px; min-height: 40px; font-size: 0.85rem; max-width: calc(100% - 20px); }
   .atlas-area { top: 10px; bottom: auto; left: auto; right: 10px; transform: none; max-width: calc(100% - 200px); min-height: 40px; padding: 0.35rem 0.8rem; font-size: 0.82rem; }
 }
 

@@ -455,7 +455,7 @@ window.onSiteReady(function () {
   function backButton() {
     var t = backTarget();
     backBtn.hidden = !t;
-    if (t) { backBtn.innerHTML = S.icon("back") + "<span>" + esc(t.label) + "</span>"; backBtn.setAttribute("aria-label", t.label); }
+    if (t) { backBtn.innerHTML = S.icon("back") + "<span>رجوع</span>"; backBtn.setAttribute("aria-label", t.label); backBtn.title = t.label; }
   }
   backBtn.addEventListener("click", function () { var t = backTarget(); if (t) t.go(); });
   function applyHash() {

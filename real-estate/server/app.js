@@ -105,7 +105,8 @@ function createApp(options) {
   const today = () => new Date().toISOString().slice(0, 10);
 
   function publicListing(l) {
-    const { status, createdAt, updatedAt, nearby, ...rest } = l;
+    // القيد العقاري er bare for panelet og sendes aldri til nettsiden
+    const { status, createdAt, updatedAt, nearby, registry, ...rest } = l;
     // uten «vis nøyaktig sted» sendes bare et område (omtrent 500 m), aldri de nøyaktige koordinatene
     if (typeof rest.lat === "number" && !rest.exactLocation) {
       rest.lat = Math.round(rest.lat / 0.005) * 0.005;

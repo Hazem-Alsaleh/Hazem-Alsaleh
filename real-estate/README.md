@@ -141,6 +141,7 @@ Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js`
   - Plantegning (valgfritt): vises under knappen «المخطط» i annonsen.
   - Visningstider (valgfritt): opptil seks, med dato og fra–til, og en kort tekst. Tider som har passert, skjules automatisk på nettsiden.
   - For utleie: forskudd (antall måneder) og depositum (التأمين).
+  - «القيد العقاري» (utskriften fra grunnboken, الطابو): eiendomsnummer, matrikkel- eller etasjenummer, eiendomsområde (المنطقة العقارية), juridisk type (النوع الشرعي, f.eks. ملك eller أميري), bruk (bolig, næring, landbruk), datoen utskriften ble tatt ut, og heftelser: pant (رهن), arrest (حجز), søksmål (دعوى), bruksrett (حق انتفاع) og servitutt (حق ارتفاق), med en kort merknad. Panelet viser om utskriften fortsatt gjelder (fem dager fra den ble tatt ut). Boliger med heftelser merkes med «على القيد إشارات» i listen. Eierens navn, eierform og eierandel skal ikke legges inn, og det finnes ingen felt for dem. Opplysningene er bare for panelet og sendes aldri til nettsiden. Kopierer man en bolig, følger bare område, juridisk type og bruk med.
   - En bolig kan ikke publiseres uten minst ett bilde.
   - Du blir advart hvis du prøver å forlate siden med endringer som ikke er lagret.
 - **Henvendelser:** alle skjemaene på nettsiden lagres her: verdivurdering, visning, «selg boligen din» og kontakt. Du kan ringe eller åpne WhatsApp direkte, endre status (ny / under behandling / ferdig) og slette. Antall nye vises i menyen og oppdateres hvert minutt. Hver henvendelse viser også om e-postvarselet ble sendt.
@@ -263,6 +264,7 @@ Testene sjekker blant annet:
 - e-postvarsel: mottakere, at innhold fra besøkende escapes, feilhåndtering og at adressene ikke er offentlige
 - at datafilene ikke kan lastes ned
 - nabolaget: at bare gyldige steder i nærheten lagres, og at avstandene ikke avslører en skjult adresse
+- «القيد العقاري»: at bare de kjente feltene lagres, og at de aldri vises på nettsiden
 
 ## Bilder
 

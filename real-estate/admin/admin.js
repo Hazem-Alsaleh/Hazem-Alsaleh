@@ -391,6 +391,39 @@
     }).catch(function () { var el = $("#dash-views"); if (el) el.textContent = "–"; });
   }
 
+  /* ---------- القيد العقاري ---------- */
+  var REG_MARKS = [["mortgage", "رهن"], ["seizure", "حجز"], ["lawsuit", "دعوى"], ["usufruct", "حق انتفاع"], ["easement", "حق ارتفاق"]];
+  function registryPanel(r) {
+    var marks = r.marks || "", types = r.markTypes || [];
+    var radio = function (v, t) {
+      return '<label class="choice"><input type="radio" name="regMarks" value="' + v + '"' + (marks === v ? " checked" : "") + "><span>" + t + "</span></label>";
+    };
+    return '<section class="panel" data-field="registry"><div class="panel-head"><h2>القيد العقاري</h2>' +
+        '<span class="muted small">من بيان القيد الصادر عن السجل العقاري (الطابو). للاستخدام الداخلي فقط، ولا يظهر في الموقع.</span></div>' +
+      '<p class="reg-note">' + icon("alert") + "لا تُدخل اسم المالك أو بياناته الشخصية أو حصته هنا.</p>" +
+      '<div class="form-grid">' +
+        field("regNumber", "رقم العقار", '<input id="f-regNumber" name="regNumber" maxlength="40" dir="auto" value="' + esc(r.number || "") + '" placeholder="مثال: 1234">') +
+        field("regPlot", "رقم المقسم أو الطابق", '<input id="f-regPlot" name="regPlot" maxlength="40" dir="auto" value="' + esc(r.plot || "") + '" placeholder="مثال: المقسم 5، الطابق الثالث">') +
+        field("regZone", "المنطقة العقارية", '<input id="f-regZone" name="regZone" maxlength="80" value="' + esc(r.zone || "") + '" placeholder="مثال: المزة">') +
+        field("regLegal", "النوع الشرعي", '<input id="f-regLegal" name="regLegal" maxlength="40" list="reg-legal-list" value="' + esc(r.legalType || "") + '" placeholder="مثال: ملك">' +
+          '<datalist id="reg-legal-list"><option value="ملك"><option value="أميري"><option value="وقف"></datalist>') +
+        field("regUse", "صفة العقار في القيد", '<select id="f-regUse" name="regUse">' + options([["residential", "سكني"], ["commercial", "تجاري"], ["agricultural", "زراعي"]], r.use, "غير محدد") + "</select>") +
+        field("regDate", "تاريخ استخراج القيد", '<input id="f-regDate" name="regDate" type="date" value="' + esc(r.date || "") + '">' +
+          '<p class="reg-valid" id="reg-valid" hidden></p>') +
+        '<fieldset class="fieldset span-2"><legend>الحالة القانونية (الإشارات على القيد)</legend>' +
+          '<div class="choice-row">' + radio("", "لم يُتحقق بعد") + radio("none", "لا توجد إشارات") + radio("some", "توجد إشارات") + "</div>" +
+          '<div class="reg-marks" id="reg-marks"' + (marks === "some" ? "" : " hidden") + ">" +
+            '<div class="choice-row">' + REG_MARKS.map(function (m) {
+              return '<label class="choice"><input type="checkbox" name="regMark" value="' + m[0] + '"' + (types.indexOf(m[0]) !== -1 ? " checked" : "") + "><span>" + m[1] + "</span></label>";
+            }).join("") + "</div>" +
+            field("regMarkNote", "تفاصيل الإشارات (اختياري)", '<textarea id="f-regMarkNote" name="regMarkNote" rows="2" maxlength="300" placeholder="مثال: رهن لصالح مصرف، يُفك عند البيع">' + esc(r.markNote || "") + "</textarea>") +
+          "</div>" +
+        "</fieldset>" +
+      "</div>" +
+      '<p class="muted small reg-how">يُستخرج القيد من مديرية المصالح العقارية (السجل العقاري)، أو إلكترونياً عبر بوابة أنجز (تطبيق معاملاتي)، برقم العقار والمنطقة العقارية. صلاحيته خمسة أيام من تاريخ استخراجه.</p>' +
+    "</section>";
+  }
+
   /* ---------- الخرائط: لصق رابط أو إحداثيات، والمعالم القريبة ---------- */
   /*
    * Leser posisjonen fra det administratoren limer inn:
@@ -589,7 +622,8 @@
         var types = state.ref.propertyTypes;
         return "<tr>" +
           '<td class="c-thumb">' + (l.images && l.images[0] ? '<img src="' + esc(imgSrc(l.images[0])) + '" alt="" loading="lazy">' : '<span class="muted">' + icon("image") + "</span>") + "</td>" +
-          '<td class="c-title"><a href="#/listings/' + l.id + '">' + esc(l.title) + "</a><small>#" + l.id + " · " + esc(types[l.type] || "") + " " + (l.deal === "rent" ? "للإيجار" : "للبيع") + " · " + esc(locationLabel(l)) + "</small></td>" +
+          '<td class="c-title"><a href="#/listings/' + l.id + '">' + esc(l.title) + "</a><small>#" + l.id + " · " + esc(types[l.type] || "") + " " + (l.deal === "rent" ? "للإيجار" : "للبيع") + " · " + esc(locationLabel(l)) + "</small>" +
+            (l.registry && l.registry.marks === "some" ? '<span class="reg-flag">' + icon("alert") + "على القيد إشارات</span>" : "") + "</td>" +
           '<td class="c-price"><bdi>' + esc(priceText(l)) + "</bdi></td>" +
           '<td><select data-status="' + l.id + '" aria-label="حالة العقار">' + options(Object.keys(STATUS).map(function (k) { return [k, STATUS[k]]; }), l.status) + "</select></td>" +
           '<td><button type="button" class="star" data-featured="' + l.id + '" aria-pressed="' + (l.featured ? "true" : "false") + '" aria-label="عقار مميز" title="يظهر في الصفحة الرئيسية">★</button></td>' +
@@ -687,6 +721,7 @@
       delete l.id; delete l.createdAt; delete l.updatedAt; delete l.date;
       l.title = l.title + " (نسخة)";
       l.status = "draft";
+      if (l.registry) l.registry = { zone: l.registry.zone, legalType: l.registry.legalType, use: l.registry.use };
     } else {
       l = { deal: "sale", type: "apartment", status: "draft", currency: state.settings.defaultCurrency || "USD", rentPeriod: "month", images: [], features: [], gov: "", place: "" };
     }
@@ -767,6 +802,8 @@
             '<div class="field span-2"><label class="check"><input type="checkbox" name="furnished"' + (l.furnished ? " checked" : "") + "> العقار مفروش</label></div>" +
           "</div></section>" +
 
+          registryPanel(l.registry || {}) +
+
           '<section class="panel"><h2>المزايا والخدمات</h2><div class="feature-chips" id="feature-chips"></div>' +
             '<div class="add-row"><input id="feature-new" maxlength="60" placeholder="ميزة أخرى، مثال: إطلالة على قاسيون" aria-label="ميزة جديدة"><button type="button" class="btn btn-ghost" id="feature-add">' + icon("plus") + "إضافة</button></div>" +
           "</section>" +
@@ -826,6 +863,24 @@
         $("#price-label").textContent = rent ? "قيمة الإيجار" : "السعر";
       });
     });
+
+    /* القيد العقاري */
+    $$('input[name="regMarks"]', form).forEach(function (r) {
+      r.addEventListener("change", function () { $("#reg-marks").hidden = r.value !== "some" || !r.checked; });
+    });
+    function regValidity() {
+      var v = form.elements.regDate.value, box = $("#reg-valid");
+      if (!v) { box.hidden = true; return; }
+      var until = new Date(v + "T00:00:00Z"); until.setUTCDate(until.getUTCDate() + 5);
+      var u = until.toISOString().slice(0, 10), today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+      box.hidden = false;
+      box.classList.toggle("is-old", today > u);
+      box.textContent = today > u ? "مضت أكثر من خمسة أيام على استخراج القيد، فيحتاج إلى مطابقة جديدة قبل إتمام البيع."
+        : "القيد صالح حتى " + fmtDate(u + "T12:00:00") + " (خمسة أيام من تاريخ استخراجه).";
+    }
+    form.elements.regDate.addEventListener("change", regValidity);
+    form.elements.regDate.addEventListener("input", regValidity);
+    regValidity();
 
     /* المزايا */
     function renderFeatures() {
@@ -1343,6 +1398,11 @@
         agent: f.agent.value, status: f.status.value, featured: f.featured.checked,
         deposit: f.deposit.value, advanceMonths: f.advanceMonths.value,
         viewings: viewings.filter(function (v) { return v.date || v.from || v.to; }), viewingNote: f.viewingNote.value, floorplan: floorplan,
+        registry: {
+          number: f.regNumber.value, plot: f.regPlot.value, zone: f.regZone.value, legalType: f.regLegal.value, use: f.regUse.value, date: f.regDate.value,
+          marks: (form.querySelector('input[name="regMarks"]:checked') || {}).value || "",
+          markTypes: $$('input[name="regMark"]:checked', form).map(function (x) { return x.value; }), markNote: f.regMarkNote.value
+        },
         lat: pos ? pos.lat : "", lng: pos ? pos.lng : "", exactLocation: f.exactLocation.checked,
         nearby: pos ? nearby : [], nearbyAt: pos ? nearbyAt : ""
       };

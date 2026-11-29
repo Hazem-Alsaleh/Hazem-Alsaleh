@@ -330,6 +330,38 @@ test("nearby places are cleaned, and public distances do not reveal a hidden add
   await call("DELETE", "/api/admin/listings/" + saved.id);
 });
 
+test("property registry (القيد العقاري) is kept for the admin only", async () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
+  const img = (await call("POST", "/api/admin/uploads", jpg, { "Content-Type": "image/jpeg" })).data.path;
+  const base1 = { deal: "sale", type: "apartment", title: "شقة مع قيد", gov: "damascus", place: "المزة", price: 1000, size: 90, status: "published", images: [img] };
+  const registry = {
+    number: "1234", plot: "المقسم 5", zone: "المزة", legalType: "ملك", use: "residential", date: "2026-11-27",
+    marks: "some", markTypes: ["mortgage", "lawsuit", "owner-name"], markNote: "رهن لصالح مصرف", ownerName: "should not be kept"
+  };
+  let r = await call("POST", "/api/admin/listings", Object.assign({}, base1, { registry: Object.assign({}, registry, { date: "2099-01-01" }) }));
+  assert.strictEqual(r.status, 400, "a future extraction date is refused");
+  assert.ok(r.data.errors.registry);
+  r = await call("POST", "/api/admin/listings", Object.assign({}, base1, { registry }));
+  assert.strictEqual(r.status, 201);
+  const saved = r.data.listing;
+  assert.deepStrictEqual(saved.registry, {
+    number: "1234", plot: "المقسم 5", zone: "المزة", legalType: "ملك", use: "residential", date: "2026-11-27",
+    marks: "some", markTypes: ["mortgage", "lawsuit"], markNote: "رهن لصالح مصرف"
+  }, "only known fields and marks are stored, no owner data");
+
+  const pub = (await call("GET", "/api/public/data")).data.listings.find((x) => x.id === saved.id);
+  assert.strictEqual(pub.registry, undefined, "the registry is never public");
+  const page = await (await fetch(base + "/property.html?id=" + saved.id)).text();
+  assert.ok(!page.includes("1234"), "not in the listing page either");
+
+  r = await call("PUT", "/api/admin/listings/" + saved.id, Object.assign({}, saved, { registry: { marks: "none" } }));
+  assert.deepStrictEqual(r.data.listing.registry, { number: "", plot: "", zone: "", legalType: "", use: "", date: "", marks: "none", markTypes: [], markNote: "" },
+    "details of marks are dropped when there are none");
+  r = await call("PUT", "/api/admin/listings/" + saved.id, Object.assign({}, saved, { registry: {} }));
+  assert.strictEqual(r.data.listing.registry, null, "an empty registry is cleared");
+  await call("DELETE", "/api/admin/listings/" + saved.id);
+});
+
 test("listing views, different visitors and contact clicks are counted per day", async () => {
   const saved = cookie; cookie = "";
   const A = { "User-Agent": "Mozilla/5.0 (Test A)" }, B = { "User-Agent": "Mozilla/5.0 (Test B)" };

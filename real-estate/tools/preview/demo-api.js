@@ -99,7 +99,7 @@
   function find(list, id) { id = Number(id); for (var i = 0; i < list.length; i++) if (Number(list[i].id) === id) return list[i]; return null; }
   function user() { return db.users[0]; }
   function publicListing(l) {
-    var r = clone(l); delete r.status; delete r.createdAt; delete r.updatedAt; delete r.nearby;
+    var r = clone(l); delete r.status; delete r.createdAt; delete r.updatedAt; delete r.nearby; delete r.registry;
     if (typeof r.lat === "number" && !r.exactLocation) {
       r.lat = Math.round(Math.round(r.lat / 0.005) * 0.005 * 1e4) / 1e4;
       r.lng = Math.round(Math.round(r.lng / 0.005) * 0.005 * 1e4) / 1e4;

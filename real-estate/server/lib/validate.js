@@ -78,6 +78,36 @@ function publicNearby(list, lat, lng, exact) {
     .filter((x) => (per[x.c] = (per[x.c] || 0) + 1) <= 3);
 }
 
+/*
+ * القيد العقاري (utskrift fra grunnboken / الطابو): bare for panelet, aldri på nettsiden.
+ * Uten eierens navn og eierandel. Utskriften gjelder i fem dager fra den er tatt ut.
+ */
+const REGISTRY_USES = ["residential", "commercial", "agricultural"];
+const REGISTRY_MARKS = ["mortgage", "seizure", "lawsuit", "usufruct", "easement"];
+function cleanRegistry(input, e) {
+  const r = input && typeof input === "object" ? input : {};
+  const out = {
+    number: str(r.number, 40), plot: str(r.plot, 40), zone: str(r.zone, 80), legalType: str(r.legalType, 40),
+    use: REGISTRY_USES.includes(r.use) ? r.use : "",
+    date: "",
+    marks: r.marks === "none" || r.marks === "some" ? r.marks : "",
+    markTypes: [], markNote: ""
+  };
+  const date = str(r.date, 10);
+  const tomorrow = new Date(Date.now() + 27 * 3600e3).toISOString().slice(0, 10);
+  if (date) {
+    if (!validDate(date) || date > tomorrow) e.registry = "تحقق من تاريخ استخراج القيد";
+    else out.date = date;
+  }
+  if (out.marks === "some") {
+    const types = Array.isArray(r.markTypes) ? r.markTypes : [];
+    out.markTypes = REGISTRY_MARKS.filter((m) => types.includes(m));
+    out.markNote = str(r.markNote, 300);
+  }
+  const filled = Object.keys(out).some((k) => (Array.isArray(out[k]) ? out[k].length : out[k]));
+  return filled ? out : null;
+}
+
 function govById(id) { return reference.governorates.find((g) => g.id === id) || null; }
 
 function validateListing(input, ctx) {
@@ -170,6 +200,8 @@ function validateListing(input, ctx) {
   });
   out.viewings.sort((a, b) => (a.date + a.from).localeCompare(b.date + b.from));
   out.viewingNote = str(input.viewingNote, 300);
+
+  out.registry = cleanRegistry(input.registry, e);
 
   const plan = str(input.floorplan, 80);
   out.floorplan = IMAGE_RE.test(plan) ? plan : "";

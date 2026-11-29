@@ -274,6 +274,16 @@ table.data .c-date { white-space: nowrap; }
 .loc-suggest { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--ink-2); }
 .loc-warn .btn, .loc-suggest .btn { margin-inline-start: 0.25rem; }
 
+/* القيد العقاري */
+.reg-note { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 1rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--brand-soft); font-size: 0.88rem; }
+.reg-note .icon { flex: none; }
+.reg-valid { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--ink-2); }
+.reg-valid.is-old { color: var(--ink); font-weight: 600; }
+.reg-marks { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+.reg-how { margin: 1rem 0 0; }
+.reg-flag { display: inline-flex; align-items: center; gap: 0.25rem; width: max-content; margin-top: 0.2rem; padding: 0 0.45rem; border-radius: 999px; background: var(--brand-soft); color: var(--ink); font-size: 0.75rem; font-weight: 600; }
+.reg-flag .icon { width: 0.95em; height: 0.95em; }
+
 /* خريطة كل العقارات */
 .admin-map { position: relative; isolation: isolate; height: min(560px, 64vh); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: #d9eaec; direction: ltr; font-family: var(--font-body); display: grid; place-items: center; }
 .admin-map.leaflet-container { display: block; }

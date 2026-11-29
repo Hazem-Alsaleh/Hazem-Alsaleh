@@ -47,7 +47,17 @@
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
   };
+  /* WhatsApp-logoen (den offisielle figuren, fra Simple Icons, CC0) */
+  var WA_LOGO =
+    '<svg class="wa-logo" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>' +
+    "</svg>";
+  /* rund knapp med bare WhatsApp-logoen */
+  function waButton(href, label, cls) {
+    return '<a class="wa-btn ' + (cls || "") + '" href="' + href + '" target="_blank" rel="noopener" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + WA_LOGO + "</a>";
+  }
   function icon(name, cls) {
+    if (name === "whatsapp") return WA_LOGO.replace('class="wa-logo"', 'class="wa-logo icon ' + (cls || "") + '"');
     return '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || "") + "</svg>";
   }
 
@@ -142,29 +152,106 @@
   }
 
   /* ---------- بطاقة عقار ---------- */
-  /* سطر المواصفات المختصر: «شقة · 165 م² · 3 غرف» */
+  /* «شقة في المزة» */
+  function cardTitle(l) {
+    var p = placeShort(l.place) || govName(l.gov);
+    return (TYPES[l.type] || "عقار") + " في " + p;
+  }
+  /* «165 م² · 3 غرف · مفروش» */
   function metaLine(l) {
-    var parts = [TYPES[l.type], '<bdi>' + fmtNum(l.size) + "</bdi> م²"];
+    var parts = ['<bdi>' + fmtNum(l.size) + "</bdi> م²"];
     if (l.rooms) parts.push(roomsLabel(l.rooms));
     if (l.furnished) parts.push("مفروش");
+    if (l.district) parts.push(esc(l.district));
     return parts.join(" · ");
   }
+  function isNew(l) {
+    if (!l.date) return false;
+    var d = new Date(l.date + "T00:00:00");
+    return (Date.now() - d.getTime()) / 864e5 < 8;
+  }
+  var CARD_MAX_IMAGES = 6;
   function cardHTML(l, showDeal) {
-    var href = "property.html?id=" + l.id;
+    var href = "property.html?id=" + encodeURIComponent(l.id);
+    var ims = (l.images || []).slice(0, CARD_MAX_IMAGES);
+    var badge = showDeal ? dealLabel(l.deal) : l.featured ? "مميز" : isNew(l) ? "جديد" : "";
+    var slides = ims.map(function (im, k) {
+      return '<a class="card-slide" href="' + href + '" tabindex="-1" aria-hidden="true">' +
+        '<img src="' + thumb(im) + '" data-full="' + img(im) + '" alt="" width="600" height="570"' + (k ? ' loading="lazy"' : ' loading="lazy"') + "></a>";
+    }).join("");
+    var multi = ims.length > 1;
     return (
       '<article class="card">' +
-        '<a class="card-media" href="' + href + '" tabindex="-1" aria-hidden="true">' +
-          '<img loading="lazy" src="' + thumb(l.images[0]) + '" data-full="' + img(l.images[0]) + '" alt="" width="600" height="450">' +
-          (showDeal ? '<span class="badge">' + dealLabel(l.deal) + "</span>" : "") +
-        "</a>" +
+        '<div class="card-media' + (multi ? " is-multi at-start" : "") + '" data-count="' + ims.length + '">' +
+          '<div class="card-slides">' + slides + "</div>" +
+          (badge ? '<span class="badge">' + badge + "</span>" : "") +
+          (multi
+            ? '<button type="button" class="card-nav card-prev" data-card-step="-1" aria-label="الصورة السابقة">' + icon("arrow") + "</button>" +
+              '<button type="button" class="card-nav card-next" data-card-step="1" aria-label="الصورة التالية">' + icon("arrow") + "</button>" +
+              '<span class="card-dots" aria-hidden="true">' + ims.map(function (x, k) { return "<i" + (k ? "" : ' class="on"') + "></i>"; }).join("") + "</span>"
+            : "") +
+        "</div>" +
         '<div class="card-body">' +
-          '<p class="card-loc">' + esc(locationLabel(l)) + "</p>" +
-          '<h3 class="card-title"><a href="' + href + '">' + esc(l.title) + "</a></h3>" +
+          '<h3 class="card-title"><a href="' + href + '" title="' + esc(l.title) + '">' + esc(cardTitle(l)) + "</a></h3>" +
           '<p class="card-meta">' + metaLine(l) + "</p>" +
           '<p class="card-price">' + priceHTML(l) + "</p>" +
         "</div>" +
       "</article>"
     );
+  }
+  /* bla i bildene på kortet: pilene og prikkene */
+  function cardStep(media, dir) {
+    var box = media.querySelector(".card-slides");
+    var rtl = getComputedStyle(box).direction === "rtl";
+    box.scrollBy({ left: (rtl ? -1 : 1) * dir * box.clientWidth, behavior: "smooth" });
+  }
+  function cardSync(box) {
+    var media = box.parentNode, w = box.clientWidth || 1;
+    var i = Math.round(Math.abs(box.scrollLeft) / w), n = +media.getAttribute("data-count");
+    media.querySelectorAll(".card-dots i").forEach(function (d, k) { d.className = k === i ? "on" : ""; });
+    media.classList.toggle("at-start", i <= 0);
+    media.classList.toggle("at-end", i >= n - 1);
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-card-step]");
+    if (!b) return;
+    e.preventDefault();
+    cardStep(b.parentNode, +b.getAttribute("data-card-step"));
+  });
+  document.addEventListener("scroll", function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains("card-slides")) cardSync(t);
+  }, true);
+
+  /* rad med kort som blas sidelengs, med piler (som en karusell) */
+  /* opts.nav: elementet pilene legges i (f.eks. overskriftslinjen); ellers rett over raden */
+  function renderRow(container, list, opts) {
+    opts = opts || {};
+    container.classList.add("cards-row");
+    container.innerHTML = list.map(function (l) { return cardHTML(l, !!opts.showDeal); }).join("");
+    var nav = container._rowNav;
+    if (!nav) {
+      nav = document.createElement("div");
+      nav.className = "row-nav";
+      container._rowNav = nav;
+      nav.innerHTML = '<button type="button" class="row-btn" data-row="-1" aria-label="السابق">' + icon("arrow") + "</button>" +
+        '<button type="button" class="row-btn" data-row="1" aria-label="التالي">' + icon("arrow") + "</button>";
+      if (opts.nav) opts.nav.appendChild(nav); else container.parentNode.insertBefore(nav, container);
+      nav.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-row]"); if (!b) return;
+        var rtl = getComputedStyle(container).direction === "rtl";
+        container.scrollBy({ left: (rtl ? -1 : 1) * +b.getAttribute("data-row") * container.clientWidth * 0.9, behavior: "smooth" });
+      });
+      container.addEventListener("scroll", function () { syncRow(container, nav); }, { passive: true });
+      window.addEventListener("resize", function () { syncRow(container, nav); });
+    }
+    syncRow(container, nav);
+  }
+  function syncRow(container, nav) {
+    var max = container.scrollWidth - container.clientWidth, x = Math.abs(container.scrollLeft);
+    nav.hidden = max < 4;
+    nav.querySelector('[data-row="-1"]').disabled = x < 4;
+    nav.querySelector('[data-row="1"]').disabled = x > max - 4;
   }
   /* showDeal: vis «للبيع/للإيجار» på bildet bare når listen blander salg og leie */
   function renderCards(container, list, showDeal) {
@@ -179,7 +266,7 @@
         "<h3>لا توجد عقارات " + (what || "معروضة") + " حالياً</h3>" +
         "<p>نضيف عقارات جديدة باستمرار. أخبرنا بما تبحث عنه وسيتواصل معك وسيط من منطقتك عند توفّر عقار مناسب.</p>" +
         '<div class="cta-actions"><a class="btn btn-primary" href="contact.html">أخبرنا بما تبحث عنه</a>' +
-        '<a class="btn btn-ghost" href="' + waLink(msg) + '" target="_blank" rel="noopener">' + icon("chat") + "واتساب</a></div>" +
+        waButton(waLink(msg), "راسلنا على واتساب") + "</div>" +
       "</div>";
   }
 
@@ -250,12 +337,12 @@
           ? '<div class="form-success-icon">' + icon("check") + "</div>" +
             "<h3>" + esc(opts.successTitle || "شكراً لك، وصلنا طلبك") + "</h3>" +
             "<p>" + esc(opts.successText || "سيتواصل معك أحد وسطائنا خلال يوم عمل واحد.") + "</p>" +
-            '<a class="btn btn-ghost" href="' + waLink(msg, opts.whatsapp) + '" target="_blank" rel="noopener">' + icon("chat") + "تواصل معنا عبر واتساب</a>" +
+            '<a class="btn btn-ghost" href="' + waLink(msg, opts.whatsapp) + '" target="_blank" rel="noopener">' + icon("whatsapp") + "تواصل معنا عبر واتساب</a>" +
             '<button type="button" class="btn btn-ghost form-reset">إرسال طلب آخر</button>'
-          : '<div class="form-success-icon">' + icon("chat") + "</div>" +
+          : '<div class="form-success-icon">' + icon("whatsapp") + "</div>" +
             "<h3>خطوة أخيرة: أرسل طلبك عبر واتساب</h3>" +
             "<p>اضغط الزر لفتح واتساب برسالة جاهزة فيها تفاصيل طلبك، ثم اضغط إرسال.</p>" +
-            '<a class="btn btn-whatsapp" href="' + waLink(msg, opts.whatsapp) + '" target="_blank" rel="noopener">' + icon("chat") + "إرسال الطلب عبر واتساب</a>" +
+            '<a class="btn btn-ghost" href="' + waLink(msg, opts.whatsapp) + '" target="_blank" rel="noopener">' + icon("whatsapp") + "إرسال الطلب عبر واتساب</a>" +
             '<button type="button" class="btn btn-ghost form-reset">تعديل الطلب</button>';
         form.hidden = true;
         form.parentNode.insertBefore(box, form.nextSibling);
@@ -301,7 +388,7 @@
         '<p class="topbar-note">' + esc(C.slogan) + "</p>" +
         '<div class="topbar-links">' +
           '<a href="' + telLink() + '">' + icon("phone") + '<bdi dir="ltr">' + esc(C.phone) + "</bdi></a>" +
-          '<a href="' + waLink() + '" target="_blank" rel="noopener">' + icon("chat") + "واتساب</a>" +
+          '<a href="' + waLink() + '" target="_blank" rel="noopener">' + icon("whatsapp") + "واتساب</a>" +
           '<span class="topbar-hours">' + icon("clock") + esc(C.workingHours) + "</span>" +
         "</div>" +
       "</div></div>" +
@@ -370,7 +457,7 @@
           '<div><h3>المحافظات</h3><ul class="footer-govs">' + govLinks + govLinks2 + "</ul></div>" +
           '<div><h3>تواصل معنا</h3><ul class="footer-contact">' +
             '<li>' + icon("phone") + '<a href="' + telLink() + '"><bdi dir="ltr">' + esc(C.phone) + "</bdi></a></li>" +
-            '<li>' + icon("chat") + '<a href="' + waLink() + '" target="_blank" rel="noopener">واتساب</a></li>' +
+            '<li>' + icon("whatsapp") + '<a href="' + waLink() + '" target="_blank" rel="noopener">واتساب</a></li>' +
             '<li>' + icon("mail") + '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + "</a></li>" +
             '<li>' + icon("pin") + "<span>" + esc(C.address) + "</span></li>" +
             '<li>' + icon("clock") + "<span>" + esc(C.workingHours) + "</span></li>" +
@@ -391,6 +478,7 @@
     document.querySelectorAll("[data-phone]").forEach(function (el) { el.textContent = C.phone; });
     document.querySelectorAll("[data-tel]").forEach(function (el) { el.setAttribute("href", telLink()); });
     document.querySelectorAll("[data-whatsapp]").forEach(function (el) { el.setAttribute("href", waLink(el.getAttribute("data-whatsapp") || "")); });
+    document.querySelectorAll("[data-wa-logo]").forEach(function (el) { if (!el.querySelector(".wa-logo")) el.insertAdjacentHTML("afterbegin", WA_LOGO); });
   }
 
   function init() {
@@ -411,7 +499,7 @@
     roomsLabel: roomsLabel, img: img, thumb: thumb, findListing: findListing, agentById: agentById, initials: initials, avatarHTML: avatarHTML,
     brandMark: function () { return BRAND_MARK; },
     waLink: waLink, telLink: telLink,
-    toast: toast, cardHTML: cardHTML, renderCards: renderCards, emptyListings: emptyListings, fillGovSelect: fillGovSelect,
+    toast: toast, cardHTML: cardHTML, renderCards: renderCards, renderRow: renderRow, emptyListings: emptyListings, waButton: waButton, fillGovSelect: fillGovSelect,
     fillPlaceSelect: fillPlaceSelect, fillTypeSelect: fillTypeSelect, wireForm: wireForm
   };
 })();

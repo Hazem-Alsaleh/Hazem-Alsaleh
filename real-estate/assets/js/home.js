@@ -38,8 +38,9 @@ window.onSiteReady(function () {
   var grid = document.getElementById("featured");
   var allLink = document.getElementById("featured-all");
   function showFeatured(deal) {
-    var list = L.filter(function (l) { return l.deal === deal; }).sort(newest).slice(0, 8);
-    if (list.length) S.renderCards(grid, list); else S.emptyListings(grid, deal);
+    var list = L.filter(function (l) { return l.deal === deal; }).sort(newest).slice(0, 12);
+    if (list.length) S.renderRow(grid, list, { nav: document.querySelector("#featured-all").parentNode });
+    else { grid.classList.remove("cards-row"); if (grid._rowNav) grid._rowNav.hidden = true; S.emptyListings(grid, deal); }
     allLink.setAttribute("href", "properties.html?deal=" + deal);
     allLink.textContent = deal === "rent" ? "كل العقارات للإيجار" : "كل العقارات للبيع";
     allLink.hidden = !list.length;

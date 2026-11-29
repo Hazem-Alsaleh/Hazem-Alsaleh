@@ -25,7 +25,23 @@ window.onSiteReady(function () {
   var list = window.LISTINGS.filter(function (l) { return l.deal === deal; })
     .sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.date.localeCompare(a.date); });
   var n = list.length;
-  if (n) S.renderCards($("deal-listings"), list.slice(0, 8)); else S.emptyListings($("deal-listings"), deal);
+  var box = $("deal-listings");
+  if (n) {
+    S.renderRow(box, list.slice(0, 12), { nav: $("deal-all").parentNode });
+    /* én rad per provins med minst tre boliger, slik som «Populære hjem i Oslo» */
+    var byGov = {};
+    list.forEach(function (l) { (byGov[l.gov] = byGov[l.gov] || []).push(l); });
+    Object.keys(byGov).filter(function (g) { return byGov[g].length >= 3; })
+      .sort(function (a, b) { return byGov[b].length - byGov[a].length; })
+      .forEach(function (g) {
+        var block = document.createElement("div");
+        block.className = "row-block";
+        block.innerHTML = '<div class="section-head row-head"><h3>' + (deal === "rent" ? "للإيجار في " : "للبيع في ") + S.esc(S.govName(g)) + "</h3>" +
+          '<div class="head-links"><a class="text-link" href="properties.html?deal=' + deal + "&gov=" + g + '">عرض الكل</a></div></div><div class="cards"></div>';
+        box.parentNode.appendChild(block);
+        S.renderRow(block.querySelector(".cards"), byGov[g].slice(0, 12), { nav: block.querySelector(".head-links") });
+      });
+  } else S.emptyListings(box, deal);
   var word = n === 1 ? "عقار واحد" : n === 2 ? "عقاران" : n <= 10 ? n + " عقارات" : n + " عقاراً";
   $("deal-all").textContent = (deal === "rent" ? "كل العقارات للإيجار" : "كل العقارات للبيع") + (n ? " (" + word + ")" : "");
   $("deal-all").hidden = !n;

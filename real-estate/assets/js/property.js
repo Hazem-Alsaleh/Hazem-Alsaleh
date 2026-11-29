@@ -195,7 +195,7 @@ window.onSiteReady(function () {
         (agent ? '<span class="pv-contact-role">' + e(C.companyName) + "</span>" : "") +
         '<div class="pv-contact-actions">' +
           '<a class="pv-pill" href="' + S.telLink(contact.phone) + '">' + i("phone") + "اتصال</a>" +
-          '<a class="pv-pill" href="' + S.waLink(waText + (agent ? "\nالوسيط: " + agent.name : ""), contact.whatsapp) + '" target="_blank" rel="noopener">' + i("chat") + "أرسل رسالة</a>" +
+          '<a class="pv-pill" href="' + S.waLink(waText + (agent ? "\nالوسيط: " + agent.name : ""), contact.whatsapp) + '" target="_blank" rel="noopener">' + i("whatsapp") + "أرسل رسالة</a>" +
           '<a class="pv-pill" href="agents.html' + (g ? "?gov=" + g.id : "") + '">' + i("user") + "الملف</a>" +
         "</div>" +
       "</div>" +
@@ -207,7 +207,7 @@ window.onSiteReady(function () {
       chips + head + agentBar + priceBlock + keyInfo + feats + about + viewingHTML + location_ + contactBlock +
     "</div></div>" +
     '<section class="section section-alt"><div class="container">' +
-      '<div class="section-head"><h2>عقارات مشابهة</h2><a class="text-link" href="properties.html?deal=' + l.deal + '">عرض المزيد</a></div>' +
+      '<div class="section-head"><h2>عقارات مشابهة</h2><div class="head-links"><a class="text-link" href="properties.html?deal=' + l.deal + '">عرض المزيد</a></div></div>' +
       '<div class="cards cards-3" id="similar"></div>' +
     "</div></section>";
 
@@ -237,7 +237,7 @@ window.onSiteReady(function () {
   bar.className = "action-bar";
   bar.innerHTML =
     '<div class="price-mini">' + S.priceHTML(l) + "</div>" +
-    '<a class="icon-btn" href="' + S.waLink(waText, contact.whatsapp) + '" target="_blank" rel="noopener" aria-label="واتساب">' + i("chat") + "</a>" +
+    S.waButton(S.waLink(waText, contact.whatsapp), "واتساب") +
     '<button type="button" class="btn btn-primary" data-book>احجز معاينة</button>';
   document.body.appendChild(bar);
   document.body.classList.add("has-action-bar");
@@ -249,7 +249,7 @@ window.onSiteReady(function () {
     var sb = (b.gov === l.gov ? 2 : 0) + (b.type === l.type ? 1 : 0);
     return sb - sa || String(b.date).localeCompare(String(a.date));
   });
-  if (others.length) S.renderCards($("similar"), others.slice(0, 3));
+  if (others.length) S.renderRow($("similar"), others.slice(0, 10), { nav: $("similar").previousElementSibling.querySelector(".head-links") });
   else $("similar").closest("section").hidden = true;
 
   /* حجز المعاينة */

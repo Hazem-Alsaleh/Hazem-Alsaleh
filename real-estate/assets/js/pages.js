@@ -34,7 +34,7 @@ window.onSiteReady(function () {
           "</ul>" +
           '<div class="agent-actions">' +
             '<a class="btn btn-ghost" href="' + S.telLink(a.phone) + '">' + S.icon("phone") + "اتصال</a>" +
-            '<a class="btn btn-whatsapp" href="' + S.waLink(msg, a.whatsapp) + '" target="_blank" rel="noopener">' + S.icon("chat") + "واتساب</a>" +
+            S.waButton(S.waLink(msg, a.whatsapp), "واتساب " + a.name) +
           "</div>" +
         "</article>";
       }).join("");

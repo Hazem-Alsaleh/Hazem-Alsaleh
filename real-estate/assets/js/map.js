@@ -327,7 +327,7 @@ window.onSiteReady(function () {
       return '<div class="atlas-agent">' + S.avatarHTML(a) +
         "<span class=\"atlas-agent-text\"><strong>" + esc(a.name) + "</strong><small>" + esc(a.role || "") + "</small></span>" +
         '<a class="icon-btn" href="' + S.telLink(a.phone) + '" aria-label="اتصال بـ' + esc(a.name) + '">' + S.icon("phone") + "</a>" +
-        '<a class="icon-btn atlas-wa" href="' + S.waLink(msg, a.whatsapp) + '" target="_blank" rel="noopener" aria-label="واتساب ' + esc(a.name) + '">' + S.icon("chat") + "</a></div>";
+        S.waButton(S.waLink(msg, a.whatsapp), "واتساب " + a.name) + "</div>";
     }).join("");
   }
   function renderCountry() {
@@ -397,7 +397,7 @@ window.onSiteReady(function () {
       (siteName ? dealLinks(g.id, siteName, p[0]) : dealLinks(g.id, null, "محافظة " + g.name)) +
       '<h3 class="atlas-h3">العقارات في ' + esc(p[0]) + " وحولها</h3>" +
       listingsBlock(list, "لا توجد عقارات معروضة هنا حالياً. أخبرنا بما تبحث عنه وسيبحث لك وسيط المنطقة.", null) +
-      '<a class="btn btn-whatsapp atlas-wa-btn" href="' + S.waLink(msg) + '" target="_blank" rel="noopener">' + S.icon("chat") + "أبحث عن عقار في " + esc(p[0]) + "</a>";
+      '<a class="btn btn-ghost atlas-wa-btn" href="' + S.waLink(msg) + '" target="_blank" rel="noopener">' + S.icon("whatsapp") + "أبحث عن عقار في " + esc(p[0]) + "</a>";
   }
   function render() {
     crumbs.innerHTML = crumbsHTML();

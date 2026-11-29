@@ -290,3 +290,7 @@ table.data.mini td { padding: 0.45rem 0.7rem; }
 .listing-stats:hover { text-decoration: none; border-color: var(--brand); }
 .listing-stats strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 .listing-stats span { color: var(--muted); font-size: 0.84rem; }
+
+/* logomønsteret (fra style.css) i sidemenyen og på innloggingssiden */
+.sidebar, .login-wrap, .admin-topbar { background-image: var(--logo-net); background-size: 96px 96px; }
+.login-wrap .footer-pattern { display: none; }

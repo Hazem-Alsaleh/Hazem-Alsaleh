@@ -1172,3 +1172,9 @@ main:focus { outline: none; }
   .pv-grid { gap: 1.1rem 1.25rem; }
   .pv-map { height: 260px; }
 }
+
+/* ---------- logomønster: et svakt «nett» av logoen på alle fargede flater ---------- */
+:root { --logo-net: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%288.0 8.799999999999999%29 scale%280.8%29'%3E%3Cpath d='M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35'/%3E%3Cpath d='M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35'/%3E%3Cpath d='M4 35h32'/%3E%3C/g%3E%3Cg transform='translate%2856.0 56.8%29 scale%280.8%29'%3E%3Cpath d='M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35'/%3E%3Cpath d='M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35'/%3E%3Cpath d='M4 35h32'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.topbar, .hero-copy, .page-head, .site-footer, .closing, .pv-agentbar, .pv-contact, .atlas-peek {
+  background-image: var(--logo-net); background-size: 96px 96px;
+}

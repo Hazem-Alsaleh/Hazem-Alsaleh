@@ -29,6 +29,8 @@ Boligene vises som kort i samme stil som Airbnb:
 
 På forsiden, på salg- og leiesidene og under «عقارات مشابهة» står kortene i rader som kan blas sidelengs med pilene i overskriftslinjen. Salg- og leiesidene har også en egen rad for hver provins med minst tre boliger. Søkeresultatene vises i rutenett.
 
+Alle fargede flater har et svakt mønster av logoen (et «nett» av buer med dør): topplinjen, toppfeltet, bunnen av siden, feltet nederst på forsiden, meglerkortene i annonsen og sidemenyen og innloggingen i panelet. Mønsteret ligger i CSS-variabelen `--logo-net` i `style.css`.
+
 WhatsApp vises med den offisielle WhatsApp-logoen (fra Simple Icons, CC0) i en rund knapp i stedet for en stor grønn knapp.
 
 ## Besøksstatistikk

@@ -378,6 +378,36 @@ test("prices and commission are set in the admin and shown on the site", async (
   await call("PUT", "/api/admin/settings", current);
 });
 
+test("market price records (مؤشر السوق) are admin-only and validated", async () => {
+  const saved = cookie; cookie = "";
+  assert.strictEqual((await call("GET", "/api/admin/market")).status, 401, "needs login");
+  cookie = saved;
+  const rec = { kind: "actual", deal: "sale", gov: "damascus", place: "المزة", district: "فيلات غربية", type: "apartment", finish: "سوبر ديلوكس",
+    ownership: "طابو أخضر", size: 140, price: 154000, currency: "USD", date: "2026-08-05", solar: true, source: "معاينة ميدانية" };
+  let r = await call("POST", "/api/admin/market", Object.assign({}, rec, { size: 0, type: "castle", date: "2099-01-01" }));
+  assert.strictEqual(r.status, 400);
+  assert.ok(r.data.errors.size && r.data.errors.type && r.data.errors.date);
+  r = await call("POST", "/api/admin/market", Object.assign({}, rec, { currency: "SYP", price: 1500000000 }));
+  assert.strictEqual(r.status, 400, "lira needs an exchange rate");
+  r = await call("POST", "/api/admin/market", Object.assign({}, rec, { currency: "SYP", price: 1540000000, rate: 10000 }));
+  assert.strictEqual(r.status, 201);
+  assert.strictEqual(r.data.record.priceUsd, 154000, "lira is converted to dollars with the rate used");
+  const syp = r.data.record;
+  r = await call("POST", "/api/admin/market", rec);
+  assert.strictEqual(r.status, 201);
+  const id = r.data.record.id;
+  assert.strictEqual(r.data.record.priceUsd, 154000);
+  r = await call("PUT", "/api/admin/market/" + id, Object.assign({}, rec, { kind: "asking", price: 160000 }));
+  assert.deepStrictEqual([r.data.record.kind, r.data.record.priceUsd], ["asking", 160000]);
+  r = await call("GET", "/api/admin/market");
+  assert.strictEqual(r.data.records.length, 2);
+  const pub = await call("GET", "/api/public/data");
+  assert.ok(!JSON.stringify(pub.data).includes("معاينة ميدانية"), "records are not public");
+  assert.strictEqual(pub.data.settings.usdRate, undefined, "the exchange rate is not public");
+  for (const x of [id, syp.id]) assert.strictEqual((await call("DELETE", "/api/admin/market/" + x)).status, 200);
+  assert.strictEqual((await call("GET", "/api/admin/market")).data.records.length, 0);
+});
+
 test("listing views, different visitors and contact clicks are counted per day", async () => {
   const saved = cookie; cookie = "";
   const A = { "User-Agent": "Mozilla/5.0 (Test A)" }, B = { "User-Agent": "Mozilla/5.0 (Test B)" };

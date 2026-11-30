@@ -236,6 +236,32 @@
       if (method === "DELETE") { db.inquiries = db.inquiries.filter(function (x) { return x !== q; }); save(); return reply(200, { ok: true }); }
     }
 
+    /* مؤشر السوق: prisregistreringer (bare i nettleseren i demoen) */
+    if (path === "/admin/market" && method === "GET") {
+      return reply(200, { records: (db.market || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; }), usdRate: db.settings.usdRate || null });
+    }
+    if (path === "/admin/market" && method === "POST") {
+      var vm = V.validateMarket(body);
+      if (!vm.ok) return bad(vm.errors);
+      db.market = db.market || [];
+      var mid = db.market.reduce(function (mx, x) { return Math.max(mx, x.id); }, 0) + 1;
+      var rec = Object.assign(vm.value, { id: mid, createdAt: nowISO(), updatedAt: nowISO() });
+      db.market.push(rec); save();
+      return reply(201, { record: rec });
+    }
+    if ((m = path.match(/^\/admin\/market\/(\d+)$/))) {
+      var oldm = find(db.market || [], m[1]);
+      if (!oldm) return reply(404, { error: "السجل غير موجود" });
+      if (method === "PUT") {
+        var vm2 = V.validateMarket(body);
+        if (!vm2.ok) return bad(vm2.errors);
+        var rec2 = Object.assign({ id: oldm.id, createdAt: oldm.createdAt }, vm2.value, { updatedAt: nowISO() });
+        db.market = db.market.map(function (x) { return x.id === oldm.id ? rec2 : x; }); save();
+        return reply(200, { record: rec2 });
+      }
+      if (method === "DELETE") { db.market = db.market.filter(function (x) { return x.id !== oldm.id; }); save(); return reply(200, { ok: true }); }
+    }
+
     /* innstillinger og e-post */
     if (path === "/admin/stats") return reply(200, statsReport(query.get("days")));
     if (path === "/admin/settings" && method === "GET") return reply(200, { settings: db.settings });

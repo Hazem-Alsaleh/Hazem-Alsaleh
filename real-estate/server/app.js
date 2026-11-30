@@ -7,7 +7,7 @@ const express = require("express");
 const { Store } = require("./lib/store");
 const { reference, seedData, ROOT } = require("./lib/seed");
 const { createAuth, hashPassword, verifyPassword, validatePassword, publicUser } = require("./lib/auth");
-const { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby, FEE_DEFAULTS } = require("./lib/validate");
+const { validateListing, validateAgent, validateSettings, validateInquiry, validateMarket, parseEmails, publicNearby, FEE_DEFAULTS } = require("./lib/validate");
 const { createMailer } = require("./lib/mailer");
 const { buildInquiryEmail, buildTestEmail, recipientsFor } = require("./lib/notify");
 const { renderPage, listingMeta } = require("./lib/meta");
@@ -261,6 +261,33 @@ function createApp(options) {
     patch.updatedAt = new Date().toISOString();
     res.json({ listing: store.update("listings", old.id, patch) });
   });
+  /* مؤشر السوق: prisregistreringer, bare for panelet (ikke offentlige ennå) */
+  admin.get("/market", (req, res) => {
+    const rows = store.list("market").slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id);
+    res.json({ records: rows, usdRate: settings().usdRate || null });
+  });
+  admin.post("/market", (req, res) => {
+    const v = validateMarket(req.body);
+    if (!v.ok) return bad(res, v.errors);
+    const now = new Date().toISOString();
+    res.status(201).json({ record: store.insert("market", Object.assign(v.value, { createdAt: now, updatedAt: now })) });
+  });
+  admin.put("/market/:id", (req, res) => {
+    const old = store.get("market", req.params.id);
+    if (!old) return res.status(404).json({ error: "السجل غير موجود" });
+    const v = validateMarket(req.body);
+    if (!v.ok) return bad(res, v.errors);
+    const row = Object.assign({ id: old.id, createdAt: old.createdAt }, v.value, { updatedAt: new Date().toISOString() });
+    store.write("market", store.list("market").map((x) => (x.id === old.id ? row : x)));
+    res.json({ record: row });
+  });
+  admin.delete("/market/:id", (req, res) => {
+    const old = store.get("market", req.params.id);
+    if (!old) return res.status(404).json({ error: "السجل غير موجود" });
+    store.remove("market", old.id);
+    res.json({ ok: true });
+  });
+
   admin.delete("/listings/:id", (req, res) => {
     const old = store.get("listings", req.params.id);
     if (!old) return res.status(404).json({ error: "العقار غير موجود" });

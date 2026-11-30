@@ -66,6 +66,22 @@ Alle fargede flater har et svakt mønster av logoen (et «nett» av buer med dø
 
 WhatsApp vises med den offisielle WhatsApp-logoen (fra Simple Icons, CC0) i en rund knapp i stedet for en stor grønn knapp.
 
+## Prisindeks («مؤشر السوق»)
+
+Under «مؤشر السوق» i panelet kan administratoren registrere og følge kvadratmeterprisene. Siden er bare for innloggede administratorer, og ingenting herfra vises på nettsiden ennå.
+
+- **Registrering («إضافة سجل سعري»):** gjennomført handel («صفقة فعلية») eller prisantydning («سعر مطلوب»), salg eller utleie, provins, by eller bydel, gate, boligtype, standard, eierform, areal, pris i dollar eller lira, dato, solcelleanlegg, egen brønn eller tank, kilde og merknad. Pris per m² vises mens man skriver. Registreringer kan endres og slettes.
+- **Lira:** priser i lira regnes om til dollar med kursen som er lagt inn under «الإعدادات» («سعر صرف الدولار»), og kursen lagres med registreringen. Uten kurs kan man bare registrere i dollar. Kursen er ikke offentlig.
+- **Boligene på nettsiden** kan tas med som prisantydninger (avkrysning, på som standard). De lagres ikke i indeksen, men beregnes hver gang.
+- **Filtre:** salg eller utleie, provins, by eller bydel, boligtype (leilighet som standard, så like boliger sammenlignes), standard, kilde, periode (12 eller 24 måneder, eller alt) og visning i dollar eller lira.
+- **Tall:** median pris per m² samlet, for gjennomførte handler og for prisantydninger, forskjellen mellom dem i prosent, og gjennomsnittlig areal. Median brukes fordi én svært dyr eller billig bolig ikke drar tallet så mye.
+- **Grafer:** utviklingen måned for måned (gjennomført heltrukket med sirkler, prisantydning stiplet med firkanter, verdier når man holder over en måned, og tabellen under), og pris per m² per provins, eller per by og bydel når en provins er valgt.
+- **Tabell:** alle registreringene, 25 om gangen.
+
+Grafene er laget uten eksterne biblioteker, så sikkerhetsreglene for skript gjelder fortsatt.
+
+**Videre plan:** når det er nok data, kan nettsiden få en offentlig side med prisstatistikk per provins og by, slik FINN har. Da bør bare samlede tall (median og antall) publiseres, ikke enkeltregistreringer, og bare der det er nok registreringer til at enkeltsalg ikke kan kjennes igjen.
+
 ## Besøksstatistikk
 
 Under «الإحصاءات» i panelet ser administratoren:
@@ -184,6 +200,7 @@ Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js`
   - E-postvarsel: hvem som skal få e-post ved nye henvendelser, og en knapp for å sende en test-e-post.
   - Standardvaluta, og om merknaden «eksempler» skal vises nederst på siden.
   - Priser og provisjon (se «Priser, provisjon og kostnadskalkulator»).
+  - Dollarkurs for prisindeksen («سعر صرف الدولار»), ikke offentlig.
   - Brukere og bytte av passord.
 
 ## E-postvarsel ved nye henvendelser
@@ -300,6 +317,7 @@ Testene sjekker blant annet:
 - nabolaget: at bare gyldige steder i nærheten lagres, og at avstandene ikke avslører en skjult adresse
 - «القيد العقاري»: at bare de kjente feltene lagres, og at de aldri vises på nettsiden
 - priser og provisjon: at de kan endres i panelet, at ugyldige tall avvises, og at et tomt felt skjuler prisen
+- prisindeksen: at den krever innlogging, at ugyldige registreringer avvises, at lira regnes om til dollar, og at ingenting er offentlig
 
 ## Bilder
 

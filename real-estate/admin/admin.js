@@ -19,6 +19,7 @@
   /* ---------- أدوات ---------- */
   var ICONS = {
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 5v4h4M4 13a8 8 0 0 0 14.6 4.5M20 19v-4h-4"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
@@ -251,6 +252,7 @@
             '<a href="#/listings/new" data-nav="/listings/new">' + icon("plus") + "إضافة عقار</a>" +
             '<a href="#/inquiries" data-nav="/inquiries">' + icon("chat") + 'الطلبات <span class="count-badge" id="inq-badge"' + (n ? "" : " hidden") + ">" + n + "</span></a>" +
             '<a href="#/stats" data-nav="/stats">' + icon("chart") + "الإحصاءات</a>" +
+            '<a href="#/market" data-nav="/market">' + icon("trend") + "مؤشر السوق</a>" +
             '<a href="#/agents" data-nav="/agents">' + icon("users") + "الوسطاء</a>" +
             '<a href="#/settings" data-nav="/settings">' + icon("gear") + "الإعدادات</a>" +
             '<span class="sep"></span>' +
@@ -317,6 +319,7 @@
     if (h === "/inquiries") { viewInquiries(view); return refreshInquiries(true); }
     if (h === "/agents") return viewAgents(view);
     if (h === "/stats") return viewStats(view);
+    if (h === "/market") return viewMarket(view);
     if (h === "/settings") return viewSettings(view);
     viewDashboard(view);
     return refreshInquiries(true);
@@ -424,6 +427,363 @@
       '<p class="muted small reg-how">يُستخرج القيد من مديرية المصالح العقارية (السجل العقاري)، أو إلكترونياً عبر بوابة أنجز (تطبيق معاملاتي)، برقم العقار والمنطقة العقارية. صلاحيته خمسة أيام من تاريخ استخراجه.</p>' +
     "</section>";
   }
+
+  /* ---------- مؤشر السوق (prisindeks, bare for panelet foreløpig) ---------- */
+  var mkt = { records: [], rate: null, editing: null, limit: 25 };
+  /* standard: leiligheter, så prisen per m² sammenlignes mellom like boliger */
+  var mktF = { deal: "sale", gov: "", place: "", type: "apartment", finish: "", kind: "", period: "12", cur: "USD", site: true };
+  var MKT_KIND = { actual: "صفقة فعلية", asking: "سعر مطلوب" };
+
+  function viewMarket(view) {
+    view.innerHTML = '<div class="admin-head"><div><h1>مؤشر السوق العقاري</h1><p>جارٍ التحميل…</p></div></div>';
+    api("GET", "/admin/market").then(function (d) {
+      mkt.records = d.records || [];
+      mkt.rate = d.usdRate || null;
+      if (!mkt.rate) mktF.cur = "USD";
+      drawMarket(view);
+    }).catch(fail);
+  }
+
+  /* boliger fra nettsiden som prisantydninger (beregnes, lagres ikke) */
+  function siteRecords() {
+    return state.listings.filter(function (l) {
+      return l.status !== "draft" && Number(l.size) > 0 && Number(l.price) > 0 && (l.currency !== "SYP" || mkt.rate);
+    }).map(function (l) {
+      var p = Number(l.price);
+      if (l.deal === "rent" && l.rentPeriod === "year") p = p / 12;
+      return {
+        id: "l" + l.id, listingId: l.id, site: true, kind: "asking", deal: l.deal, gov: l.gov, place: l.place, district: l.district || "",
+        type: l.type, finish: l.finish || "", ownership: l.ownership || "", size: Number(l.size),
+        priceUsd: l.currency === "SYP" ? p / mkt.rate : p, price: p, currency: l.currency || "USD",
+        date: String(l.date || l.createdAt || "").slice(0, 10), source: "عقارات الموقع"
+      };
+    });
+  }
+  function median(a) {
+    if (!a.length) return 0;
+    var s = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  function sqm(r) { return r.priceUsd / r.size; }
+  function mktMoney(usd, compact) {
+    if (mktF.cur === "SYP" && mkt.rate) {
+      var v = usd * mkt.rate;
+      if (compact && v >= 1e9) return (Math.round(v / 1e7) / 100) + " مليار ل.س";
+      if (compact && v >= 1e6) return (Math.round(v / 1e5) / 10) + " مليون ل.س";
+      return fmtN(Math.round(v)) + " ل.س";
+    }
+    return "$" + fmtN(Math.round(usd));
+  }
+  function mktPeriodStart() {
+    if (mktF.period === "all") return "";
+    var d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - Number(mktF.period) + 1);
+    return d.toISOString().slice(0, 7) + "-01";
+  }
+  function mktFiltered() {
+    var from = mktPeriodStart();
+    return mkt.records.concat(mktF.site ? siteRecords() : []).filter(function (r) {
+      if (r.deal !== mktF.deal) return false;
+      if (mktF.gov && r.gov !== mktF.gov) return false;
+      if (mktF.place && r.place !== mktF.place) return false;
+      if (mktF.type && r.type !== mktF.type) return false;
+      if (mktF.finish && r.finish !== mktF.finish) return false;
+      if (mktF.kind && r.kind !== mktF.kind) return false;
+      if (from && r.date < from) return false;
+      return r.priceUsd > 0 && r.size > 0;
+    });
+  }
+  function monthLabel(ym, short) {
+    var p = ym.split("-");
+    return MONTHS_AR[Number(p[1]) - 1] + (short ? "" : " " + p[0]);
+  }
+
+  function drawMarket(view) {
+    var ref = state.ref, gg = gov(mktF.gov);
+    view.innerHTML =
+      '<div class="admin-head"><div><h1>مؤشر السوق العقاري</h1><p>سعر المتر المربع وتطوّره من صفقات فعلية وأسعار مطلوبة. هذه الصفحة للإدارة فقط حالياً.</p></div>' +
+        '<div class="head-actions"><button type="button" class="btn btn-primary" id="mkt-add">' + icon("plus") + "إضافة سجل سعري</button></div></div>" +
+      '<section class="panel mkt-form-panel" id="mkt-form-panel" hidden></section>' +
+      '<section class="panel"><div class="filters-row mkt-filters">' +
+        '<div class="field mkt-tog"><span class="label">العرض</span><div class="view-toggle" role="radiogroup" aria-label="العرض">' +
+          '<button type="button" role="radio" data-mf-deal="sale" aria-checked="' + (mktF.deal === "sale") + '">بيع</button>' +
+          '<button type="button" role="radio" data-mf-deal="rent" aria-checked="' + (mktF.deal === "rent") + '">إيجار</button></div></div>' +
+        '<div class="field"><label for="mf-gov">المحافظة</label><select id="mf-gov">' + options(ref.governorates.map(function (g) { return [g.id, g.name]; }), mktF.gov, "كل المحافظات") + "</select></div>" +
+        '<div class="field"><label for="mf-place">' + (gg ? gg.placeLabel : "المدينة / الحي") + '</label><select id="mf-place"' + (gg ? "" : " disabled") + ">" + (gg ? options(gg.places, mktF.place, "الكل") : '<option value="">اختر المحافظة أولاً</option>') + "</select></div>" +
+        '<div class="field"><label for="mf-type">نوع العقار</label><select id="mf-type">' + options(Object.keys(ref.propertyTypes).map(function (k) { return [k, ref.propertyTypes[k]]; }), mktF.type, "كل الأنواع") + "</select></div>" +
+        '<div class="field"><label for="mf-finish">الإكساء</label><select id="mf-finish">' + options(ref.finishLevels, mktF.finish, "كل المستويات") + "</select></div>" +
+        '<div class="field"><label for="mf-kind">مصدر السعر</label><select id="mf-kind">' + options([["actual", "صفقات فعلية فقط"], ["asking", "أسعار مطلوبة فقط"]], mktF.kind, "الكل") + "</select></div>" +
+        '<div class="field"><label for="mf-period">الفترة</label><select id="mf-period">' + options([["12", "آخر 12 شهراً"], ["24", "آخر 24 شهراً"], ["all", "كل الفترات"]], mktF.period) + "</select></div>" +
+        '<div class="field mkt-tog"><span class="label">العملة</span><div class="view-toggle" role="radiogroup" aria-label="العملة">' +
+          '<button type="button" role="radio" data-mf-cur="USD" aria-checked="' + (mktF.cur === "USD") + '">$</button>' +
+          '<button type="button" role="radio" data-mf-cur="SYP" aria-checked="' + (mktF.cur === "SYP") + '"' + (mkt.rate ? "" : ' disabled title="أدخل سعر الصرف في الإعدادات"') + ">ل.س</button></div></div>" +
+      "</div>" +
+      '<div class="mkt-sub"><label class="check"><input type="checkbox" id="mf-site"' + (mktF.site ? " checked" : "") + "> أضف عقارات الموقع (أسعارها المطلوبة)</label>" +
+        '<span class="muted small">' + (mkt.rate ? "سعر الصرف: 1$ = " + fmtN(mkt.rate) + " ل.س" : "لم يُحدَّد سعر الصرف بعد") + ' · <a href="#/settings">تغيير</a></span></div>' +
+      "</section>" +
+      '<div id="mkt-body"></div>';
+
+    $("#mkt-add").addEventListener("click", function () { openMarketForm(null); });
+    $$("[data-mf-deal]", view).forEach(function (b) { b.addEventListener("click", function () { mktF.deal = b.getAttribute("data-mf-deal"); drawMarket(view); }); });
+    $$("[data-mf-cur]", view).forEach(function (b) { b.addEventListener("click", function () { if (b.disabled) return; mktF.cur = b.getAttribute("data-mf-cur"); drawMarket(view); }); });
+    $("#mf-gov").addEventListener("change", function () { mktF.gov = this.value; mktF.place = ""; drawMarket(view); });
+    [["place", "mf-place"], ["type", "mf-type"], ["finish", "mf-finish"], ["kind", "mf-kind"], ["period", "mf-period"]].forEach(function (x) {
+      $("#" + x[1]).addEventListener("change", function () { mktF[x[0]] = this.value; mkt.limit = 25; renderMarketBody(); });
+    });
+    $("#mf-site").addEventListener("change", function () { mktF.site = this.checked; renderMarketBody(); });
+    renderMarketBody();
+    if (mkt.editing) openMarketForm(mkt.editing);
+  }
+
+  function renderMarketBody() {
+    var box = $("#mkt-body"); if (!box) return;
+    var rows = mktFiltered(), unit = mktF.deal === "rent" ? "/م² شهرياً" : "/م²";
+    var act = rows.filter(function (r) { return r.kind === "actual"; }), ask = rows.filter(function (r) { return r.kind === "asking"; });
+    var all = median(rows.map(sqm)), ma = median(act.map(sqm)), mk = median(ask.map(sqm));
+    var gap = ma && mk ? Math.round((mk - ma) / ma * 1000) / 10 : null;
+    var area = rows.length ? Math.round(rows.reduce(function (s, r) { return s + r.size; }, 0) / rows.length) : 0;
+    var count = function (n) { return n === 0 ? "لا توجد سجلات" : n === 1 ? "سجل واحد" : n === 2 ? "سجلان" : n <= 10 ? n + " سجلات" : n + " سجلاً"; };
+    var fromCount = function (n) { return n === 0 ? "لا توجد سجلات" : "من " + (n === 1 ? "سجل واحد" : n === 2 ? "سجلين" : n <= 10 ? n + " سجلات" : n + " سجلاً"); };
+    box.innerHTML =
+      '<div class="stats mkt-kpis">' +
+        '<div class="stat"><strong>' + (all ? mktMoney(all, true) : "–") + '</strong><span>سعر المتر (الوسيط' + (mktF.deal === "rent" ? "، شهرياً" : "") + ")</span><small>" + fromCount(rows.length) + "</small></div>" +
+        '<div class="stat"><strong>' + (ma ? mktMoney(ma, true) : "–") + "</strong><span>سعر المتر في الصفقات الفعلية</span><small>" + count(act.length) + "</small></div>" +
+        '<div class="stat"><strong>' + (mk ? mktMoney(mk, true) : "–") + "</strong><span>سعر المتر في الأسعار المطلوبة</span><small>" +
+          (gap === null ? count(ask.length) : (gap >= 0 ? "أعلى من الفعلي بـ " : "أقل من الفعلي بـ ") + '<bdi dir="ltr">' + Math.abs(gap) + "%</bdi>") + "</small></div>" +
+        '<div class="stat"><strong>' + (area ? fmtN(area) + " م²" : "–") + "</strong><span>متوسط المساحة</span><small>للسجلات المعروضة</small></div>" +
+      "</div>" +
+      '<p class="muted small mkt-note">«الوسيط» سعر يقع نصف السجلات فوقه ونصفها تحته، فلا يتأثر كثيراً بعقار واحد غالٍ جداً أو رخيص جداً.</p>' +
+      '<div class="cols-2 mkt-charts">' +
+        '<section class="panel"><div class="panel-head"><h2>تطوّر سعر المتر شهرياً</h2></div><div id="mkt-trend"></div></section>' +
+        '<section class="panel"><div class="panel-head"><h2>' + (mktF.gov ? "سعر المتر حسب " + esc(gov(mktF.gov).placeLabel === "الحي" ? "الحي" : "المدينة") : "سعر المتر حسب المحافظة") + '</h2></div><div id="mkt-areas"></div></section>' +
+      "</div>" +
+      '<section class="panel"><div class="panel-head"><h2>السجلات</h2><span class="muted small">' + count(rows.length) + " حسب التصفية</span></div><div id=\"mkt-table\"></div></section>";
+    drawTrend(rows, unit);
+    drawAreas(rows, unit);
+    drawMarketTable(rows);
+  }
+
+  /* linjediagram: median per måned, faktiske (heltrukken, sirkler) og prisantydning (stiplet, firkanter); tid fra høyre mot venstre som resten av panelet */
+  function drawTrend(rows, unit) {
+    var box = $("#mkt-trend");
+    var months = [], from = mktPeriodStart();
+    var first = from ? from.slice(0, 7) : rows.reduce(function (m, r) { return !m || r.date < m ? r.date.slice(0, 7) : m; }, "");
+    if (!rows.length || !first) { box.innerHTML = '<p class="muted">لا توجد بيانات لهذه التصفية. أضف سجلات سعرية أو غيّر التصفية.</p>'; return; }
+    var cur = new Date(first + "-01T00:00:00Z"), end = new Date().toISOString().slice(0, 7);
+    while (cur.toISOString().slice(0, 7) <= end && months.length < 120) { months.push(cur.toISOString().slice(0, 7)); cur.setUTCMonth(cur.getUTCMonth() + 1); }
+    var series = [["actual", "صفقات فعلية"], ["asking", "أسعار مطلوبة"]].map(function (s) {
+      return { key: s[0], name: s[1], pts: months.map(function (m) {
+        var v = rows.filter(function (r) { return r.kind === s[0] && r.date.slice(0, 7) === m; }).map(sqm);
+        return v.length ? { v: median(v), n: v.length } : null;
+      }) };
+    });
+    var vals = [];
+    series.forEach(function (s) { s.pts.forEach(function (p) { if (p) vals.push(p.v); }); });
+    var W = Math.max(300, box.clientWidth || 600), H = 240, padT = 16, padB = 30, padStart = mktF.cur === "SYP" ? 104 : 62, padEnd = 18;
+    var max = Math.max.apply(null, vals), step = Math.pow(10, Math.floor(Math.log10(max / 3)));
+    [1, 2, 2.5, 5, 10].some(function (k) { if (max / (k * step) <= 4) { step = k * step; return true; } return false; });
+    var top = Math.ceil(max / step) * step, ticks = [];
+    for (var t = 0; t <= top + 1e-9; t += step) ticks.push(t);
+    var plotW = W - padStart - padEnd, plotH = H - padT - padB;
+    /* RTL: eldste måned til høyre */
+    var x = function (i) { return months.length === 1 ? padEnd + plotW / 2 : W - padStart - i * plotW / (months.length - 1); };
+    var y = function (v) { return padT + plotH - v / top * plotH; };
+    var svg = '<svg class="mkt-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="تطوّر سعر المتر شهرياً">';
+    ticks.forEach(function (t) {
+      svg += '<line class="mkt-grid' + (t === 0 ? " base" : "") + '" x1="' + padEnd + '" x2="' + (W - padStart + 6) + '" y1="' + y(t) + '" y2="' + y(t) + '"/>' +
+        '<text class="mkt-ylab" x="' + (W - 4) + '" y="' + (y(t) + 4) + '">' + esc(mktMoney(t, true)) + "</text>";
+    });
+    var every = Math.ceil(months.length / Math.max(2, Math.min(6, Math.floor(plotW / 90))));
+    months.forEach(function (m, i) {
+      if ((months.length - 1 - i) % every === 0) svg += '<text class="mkt-xlab" x="' + x(i) + '" y="' + (H - 8) + '"' + (i === months.length - 1 && i > 0 ? ' style="text-anchor:end"' : "") + ">" + esc(monthLabel(m, months.length > 1 && i !== 0 && i !== months.length - 1 && m.slice(5) !== "01")) + "</text>";
+    });
+    series.forEach(function (s) {
+      var d = "";
+      s.pts.forEach(function (p, i) { if (p) d += (d ? "L" : "M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1); });
+      if (d) svg += '<path class="mkt-line ' + s.key + '" d="' + d + '"/>';
+      s.pts.forEach(function (p, i) {
+        if (!p) return;
+        svg += s.key === "actual" ? '<circle class="mkt-dot actual" cx="' + x(i) + '" cy="' + y(p.v) + '" r="4.5"/>'
+          : '<rect class="mkt-dot asking" x="' + (x(i) - 4.5) + '" y="' + (y(p.v) - 4.5) + '" width="9" height="9" rx="1.5"/>';
+      });
+    });
+    svg += '<line class="mkt-cross" id="mkt-cross" y1="' + padT + '" y2="' + (padT + plotH) + '" x1="0" x2="0" visibility="hidden"/>';
+    var colW = months.length > 1 ? plotW / (months.length - 1) : plotW;
+    months.forEach(function (m, i) {
+      svg += '<rect class="mkt-hit" data-i="' + i + '" x="' + (x(i) - colW / 2) + '" y="' + padT + '" width="' + colW + '" height="' + plotH + '" tabindex="0"><title>' + esc(monthLabel(m)) + "</title></rect>";
+    });
+    svg += "</svg>";
+    box.innerHTML =
+      '<div class="mkt-legend"><span><i class="lg-actual"></i>صفقات فعلية</span><span><i class="lg-asking"></i>أسعار مطلوبة</span><span class="muted small">' + esc(mktF.cur === "SYP" ? "ل.س" : "$") + esc(unit) + "</span></div>" +
+      '<div class="mkt-chart">' + svg + '<div class="chart-tip" id="mkt-tip" hidden></div></div>' +
+      '<details class="chart-table"><summary>عرض الأرقام شهراً بشهر</summary><div class="table-wrap"><table class="data"><thead><tr><th>الشهر</th><th>صفقات فعلية</th><th>أسعار مطلوبة</th></tr></thead><tbody>' +
+        months.slice().reverse().map(function (m) {
+          var i = months.indexOf(m), a = series[0].pts[i], b = series[1].pts[i];
+          return "<tr><td>" + esc(monthLabel(m)) + "</td><td>" + (a ? mktMoney(a.v) + ' <small class="muted">(' + a.n + ")</small>" : "–") + "</td><td>" + (b ? mktMoney(b.v) + ' <small class="muted">(' + b.n + ")</small>" : "–") + "</td></tr>";
+        }).join("") +
+      "</tbody></table></div></details>";
+    var tip = $("#mkt-tip"), cross = $("#mkt-cross"), chart = $(".mkt-chart", box);
+    function show(el) {
+      var i = Number(el.getAttribute("data-i"));
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+      tip.innerHTML = "<strong>" + esc(monthLabel(months[i])) + "</strong>" + series.map(function (s) {
+        var p = s.pts[i];
+        return '<span><i class="lg-' + s.key + '"></i>' + esc(s.name) + ": <b>" + (p ? mktMoney(p.v) : "–") + "</b>" + (p ? ' <small class="muted">(' + p.n + ")</small>" : "") + "</span>";
+      }).join("");
+      tip.hidden = false;
+      var left = x(i) - tip.offsetWidth / 2;
+      tip.style.left = Math.max(0, Math.min(chart.clientWidth - tip.offsetWidth, left)) + "px";
+    }
+    function hide() { tip.hidden = true; cross.setAttribute("visibility", "hidden"); }
+    $$(".mkt-hit", box).forEach(function (el) {
+      el.addEventListener("mouseenter", function () { show(el); });
+      el.addEventListener("focus", function () { show(el); });
+      el.addEventListener("mouseleave", hide);
+      el.addEventListener("blur", hide);
+    });
+  }
+
+  /* søylediagram: median per m² per provins (eller by/bydel når en provins er valgt) */
+  function drawAreas(rows, unit) {
+    var box = $("#mkt-areas"), groups = {};
+    rows.forEach(function (r) {
+      var k = mktF.gov ? (r.place || "غير محدد") : r.gov;
+      (groups[k] = groups[k] || []).push(sqm(r));
+    });
+    var list = Object.keys(groups).map(function (k) {
+      return { name: mktF.gov ? placeShort(k) : govName(k), v: median(groups[k]), n: groups[k].length };
+    }).sort(function (a, b) { return b.v - a.v; }).slice(0, 14);
+    if (!list.length) { box.innerHTML = '<p class="muted">لا توجد بيانات لهذه التصفية.</p>'; return; }
+    var max = list[0].v;
+    box.innerHTML = '<ul class="mkt-bars">' + list.map(function (g) {
+      return '<li title="' + esc(g.name + ": " + mktMoney(g.v) + " " + unit + " من " + g.n) + '"><span class="mkt-bar-name">' + esc(g.name) + "</span>" +
+        '<span class="mkt-bar-track"><span class="mkt-bar" style="width:' + Math.max(2, g.v / max * 100) + '%"></span></span>' +
+        '<span class="mkt-bar-val">' + mktMoney(g.v, true) + ' <small class="muted">(' + g.n + ")</small></span></li>";
+    }).join("") + "</ul>" +
+      '<p class="muted small">الرقم بين قوسين عدد السجلات. الوسيط في كل منطقة' + (mktF.deal === "rent" ? "، شهرياً" : "") + ".</p>";
+  }
+
+  function drawMarketTable(rows) {
+    var box = $("#mkt-table"), ref = state.ref, LIMIT = mkt.limit;
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty"><h3>لا توجد سجلات</h3><p>أضف أسعار صفقات فعلية أو أسعاراً مطلوبة من السوق لتظهر هنا وفي المؤشرات.</p></div>';
+      return;
+    }
+    var sorted = rows.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    box.innerHTML = '<div class="table-wrap"><table class="data mkt-table"><thead><tr><th>التاريخ</th><th>المصدر</th><th>المكان</th><th>العقار</th><th>المساحة</th><th>السعر' + (mktF.deal === "rent" ? " الشهري" : "") + "</th><th>سعر المتر</th><th><span class=\"sr-only\">إجراءات</span></th></tr></thead><tbody>" +
+      sorted.slice(0, LIMIT).map(function (r) {
+        return "<tr><td class=\"c-date\">" + esc(r.date) + "</td>" +
+          '<td><span class="mkt-badge ' + r.kind + '">' + MKT_KIND[r.kind] + "</span><small>" + esc(r.source || "") + "</small></td>" +
+          '<td class="c-title"><span>' + esc([r.district, placeShort(r.place || "")].filter(Boolean).join("، ") || "—") + "</span><small>" + esc(govName(r.gov)) + "</small></td>" +
+          "<td>" + esc(ref.propertyTypes[r.type] || "") + (r.finish ? "<small>" + esc(r.finish) + "</small>" : "") + (r.ownership ? "<small>" + esc(r.ownership) + "</small>" : "") + "</td>" +
+          '<td><bdi dir="ltr">' + fmtN(r.size) + "</bdi> م²</td>" +
+          "<td>" + mktMoney(r.priceUsd, true) + (r.currency === "SYP" && mktF.cur === "USD" && r.price ? "<small>" + fmtN(r.price) + " ل.س</small>" : "") + "</td>" +
+          "<td><b>" + mktMoney(sqm(r), true) + "</b></td>" +
+          '<td class="c-actions">' + (r.site
+            ? '<a class="btn btn-ghost btn-sm" href="#/listings/' + r.listingId + '">' + icon("edit") + "العقار</a>"
+            : '<button type="button" class="btn btn-ghost btn-sm" data-mkt-edit="' + r.id + '">' + icon("edit") + "تعديل</button>" +
+              '<button type="button" class="btn btn-danger btn-sm" data-mkt-del="' + r.id + '" aria-label="حذف السجل">' + icon("trash") + "</button>") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      (sorted.length > LIMIT ? '<p class="mkt-more"><button type="button" class="btn btn-ghost" data-mkt-more>عرض ' + Math.min(25, sorted.length - LIMIT) + " سجلات أخرى</button> <span class=\"muted small\">من أصل " + sorted.length + "</span></p>" : "");
+    box.addEventListener("click", function (ev) {
+      if (ev.target.closest("[data-mkt-more]")) { mkt.limit += 25; drawMarketTable(rows); return; }
+      var b = ev.target.closest("[data-mkt-edit],[data-mkt-del]"); if (!b) return;
+      if (b.hasAttribute("data-mkt-edit")) { openMarketForm(Number(b.getAttribute("data-mkt-edit"))); return; }
+      var id = Number(b.getAttribute("data-mkt-del"));
+      confirmBox("حذف هذا السجل السعري نهائياً؟", "حذف", true).then(function (ok) {
+        if (!ok) return;
+        api("DELETE", "/admin/market/" + id).then(function () {
+          mkt.records = mkt.records.filter(function (x) { return x.id !== id; });
+          toast("تم حذف السجل"); renderMarketBody();
+        }).catch(fail);
+      });
+    });
+  }
+
+  /* skjema for nytt eller endret prisregistrering, med pris per m² mens man skriver */
+  function openMarketForm(id) {
+    var panel = $("#mkt-form-panel"), ref = state.ref;
+    var r = id ? mkt.records.filter(function (x) { return x.id === id; })[0] : null;
+    mkt.editing = r ? id : null;
+    r = r || { kind: "actual", deal: mktF.deal, gov: mktF.gov, place: mktF.place, type: mktF.type || "apartment", currency: "USD", date: new Date().toISOString().slice(0, 10) };
+    var g = gov(r.gov);
+    panel.hidden = false;
+    panel.innerHTML =
+      '<div class="panel-head"><h2>' + (id ? "تعديل السجل السعري" : "إضافة سجل سعري") + '</h2><button type="button" class="icon-btn" id="mkt-close" aria-label="إغلاق">' + icon("close") + "</button></div>" +
+      '<form id="mkt-form" class="form-grid" novalidate>' +
+        '<fieldset class="fieldset span-2" data-field="kind"><legend>تصنيف السجل</legend><div class="choice-row">' +
+          '<label class="choice"><input type="radio" name="kind" value="actual"' + (r.kind === "actual" ? " checked" : "") + "><span>صفقة فعلية (سعر حقيقي)</span></label>" +
+          '<label class="choice"><input type="radio" name="kind" value="asking"' + (r.kind === "asking" ? " checked" : "") + "><span>سعر مطلوب (عرض في السوق)</span></label></div></fieldset>" +
+        '<fieldset class="fieldset span-2"><legend>العرض</legend><div class="choice-row">' +
+          '<label class="choice"><input type="radio" name="deal" value="sale"' + (r.deal !== "rent" ? " checked" : "") + "><span>بيع</span></label>" +
+          '<label class="choice"><input type="radio" name="deal" value="rent"' + (r.deal === "rent" ? " checked" : "") + "><span>إيجار</span></label></div></fieldset>" +
+        field("gov", "المحافظة", '<select id="f-gov" name="gov">' + options(ref.governorates.map(function (x) { return [x.id, x.name]; }), r.gov, "اختر المحافظة") + "</select>") +
+        '<div class="field" data-field="place"><label for="f-place" id="mkt-place-label">' + (g ? g.placeLabel : "المدينة / الحي") + ' (اختياري)</label><select id="f-place" name="place"></select></div>' +
+        field("district", "المنطقة أو الشارع (اختياري)", '<input id="f-district" name="district" maxlength="60" value="' + esc(r.district || "") + '" placeholder="مثال: فيلات غربية">') +
+        field("type", "نوع العقار", '<select id="f-type" name="type">' + options(Object.keys(ref.propertyTypes).map(function (k) { return [k, ref.propertyTypes[k]]; }), r.type) + "</select>") +
+        field("finish", "الإكساء", '<select id="f-finish" name="finish">' + options(ref.finishLevels, r.finish, "غير محدد") + "</select>") +
+        field("ownership", "نوع الملكية", '<select id="f-ownership" name="ownership">' + options(ref.ownershipTypes, r.ownership, "غير محدد") + "</select>") +
+        field("size", "المساحة (م²)", '<input id="f-size" name="size" type="number" min="1" step="any" inputmode="decimal" dir="ltr" value="' + (r.size == null ? "" : esc(r.size)) + '">') +
+        '<div class="field" data-field="price"><label for="f-price" id="mkt-price-label">' + (r.deal === "rent" ? "الأجرة الشهرية" : "السعر الإجمالي") + "</label>" +
+          '<div class="fc-amount"><input id="f-price" name="price" type="number" min="0" step="any" inputmode="decimal" dir="ltr" value="' + (r.price == null ? "" : esc(r.price)) + '">' +
+          '<select name="currency" aria-label="العملة">' + options([["USD", "$"], ["SYP", "ل.س"]], r.currency) + "</select></div></div>" +
+        field("date", "تاريخ الصفقة أو العرض", '<input id="f-date" name="date" type="date" value="' + esc(r.date || "") + '">') +
+        field("source", "المصدر (اختياري)", '<input id="f-source" name="source" maxlength="80" value="' + esc(r.source || "") + '" placeholder="مثال: مكتب عقاري، معاينة، منصة إعلانات">') +
+        '<div class="field span-2"><div class="choice-row"><label class="check"><input type="checkbox" name="solar"' + (r.solar ? " checked" : "") + "> طاقة شمسية</label>" +
+          '<label class="check"><input type="checkbox" name="water"' + (r.water ? " checked" : "") + "> بئر ماء أو خزان مستقل</label></div></div>" +
+        field("notes", "ملاحظات (اختياري)", '<input id="f-notes" name="notes" maxlength="300" value="' + esc(r.notes || "") + '" placeholder="مثال: طابق ثالث، إطلالة مفتوحة">', "span-2") +
+        '<div class="mkt-preview span-2" id="mkt-preview" aria-live="polite"></div>' +
+        '<div class="span-2 mkt-form-actions"><button type="submit" class="btn btn-primary">' + icon("check") + (id ? "حفظ التعديل" : "حفظ السجل") + '</button><button type="button" class="btn btn-ghost" id="mkt-cancel">إلغاء</button></div>' +
+      "</form>";
+    var form = $("#mkt-form"), f = form.elements;
+    function fillPlace(sel) {
+      var gg = gov(f.gov.value);
+      $("#mkt-place-label").textContent = (gg ? gg.placeLabel : "المدينة / الحي") + " (اختياري)";
+      f.place.innerHTML = gg ? options(gg.places, sel, "غير محدد") : '<option value="">اختر المحافظة أولاً</option>';
+      f.place.disabled = !gg;
+    }
+    fillPlace(r.place);
+    function preview() {
+      var size = Number(f.size.value), price = Number(f.price.value), syp = f.currency.value === "SYP", rent = f.deal.value === "rent";
+      $("#mkt-price-label").textContent = rent ? "الأجرة الشهرية" : "السعر الإجمالي";
+      var usd = syp ? (mkt.rate ? price / mkt.rate : 0) : price;
+      $("#mkt-preview").innerHTML = syp && !mkt.rate ? icon("alert") + ' أدخل سعر صرف الدولار في <a href="#/settings">الإعدادات</a> لتسجيل أسعار بالليرة.'
+        : size > 0 && price > 0 ? "<span>سعر المتر: <b>$" + fmtN(Math.round(usd / size)) + "</b>" + (rent ? " شهرياً" : "") + "</span>" +
+          (mkt.rate ? "<span>بالليرة: <b>" + fmtN(Math.round(usd / size * mkt.rate)) + " ل.س</b></span><span>السعر بالدولار: <b>$" + fmtN(Math.round(usd)) + "</b></span>" : "")
+        : '<span class="muted">اكتب المساحة والسعر لترى سعر المتر.</span>';
+    }
+    preview();
+    form.addEventListener("input", preview);
+    form.addEventListener("change", function (ev) { if (ev.target === f.gov) fillPlace(""); preview(); });
+    function close() { panel.hidden = true; panel.innerHTML = ""; mkt.editing = null; }
+    $("#mkt-close").addEventListener("click", close);
+    $("#mkt-cancel").addEventListener("click", close);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var body = {
+        kind: (form.querySelector('input[name="kind"]:checked') || {}).value, deal: f.deal.value, gov: f.gov.value, place: f.place.value, district: f.district.value,
+        type: f.type.value, finish: f.finish.value, ownership: f.ownership.value, size: f.size.value, price: f.price.value, currency: f.currency.value,
+        rate: f.currency.value === "SYP" ? mkt.rate : "", date: f.date.value, solar: f.solar.checked, water: f.water.checked, source: f.source.value, notes: f.notes.value
+      };
+      api(id ? "PUT" : "POST", "/admin/market" + (id ? "/" + id : ""), body).then(function (d) {
+        if (id) mkt.records = mkt.records.map(function (x) { return x.id === id ? d.record : x; });
+        else mkt.records.unshift(d.record);
+        toast(id ? "تم حفظ التعديل" : "تم حفظ السجل، وتحدّثت المؤشرات");
+        if (id) close();
+        else { f.size.value = ""; f.price.value = ""; f.district.value = ""; f.notes.value = ""; preview(); f.size.focus(); }
+        renderMarketBody();
+      }).catch(function (e) {
+        if (e.status === 400) { showErrors(form, e.errors); toast(e.message, true); } else fail(e);
+      });
+    });
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    (id ? f.size : f.gov.value ? f.size : f.gov).focus({ preventScroll: true });
+  }
+
+  var mktResize = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(mktResize);
+    mktResize = setTimeout(function () { if ($("#mkt-body") && location.hash === "#/market") renderMarketBody(); }, 200);
+  });
 
   /* ---------- الخرائط: لصق رابط أو إحداثيات، والمعالم القريبة ---------- */
   /*
@@ -1763,6 +2123,7 @@
           }).join("") +
         "</div></section>" +
         '<section class="panel"><h2>العرض</h2><div style="display:grid; gap:1rem">' +
+          field("usdRate", "سعر صرف الدولار (ل.س لكل 1$) لمؤشر السوق", '<input id="f-usdRate" name="usdRate" type="number" min="0" step="any" inputmode="decimal" dir="ltr" value="' + (s.usdRate == null ? "" : esc(s.usdRate)) + '" placeholder="مثال: 11000">') +
           field("defaultCurrency", "العملة الافتراضية للعقارات الجديدة", '<select id="f-defaultCurrency" name="defaultCurrency">' + options([["USD", "دولار أمريكي ($)"], ["SYP", "ليرة سورية (ل.س)"]], s.defaultCurrency) + "</select>") +
           '<label class="check"><input type="checkbox" name="showSampleNotice"' + (s.showSampleNotice ? " checked" : "") + "> إظهار ملاحظة «العقارات المعروضة أمثلة توضيحية» في أسفل الموقع</label>" +
         "</div></section>" +
@@ -1835,7 +2196,8 @@
         defaultCurrency: f.defaultCurrency.value, showSampleNotice: f.showSampleNotice.checked, offices: offices,
         notifyEnabled: f.notifyEnabled.checked, notifyAgent: f.notifyAgent.checked, notifyEmails: f.notifyEmails.value,
         social: { facebook: f["social.facebook"].value, instagram: f["social.instagram"].value, telegram: f["social.telegram"].value },
-        fees: Object.keys(FEE_DEFAULTS).reduce(function (o, k) { o[k] = f["fees." + k].value; return o; }, {})
+        fees: Object.keys(FEE_DEFAULTS).reduce(function (o, k) { o[k] = f["fees." + k].value; return o; }, {}),
+        usdRate: f.usdRate.value
       };
       api("PUT", "/admin/settings", body).then(function (d) {
         state.settings = d.settings;

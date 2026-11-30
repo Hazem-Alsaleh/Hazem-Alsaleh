@@ -274,6 +274,64 @@ table.data .c-date { white-space: nowrap; }
 .loc-suggest { margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--ink-2); }
 .loc-warn .btn, .loc-suggest .btn { margin-inline-start: 0.25rem; }
 
+/* مؤشر السوق */
+:root { --chart-2: #e76f51; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --chart-2: #e36b4b; } }
+:root[data-theme="dark"] { --chart-2: #e36b4b; }
+.mkt-filters { align-items: end; }
+.mkt-filters .field { max-width: 240px; }
+.mkt-filters .field.mkt-tog { flex: 0 0 auto; min-width: 0; }
+@media (max-width: 700px) { .mkt-filters .field { max-width: none; } }
+.mkt-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .mkt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mkt-more { display: flex; align-items: center; gap: 0.75rem; margin: 1rem 0 0; }
+.mkt-filters .view-toggle button { min-height: 40px; }
+.mkt-filters .view-toggle button[disabled] { opacity: 0.45; cursor: not-allowed; }
+.mkt-sub { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; margin-top: 0.9rem; }
+.mkt-kpis .stat small { color: var(--muted); font-size: 0.8rem; }
+.mkt-kpis .stat strong { font-size: 1.45rem; }
+.mkt-note { margin: 0.5rem 0 1.25rem; }
+.mkt-charts { align-items: start; margin-bottom: 1.25rem; }
+.mkt-charts .panel { min-width: 0; }
+.mkt-legend { display: flex; align-items: center; gap: 0.4rem 1.1rem; flex-wrap: wrap; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--ink-2); }
+.mkt-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.mkt-legend i, .chart-tip i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--chart); }
+.mkt-legend i.lg-asking, .chart-tip i.lg-asking { border-top: 2px dashed var(--chart-2); }
+.mkt-chart { position: relative; }
+.mkt-svg { display: block; max-width: 100%; overflow: visible; font-family: var(--font-body); }
+.mkt-grid { stroke: var(--line); stroke-width: 1; }
+.mkt-grid.base { stroke: var(--line-strong); }
+.mkt-ylab { fill: var(--muted); font-size: 11px; text-anchor: end; direction: ltr; font-variant-numeric: tabular-nums; }
+.mkt-xlab { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.mkt-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.mkt-line.actual { stroke: var(--chart); }
+.mkt-line.asking { stroke: var(--chart-2); stroke-dasharray: 6 4; }
+.mkt-dot { stroke: var(--card); stroke-width: 2; }
+.mkt-dot.actual { fill: var(--chart); }
+.mkt-dot.asking { fill: var(--chart-2); }
+.mkt-cross { stroke: var(--line-strong); stroke-width: 1; }
+.mkt-hit { fill: transparent; outline: none; }
+.mkt-hit:focus-visible { fill: color-mix(in srgb, var(--chart) 8%, transparent); }
+.mkt-chart .chart-tip { top: 0; }
+.chart-tip span { display: flex; align-items: center; gap: 0.35rem; }
+.mkt-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.mkt-bars li { display: grid; grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; font-size: 0.88rem; }
+.mkt-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mkt-bar-track { display: block; height: 14px; }
+.mkt-bar { display: block; height: 100%; background: var(--chart); border-radius: 0 4px 4px 0; }
+[dir="rtl"] .mkt-bar { border-radius: 4px 0 0 4px; }
+.mkt-bar-val { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mkt-table td small { display: block; color: var(--muted); font-size: 0.78rem; }
+.mkt-badge { display: inline-block; padding: 0 0.5rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.mkt-badge.actual { background: color-mix(in srgb, var(--chart) 16%, var(--card)); color: var(--ink); }
+.mkt-badge.asking { background: color-mix(in srgb, var(--chart-2) 16%, var(--card)); color: var(--ink); }
+.mkt-preview { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; padding: 0.75rem 1rem; border-radius: var(--radius-sm); background: var(--surface); font-size: 0.92rem; }
+.mkt-preview b { font-variant-numeric: tabular-nums; }
+.mkt-form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.mkt-form-panel .fc-amount { display: flex; gap: 0.5rem; }
+.mkt-form-panel .fc-amount input { flex: 1; min-width: 0; }
+.mkt-form-panel .fc-amount select { width: auto; }
+
 /* القيد العقاري */
 .reg-note { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 1rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--brand-soft); font-size: 0.88rem; }
 .reg-note .icon { flex: none; }

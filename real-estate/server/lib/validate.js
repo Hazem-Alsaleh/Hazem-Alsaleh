@@ -244,6 +244,52 @@ function url(v) {
   return /^https:\/\/[^\s<>"']+$/.test(s) ? s : null;
 }
 
+/*
+ * مؤشر السوق: prisregistreringer for prisindeksen i panelet. kind = "actual" (gjennomført salg/utleie)
+ * eller "asking" (prisantydning). Prisen lagres som tastet inn, og i dollar (priceUsd) med kursen som ble brukt.
+ */
+const MARKET_KINDS = ["actual", "asking"];
+function validateMarket(input) {
+  const e = {};
+  input = input || {};
+  const out = {};
+  out.kind = MARKET_KINDS.includes(input.kind) ? input.kind : "";
+  if (!out.kind) e.kind = "اختر تصنيف السجل";
+  out.deal = input.deal === "rent" ? "rent" : "sale";
+  out.gov = str(input.gov, 30);
+  const g = govById(out.gov);
+  if (!g) e.gov = "اختر المحافظة";
+  out.place = str(input.place, 80);
+  if (out.place && g && !g.places.includes(out.place)) e.place = "اختر من القائمة";
+  out.district = str(input.district, 60);
+  out.type = str(input.type, 30);
+  if (!reference.propertyTypes[out.type]) e.type = "اختر نوع العقار";
+  out.finish = reference.finishLevels.includes(input.finish) ? input.finish : "";
+  out.ownership = reference.ownershipTypes.includes(input.ownership) ? input.ownership : "";
+  const size = num(input.size);
+  if (size === null || isNaN(size) || size <= 0 || size > 1e7) e.size = "اكتب المساحة بالمتر المربع";
+  else out.size = Math.round(size * 10) / 10;
+  out.currency = input.currency === "SYP" ? "SYP" : "USD";
+  const price = num(input.price);
+  if (price === null || isNaN(price) || price <= 0 || price > 1e13) e.price = "اكتب السعر";
+  else out.price = Math.round(price * 100) / 100;
+  if (out.currency === "SYP") {
+    const rate = num(input.rate);
+    if (rate === null || isNaN(rate) || rate <= 0 || rate > 1e7) e.price = "أدخل سعر صرف الدولار في الإعدادات أولاً";
+    else out.rate = rate;
+  }
+  if (out.price && (out.currency === "USD" || out.rate)) out.priceUsd = Math.round((out.currency === "SYP" ? out.price / out.rate : out.price) * 100) / 100;
+  const date = str(input.date, 10);
+  const tomorrow = new Date(Date.now() + 27 * 3600e3).toISOString().slice(0, 10);
+  if (!validDate(date) || date > tomorrow || date < "1990-01-01") e.date = "اختر تاريخاً صحيحاً";
+  else out.date = date;
+  out.solar = bool(input.solar);
+  out.water = bool(input.water);
+  out.source = str(input.source, 80);
+  out.notes = str(input.notes, 300);
+  return { value: out, errors: e, ok: Object.keys(e).length === 0 };
+}
+
 /* priser og provisjon (vises i salg- og leiesidene og i kostnadskalkulatoren); null = skjult */
 const FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 };
 const FEE_MAX = { saleCommission: 100, saleMinimum: 1e7, rentSetup: 1000, rentMarketing: 1e6, rentViewing: 1e6, rentPhoto: 1e6, rentManagement: 100 };
@@ -282,6 +328,11 @@ function validateSettings(input) {
     social: {}
   };
   out.fees = cleanFees(input.fees, e);
+  // dollarkurs (ل.س for $1) for prisindeksen i panelet; tom = ikke satt
+  const rate = num(input.usdRate);
+  if (rate === null) out.usdRate = null;
+  else if (isNaN(rate) || rate <= 0 || rate > 1e7) e.usdRate = "اكتب سعر الصرف رقماً، أو اتركه فارغاً";
+  else out.usdRate = rate;
   if (!out.companyName) e.companyName = "اكتب اسم الشركة";
   if (out.phone && !/^[+\d\s()-]{6,30}$/.test(out.phone)) e.phone = "رقم الهاتف غير صحيح";
   const rawWa = str(input.whatsapp, 30);
@@ -332,4 +383,4 @@ function validateInquiry(input) {
   return { value: out, errors: e, ok: Object.keys(e).length === 0 };
 }
 
-module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby, NEARBY_KINDS, FEE_DEFAULTS, STATUSES, INQUIRY_KINDS };
+module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, validateMarket, parseEmails, publicNearby, NEARBY_KINDS, FEE_DEFAULTS, STATUSES, INQUIRY_KINDS };

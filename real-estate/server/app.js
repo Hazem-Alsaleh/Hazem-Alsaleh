@@ -419,6 +419,17 @@ function createApp(options) {
   const staticOpts = { index: false, dotfiles: "deny", maxAge: "1h" };
   app.use("/assets", express.static(path.join(ROOT, "assets"), staticOpts));
   app.use("/uploads", express.static(uploadsDir, Object.assign({}, staticOpts, { maxAge: "30d" })));
+  /* Versjon i adressen til skript og stilark: endres ved hver omstart (oppdatering), så nettleseren aldri
+     blander nye sider med gamle filer fra mellomlageret */
+  const assetVersion = Date.now().toString(36);
+  /* panelet: samme versjon på skript og stilark */
+  app.get(["/admin/", "/admin/index.html"], (req, res) => {
+    const html = fs.readFileSync(path.join(ROOT, "admin", "index.html"), "utf8")
+      .replace(/((?:src|href)="(?:\.\.\/assets\/[^"?#]+|admin)\.(?:js|css))"/g, "$1?v=" + assetVersion + '"');
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.type("html").send(html);
+  });
   app.use("/admin", (req, res, next) => { res.setHeader("X-Robots-Tag", "noindex, nofollow"); next(); });
   app.use("/admin", express.static(path.join(ROOT, "admin"), { index: "index.html", dotfiles: "deny" }));
 
@@ -426,13 +437,15 @@ function createApp(options) {
   function sendPage(req, res, page) {
     const s = settings();
     let meta = { path: page === "index.html" ? "" : page, image: "assets/img/site-living-room.jpg" };
+    let status = 200;
     if (page === "property.html") {
       const l = store.get("listings", req.query.id);
       if (l && l.status === "published") meta = listingMeta(l, s.companyName);
+      else status = 404; // boligen finnes ikke (eller er ikke publisert): siden vises, men søkemotorer tar den ikke med
     }
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
     res.setHeader("Cache-Control", "no-cache");
-    res.type("html").send(renderPage(html, meta, { companyName: s.companyName, siteUrl }));
+    res.status(status).type("html").send(renderPage(html, meta, { companyName: s.companyName, siteUrl, version: assetVersion }));
   }
   app.get("/sell.html", (req, res) => res.redirect(301, "/sale.html#valuation"));
   app.get("/", (req, res) => sendPage(req, res, "index.html"));
@@ -457,7 +470,7 @@ function createApp(options) {
       "\n</urlset>\n");
   });
   app.use((req, res) => {
-    res.status(404).type("html").send('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة غير موجودة</title><body style="font-family:system-ui,sans-serif;text-align:center;padding:4rem 1rem"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة إلى الصفحة الرئيسية</a></p></body></html>');
+    res.status(404).type("html").send('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>الصفحة غير موجودة</title><body style="font-family:system-ui,sans-serif;text-align:center;padding:4rem 1rem"><main><h1>الصفحة غير موجودة</h1><p><a href="/">العودة إلى الصفحة الرئيسية</a></p></main></body></html>');
   });
 
   app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars

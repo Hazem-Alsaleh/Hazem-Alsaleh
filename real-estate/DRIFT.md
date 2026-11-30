@@ -185,6 +185,22 @@ sudo -u nettside npm ci --omit=dev
 systemctl restart nettside
 ```
 
+Etter omstarten henter nettleserne de nye skriptene og stilarkene med en gang. Du trenger ikke be noen tømme mellomlageret.
+
+## Sjekkliste før nettsiden åpnes for alle
+
+Gå gjennom dette i panelet (الإعدادات) og på siden før du deler adressen:
+
+1. **Firmanavn og slagord.** «اسم الشركة» står i alle titler til navnet er satt.
+2. **Telefon, WhatsApp, e-post, adresse og åpningstider.** Panelets forside viser en liste over det som fortsatt mangler.
+3. **Kontorer («مكاتبنا»).** Delen vises på kontaktsiden bare når minst ett kontor er lagt inn.
+4. **Priser og provisjon.** Kontroller at nivåene er lovlige og riktige før de vises.
+5. **Valutakurs** for markedsindeksen, hvis den brukes.
+6. **E-postvarsel (SMTP)** i `.env`, og send en prøve fra panelet.
+7. **`SITE_URL`** i `.env`, med https. Det trengs for forhåndsvisning ved deling, `sitemap.xml` og `canonical`.
+8. **Sikkerhetskopi.** Kjør `npm run backup`, kontroller den nye filen med `npm run backup -- --check backups/<fil>.tar.gz`, og sjekk at kopien også havner et annet sted (avsnitt 9).
+9. **Prøv selv på mobilen:** send et skjema, åpne en bolig, del en lenke på WhatsApp og logg inn i panelet.
+
 ## Feilsøking
 
 - **Siden svarer ikke:**

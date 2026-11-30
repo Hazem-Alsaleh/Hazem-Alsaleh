@@ -16,6 +16,9 @@
   --line-strong: #c3ced1;
   --brand: #e76f51;
   --brand-strong: #d55b3d;
+  /* knapper og prisnåler med hvit tekst: mørkere korall for lesbarhet (minst 4,5:1) */
+  --brand-btn: #c25237;
+  --brand-btn-strong: #a9442c;
   --brand-text: #1e5b61;
   --on-brand: #ffffff;
   --brand-soft: #d6efe7;
@@ -192,8 +195,10 @@ bdi.amount, .num { font-variant-numeric: tabular-nums; }
   transition: background-color .15s, border-color .15s, color .15s;
 }
 .btn:hover { text-decoration: none; }
-.btn-primary { background: var(--brand); color: var(--on-brand); }
-.btn-primary:hover { background: var(--brand-strong); }
+.btn-primary { background: var(--brand-btn, var(--brand)); color: var(--on-brand); }
+.btn-primary:hover { background: var(--brand-btn-strong, var(--brand-strong)); }
+/* lenker inne i tekst understrekes, så de ikke bare skilles med farge */
+main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text-decoration: underline; text-underline-offset: 0.18em; }
 .btn-accent { background: var(--ink); color: var(--bg); }
 .btn-accent:hover { background: var(--ink-2); }
 .btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--ink); }
@@ -705,7 +710,7 @@ bdi.amount, .num { font-variant-numeric: tabular-nums; }
 .chip:hover { border-color: var(--ink); }
 .chip .icon { width: 0.9em; height: 0.9em; }
 .empty-state { text-align: start; padding: 2.5rem 0; color: var(--muted); display: grid; gap: 0.75rem; justify-items: start; border-top: 1px solid var(--line); }
-.empty-state h3 { color: var(--ink); font-family: var(--font-display); font-size: 1.4rem; }
+.empty-state h3, .empty-state h1 { color: var(--ink); font-family: var(--font-display); font-size: 1.4rem; }
 @media (max-width: 960px) {
   .listing-layout { grid-template-columns: 1fr; padding-top: 1.25rem; }
   .filter-toggle { display: inline-flex; }
@@ -861,13 +866,13 @@ bdi.amount, .num { font-variant-numeric: tabular-nums; }
 .form-card { background: var(--card); border: 1px solid var(--line); padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); }
 .form-layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: start; }
 @media (max-width: 960px) { .form-layout { grid-template-columns: 1fr; } }
-.form-layout aside { display: grid; gap: 1rem; }
-.form-layout aside p { color: var(--ink-2); }
+.form-layout .form-aside { display: grid; gap: 1rem; }
+.form-layout .form-aside p { color: var(--ink-2); }
 
 /* ---------- bunntekst ---------- */
 .site-footer { background: var(--footer-bg); color: var(--footer-ink); padding-top: clamp(3.5rem, 2.5rem + 3vw, 5rem); }
 .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1.3fr 1.2fr; gap: 2.5rem; }
-.site-footer h3 { color: #fff; font-size: 0.95rem; margin-bottom: 1rem; font-weight: 600; }
+.site-footer h2, .site-footer h3 { color: #fff; font-size: 0.95rem; margin-bottom: 1rem; font-weight: 600; }
 .site-footer p { color: var(--footer-muted); font-size: 0.94rem; margin-top: 1rem; max-width: 40ch; }
 .site-footer ul { display: grid; gap: 0.5rem; font-size: 0.94rem; }
 .site-footer a { color: var(--footer-ink); }
@@ -1060,7 +1065,7 @@ main:focus { outline: none; }
 .atlas-map:not(.has-gov):not(.has-pins) ~ .atlas-legend .atlas-legend-pins { display: none; }
 .atlas-map.has-pins:not(.has-gov) ~ .atlas-legend .atlas-legend-pins { padding-inline-start: 0.55rem; border-inline-start: 1px solid var(--line); }
 .atlas-peek { display: none; }
-.atlas-legend-step i.pin-sale, .atlas-legend-step i.pin-rent { border-radius: 999px; border: 0; background: #e76f51; }
+.atlas-legend-step i.pin-sale, .atlas-legend-step i.pin-rent { border-radius: 999px; border: 0; background: #c25237; }
 .atlas-legend-step i.pin-rent { background: #1e5b61; }
 
 /* Leaflet i en arabisk side */
@@ -1074,7 +1079,7 @@ main:focus { outline: none; }
 }
 .atlas-gov-label span { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; font-size: 0.86rem; color: #1c2b2e; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
 .atlas-gov-label.bin-3 span, .atlas-gov-label.bin-4 span { color: #fff; text-shadow: 0 0 3px rgba(10, 30, 32, 0.7); }
-.atlas-gov-label i { font-style: normal; font-size: 0.72rem; line-height: 1; min-width: 1.35rem; padding: 0.2rem 0.35rem; border-radius: 999px; background: #e76f51; color: #fff; text-shadow: none; text-align: center; }
+.atlas-gov-label i { font-style: normal; font-size: 0.72rem; line-height: 1; min-width: 1.35rem; padding: 0.2rem 0.35rem; border-radius: 999px; background: #c25237; color: #fff; text-shadow: none; text-align: center; }
 .atlas-gov-label.is-selected span { color: #c4553a; }
 .atlas-map.z-8 .atlas-gov-label { display: none; }
 .atlas-country span { color: #8a9799; font-size: 0.82rem; letter-spacing: 0.02em; }
@@ -1095,12 +1100,12 @@ main:focus { outline: none; }
 /* boligene som nåler */
 .atlas-pin span {
   position: absolute; left: 0; bottom: 7px; transform: translateX(-50%); white-space: nowrap; direction: rtl;
-  background: #e76f51; color: #fff; font-weight: 700; font-size: 0.78rem; line-height: 1; padding: 0.38rem 0.55rem; border-radius: 999px;
+  background: #c25237; color: #fff; font-weight: 700; font-size: 0.78rem; line-height: 1; padding: 0.38rem 0.55rem; border-radius: 999px;
   box-shadow: 0 2px 6px rgba(20, 30, 32, 0.3); border: 1.5px solid #fff; cursor: pointer;
 }
 .atlas-pin span::after {
   content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
-  border: 5px solid transparent; border-top-color: #e76f51; border-bottom: 0;
+  border: 5px solid transparent; border-top-color: #c25237; border-bottom: 0;
 }
 .atlas-pin.is-rent span { background: #1e5b61; }
 .atlas-pin.is-rent span::after { border-top-color: #1e5b61; }
@@ -1112,7 +1117,7 @@ main:focus { outline: none; }
 /* grupperte nåler (felles for alle kartene) */
 .mk-cluster span {
   display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; direction: ltr;
-  background: #e76f51; color: #fff; font: 700 0.9rem/1 var(--font-body); border: 2px solid #fff;
+  background: #c25237; color: #fff; font: 700 0.9rem/1 var(--font-body); border: 2px solid #fff;
   box-shadow: 0 0 0 5px rgba(231, 111, 81, 0.3), 0 2px 8px rgba(20, 30, 32, 0.3); transition: transform 0.15s ease;
 }
 .mk-cluster.is-rent span { background: #1e5b61; box-shadow: 0 0 0 5px rgba(30, 91, 97, 0.28), 0 2px 8px rgba(20, 30, 32, 0.3); }
@@ -1284,9 +1289,9 @@ main:focus { outline: none; }
 }
 .pv-map-pin span {
   position: absolute; left: 0; bottom: 9px; transform: translateX(-50%); width: 46px; height: 46px; display: grid; place-items: center;
-  border-radius: 50%; background: #e76f51; color: #fff; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  border-radius: 50%; background: #c25237; color: #fff; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
-.pv-map-pin span::after { content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #e76f51; border-bottom: 0; }
+.pv-map-pin span::after { content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #c25237; border-bottom: 0; }
 .pv-map-pin .icon { width: 22px; height: 22px; }
 .pv-open { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
 .pv-open .pv-chip { min-height: 42px; font-size: 0.92rem; }

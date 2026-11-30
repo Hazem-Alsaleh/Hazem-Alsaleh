@@ -287,6 +287,9 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
 - `robots.txt` stenger panelet og API-et for søkemotorer.
 - `sitemap.xml` lister alle sider og publiserte boliger.
 - Boligkortene bruker små bilder (640 px), som laster omtrent fire ganger raskere på trege nett. Bilder som lastes opp i panelet, får automatisk en liten versjon.
+- Hver side får en `canonical`-adresse (når `SITE_URL` er satt), så søkemotorer ikke teller samme side to ganger.
+- En bolig som ikke finnes eller ikke er publisert, gir statuskode 404. Siden forklarer det fortsatt for besøkende, men søkemotorer tar den ikke med.
+- Skript og stilark får et versjonsnummer i adressen (`?v=…`) som endres ved hver omstart av serveren. Etter en oppdatering henter alle nettlesere de nye filene med en gang.
 
 ## Miljøvariabler
 

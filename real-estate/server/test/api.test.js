@@ -450,6 +450,28 @@ test("map page and its data are served", async () => {
   assert.match(sm, /map\.html/);
 });
 
+test("pages: 404 for unknown listings, canonical address and versioned files", async () => {
+  const ok = await fetch(base + "/property.html?id=101");
+  assert.strictEqual(ok.status, 200);
+  const okHtml = await ok.text();
+  assert.match(okHtml, /<link rel="canonical" href="https:\/\/aqar\.example\/property\.html\?id=101">/);
+  assert.match(okHtml, /src="assets\/js\/main\.js\?v=[a-z0-9]+"/);
+  assert.match(okHtml, /href="assets\/css\/style\.css\?v=[a-z0-9]+"/);
+  const missing = await fetch(base + "/property.html?id=99999");
+  assert.strictEqual(missing.status, 404, "unknown listing gives 404 (the page still explains it)");
+  assert.match(await missing.text(), /property\.js/);
+  const home = await (await fetch(base + "/")).text();
+  assert.match(home, /<link rel="canonical" href="https:\/\/aqar\.example\/">/);
+  const panel = await fetch(base + "/admin/");
+  assert.strictEqual(panel.status, 200);
+  assert.strictEqual(panel.headers.get("cache-control"), "no-store");
+  const panelHtml = await panel.text();
+  assert.match(panelHtml, /src="admin\.js\?v=[a-z0-9]+"/);
+  assert.match(panelHtml, /href="\.\.\/assets\/css\/style\.css\?v=[a-z0-9]+"/);
+  const asset = await fetch(base + "/assets/js/main.js?v=abc");
+  assert.strictEqual(asset.status, 200);
+});
+
 test("link previews escape listing data", async () => {
   const r = await call("POST", "/api/admin/listings", {
     deal: "sale", type: "apartment", title: '"><script>alert(1)</script>', gov: "damascus", place: "المزة",

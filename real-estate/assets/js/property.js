@@ -28,7 +28,7 @@ window.onSiteReady(function () {
   if (!l) {
     root.innerHTML =
       '<div class="container section"><div class="empty-state">' +
-        "<h3>لم نجد هذا العقار</h3>" +
+        "<h1>لم نجد هذا العقار</h1>" +
         "<p>ربما بِيع أو أُجِّر، أو أن الرابط غير صحيح.</p>" +
         '<a class="btn btn-primary" href="properties.html">تصفّح كل العقارات</a>' +
       "</div></div>";
@@ -207,7 +207,7 @@ window.onSiteReady(function () {
   var location_ =
     '<section class="pv-block" id="pv-location" aria-labelledby="pv-loc-h"><h2 id="pv-loc-h">الموقع</h2>' +
       '<a class="pv-place" id="pv-place" href="map.html' + (g ? "#" + g.id : "") + '">' + i("pin") + "<span>" + e(locText) + "</span></a>" +
-      '<div class="pv-map" id="pv-map" role="img" aria-label="خريطة موقع العقار التقريبي في ' + e(locText) + '"><p class="pv-map-wait">جارٍ تحميل الخريطة…</p></div>' +
+      '<div class="pv-map" id="pv-map" role="region" aria-label="خريطة موقع العقار في ' + e(locText) + '"><p class="pv-map-wait">جارٍ تحميل الخريطة…</p></div>' +
       '<p class="pv-fine" id="pv-loc-note">الموقع على الخريطة تقريبي. نرسل لك العنوان الدقيق بعد تأكيد موعد المعاينة.</p>' +
       '<div class="pv-open" id="pv-open" hidden></div>' +
       '<div class="pv-row-head"><h2>عن المنطقة</h2><a class="pv-link" id="pv-explore" href="map.html' + (g ? "#" + g.id : "") + '">استكشف ' + i("arrow") + "</a></div>" +

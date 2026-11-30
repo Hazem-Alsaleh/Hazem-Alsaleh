@@ -355,6 +355,7 @@
     if (!s.companyName || s.companyName === "اسم الشركة") todo.push(["اكتب الاسم النهائي للشركة", "#/settings"]);
     if (s.phone === "+963 11 000 0000" || s.whatsapp === "963900000000") todo.push(["أدخل رقم الهاتف ورقم واتساب الحقيقيين", "#/settings"]);
     if (s.email === "info@example.com") todo.push(["أدخل البريد الإلكتروني للشركة", "#/settings"]);
+    if (s.address === "دمشق — المزة، أوتوستراد المزة") todo.push(["اكتب العنوان الحقيقي للشركة", "#/settings"]);
     if (!s.notifyEnabled) todo.push(["فعّل إشعارات البريد لتصلك الطلبات الجديدة فور وصولها", "#/settings"]);
     else if (!state.notify.configured) todo.push(["إشعارات البريد مفعّلة لكن خادم البريد (SMTP) غير مضبوط على الخادم", "#/settings"]);
     if (!state.agents.length) todo.push(["أضف الوسطاء ليظهروا في الموقع وفي صفحات العقارات", "#/agents"]);
@@ -665,7 +666,7 @@
   function drawMarketTable(rows) {
     var box = $("#mkt-table"), ref = state.ref, LIMIT = mkt.limit;
     if (!rows.length) {
-      box.innerHTML = '<div class="empty"><h3>لا توجد سجلات</h3><p>أضف أسعار صفقات فعلية أو أسعاراً مطلوبة من السوق لتظهر هنا وفي المؤشرات.</p></div>';
+      box.innerHTML = '<div class="empty"><h2>لا توجد سجلات</h2><p>أضف أسعار صفقات فعلية أو أسعاراً مطلوبة من السوق لتظهر هنا وفي المؤشرات.</p></div>';
       return;
     }
     var sorted = rows.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
@@ -973,7 +974,7 @@
       return true;
     });
     if (!rows.length) {
-      box.innerHTML = '<div class="empty"><h3>لا توجد عقارات مطابقة</h3><p>غيّر التصفية أو أضف عقاراً جديداً.</p><a class="btn btn-primary" href="#/listings/new">إضافة عقار</a></div>';
+      box.innerHTML = '<div class="empty"><h2>لا توجد عقارات مطابقة</h2><p>غيّر التصفية أو أضف عقاراً جديداً.</p><a class="btn btn-primary" href="#/listings/new">إضافة عقار</a></div>';
       return;
     }
     if (listFilter.view === "map") { renderListMap(box, rows); return; }
@@ -1076,7 +1077,7 @@
     var l;
     if (id) {
       l = findListing(id);
-      if (!l) { view.innerHTML = '<div class="panel empty"><h3>العقار غير موجود</h3><a class="btn btn-primary" href="#/listings">العودة إلى العقارات</a></div>'; return; }
+      if (!l) { view.innerHTML = '<div class="panel empty"><h1>العقار غير موجود</h1><a class="btn btn-primary" href="#/listings">العودة إلى العقارات</a></div>'; return; }
     } else if (copyFrom && findListing(copyFrom)) {
       l = JSON.parse(JSON.stringify(findListing(copyFrom)));
       delete l.id; delete l.createdAt; delete l.updatedAt; delete l.date;
@@ -1636,7 +1637,10 @@
       } else if (ev.key === "Escape") { resEl.hidden = true; qEl.setAttribute("aria-expanded", "false"); }
     });
     resEl.addEventListener("mousedown", function (ev) { var li = ev.target.closest("[data-i]"); if (li) { ev.preventDefault(); choose(Number(li.getAttribute("data-i"))); } });
-    document.addEventListener("click", function (ev) { if (resEl && !ev.target.closest(".loc-search")) { resEl.hidden = true; qEl.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("click", function onDocClick(ev) {
+      if (!resEl.isConnected) { document.removeEventListener("click", onDocClick); return; } // redigeringen er lukket
+      if (!ev.target.closest(".loc-search")) { resEl.hidden = true; qEl.setAttribute("aria-expanded", "false"); }
+    });
 
     /* المعالم القريبة من OpenStreetMap (Overpass): تُجلب عند وضع العلامة وتُحفظ مع العقار */
     var nearby = (l.nearby || []).slice(), nearbyAt = l.nearbyAt || "", nearbyTimer = null, nearbyReq = 0, nearbyState = "";
@@ -1817,7 +1821,7 @@
     });
     api("GET", "/admin/stats?days=" + statsDays).then(function (d) { renderStats(d); }).catch(function (e) {
       if (e.status === 401) return fail(e);
-      $("#stats-body").innerHTML = '<div class="panel empty"><h3>تعذّر تحميل الإحصاءات</h3><p>' + esc(e.message) + "</p></div>";
+      $("#stats-body").innerHTML = '<div class="panel empty"><h2>تعذّر تحميل الإحصاءات</h2><p>' + esc(e.message) + "</p></div>";
     });
   }
   function renderStats(d) {
@@ -1862,9 +1866,9 @@
         ? '<div class="table-wrap"><table class="data stats-table"><thead><tr><th>العقار</th><th>المشاهدات</th><th>زوار مختلفون</th><th>اتصال / واتساب</th></tr></thead><tbody>' +
           rows.map(function (r) {
             var days = (r.s.daily || []).filter(function (x) { return x.views || x.contacts; }).reverse();
-            return '<tr class="stats-row" data-id="' + r.l.id + '" tabindex="0" aria-expanded="false"><td class="c-title"><span>' + esc(r.l.title) + "</span><small>#" + r.l.id + " · " + esc(govName(r.l.gov)) + (r.l.status !== "published" ? " · " + esc(STATUS[r.l.status] || r.l.status) : "") + "</small></td>" +
+            return '<tr class="stats-row" data-id="' + r.l.id + '"><td class="c-title"><button type="button" class="stats-toggle" aria-expanded="false" aria-controls="sd-' + r.l.id + '">' + esc(r.l.title) + "</button><small>#" + r.l.id + " · " + esc(govName(r.l.gov)) + (r.l.status !== "published" ? " · " + esc(STATUS[r.l.status] || r.l.status) : "") + "</small></td>" +
               "<td><b>" + fmtN(r.s.views) + "</b></td><td>" + fmtN(r.s.visitors) + "</td><td>" + fmtN(r.s.contacts) + "</td></tr>" +
-              '<tr class="stats-days" data-for="' + r.l.id + '" hidden><td colspan="4">' + (days.length
+              '<tr class="stats-days" id="sd-' + r.l.id + '" data-for="' + r.l.id + '" hidden><td colspan="4">' + (days.length
                 ? '<table class="data mini"><tbody>' + days.map(function (x) { return "<tr><td>" + dayLabel(x.date, true) + "</td><td>" + fmtN(x.views) + " مشاهدة</td><td>" + fmtN(x.visitors) + " زائر مختلف</td><td>" + fmtN(x.contacts) + " تواصل</td></tr>"; }).join("") + "</tbody></table>"
                 : '<p class="muted small">لم يُفتح هذا الإعلان في هذه الفترة.</p>') + "</td></tr>";
           }).join("") + "</tbody></table></div>"
@@ -1896,10 +1900,9 @@
     $$(".stats-row", box).forEach(function (r) {
       function toggle() {
         var sub = $('.stats-days[data-for="' + r.getAttribute("data-id") + '"]', box);
-        sub.hidden = !sub.hidden; r.setAttribute("aria-expanded", sub.hidden ? "false" : "true");
+        sub.hidden = !sub.hidden; $(".stats-toggle", r).setAttribute("aria-expanded", sub.hidden ? "false" : "true");
       }
-      r.addEventListener("click", toggle);
-      r.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(); } });
+      r.addEventListener("click", toggle); // knappen inne i raden sender klikket hit (også fra tastaturet)
     });
   }
 
@@ -1932,7 +1935,7 @@
       return (!inqFilter.status || q.status === inqFilter.status) && (!inqFilter.kind || q.kind === inqFilter.kind);
     });
     if (!rows.length) {
-      box.innerHTML = '<div class="panel empty"><h3>لا توجد طلبات هنا</h3><p>عندما يرسل زائر نموذجاً من الموقع يظهر طلبه في هذه الصفحة.</p></div>';
+      box.innerHTML = '<div class="panel empty"><h2>لا توجد طلبات هنا</h2><p>عندما يرسل زائر نموذجاً من الموقع يظهر طلبه في هذه الصفحة.</p></div>';
       return;
     }
     box.innerHTML = rows.map(function (q) {
@@ -1998,7 +2001,7 @@
           '<div class="agent-actions"><button type="button" class="btn btn-ghost btn-sm" data-agent-edit="' + a.id + '">' + icon("edit") + "تعديل</button>" +
           '<button type="button" class="btn btn-danger btn-sm" data-agent-del="' + a.id + '">' + icon("trash") + "حذف</button></div>" +
         "</article>";
-      }).join("") + "</div>" : '<div class="panel empty"><h3>لا يوجد وسطاء بعد</h3></div>');
+      }).join("") + "</div>" : '<div class="panel empty"><h2>لا يوجد وسطاء بعد</h2></div>');
     $("#agent-add").addEventListener("click", function () { agentDialog(null); });
     $$("[data-agent-edit]", view).forEach(function (b) {
       b.addEventListener("click", function () { agentDialog(state.agents.find(function (a) { return a.id === Number(b.getAttribute("data-agent-edit")); })); });
@@ -2208,7 +2211,7 @@
     });
 
     function renderUsers() {
-      $("#users").innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th>المستخدم</th><th>الاسم</th><th>آخر دخول</th><th></th></tr></thead><tbody>' +
+      $("#users").innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th>المستخدم</th><th>الاسم</th><th>آخر دخول</th><th><span class="sr-only">إجراءات</span></th></tr></thead><tbody>' +
         state.users.map(function (u) {
           return '<tr><td dir="ltr" style="text-align:start">' + esc(u.username) + "</td><td>" + esc(u.name) + "</td><td>" + (u.lastLogin ? fmtDate(u.lastLogin, true) : "—") + "</td>" +
             '<td class="c-actions">' + (u.id === state.user.id ? '<span class="muted small">أنت</span>' : '<button type="button" class="btn btn-danger btn-sm" data-user-del="' + u.id + '">' + icon("trash") + "حذف</button>") + "</td></tr>";

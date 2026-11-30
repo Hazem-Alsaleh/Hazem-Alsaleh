@@ -392,13 +392,13 @@
     if (!host) return;
     var active = currentNavKey();
     host.innerHTML =
-      '<a class="skip-link" href="#" id="skip-link">تخطَّ إلى المحتوى</a>' +
-      '<div class="topbar"><div class="container topbar-inner">' +
+      '<a class="skip-link" href="#main" id="skip-link">تخطَّ إلى المحتوى</a>' +
+      '<div class="topbar" role="region" aria-label="معلومات التواصل"><div class="container topbar-inner">' +
         '<p class="topbar-note">' + esc(C.slogan) + "</p>" +
         '<div class="topbar-links">' +
           '<a href="' + telLink() + '">' + icon("phone") + '<bdi dir="ltr">' + esc(C.phone) + "</bdi></a>" +
           '<a href="' + waLink() + '" target="_blank" rel="noopener">' + icon("whatsapp") + "واتساب</a>" +
-          '<span class="topbar-hours">' + icon("clock") + esc(C.workingHours) + "</span>" +
+          (C.workingHours ? '<span class="topbar-hours">' + icon("clock") + esc(C.workingHours) + "</span>" : "") +
         "</div>" +
       "</div></div>" +
       '<header class="site-header"><div class="container header-inner">' +
@@ -417,6 +417,8 @@
         "</div>" +
       "</div></header>";
 
+    var mainEl = document.querySelector("main");
+    if (mainEl) { if (!mainEl.id) mainEl.id = "main"; host.querySelector("#skip-link").setAttribute("href", "#" + mainEl.id); }
     host.querySelector("#skip-link").addEventListener("click", function (e) {
       e.preventDefault();
       var main = document.querySelector("main");
@@ -456,20 +458,20 @@
             "<p>نساعدك على شراء عقار أو استئجاره، وعلى بيع عقارك أو تأجيره، في كل المحافظات السورية. وسطاؤنا محليون يعرفون الأحياء والأسعار وإجراءات نقل الملكية.</p>" +
             (social.length ? '<p class="footer-social">' + social.join(" · ") + "</p>" : "") +
           "</div>" +
-          '<div><h3>العقارات</h3><ul>' +
+          '<div><h2>العقارات</h2><ul>' +
             '<li><a href="sale.html">البيع والشراء</a></li>' +
             '<li><a href="rent.html">الإيجار</a></li>' +
             '<li><a href="properties.html?deal=sale&amp;type=villa">فيلات للبيع</a></li>' +
             '<li><a href="properties.html?deal=sale&amp;type=land,farm">أراضٍ ومزارع</a></li>' +
             '<li><a href="properties.html?deal=rent&amp;type=office,shop">مكاتب ومحلات للإيجار</a></li>' +
           "</ul></div>" +
-          '<div><h3>المحافظات</h3><ul class="footer-govs">' + govLinks + govLinks2 + "</ul></div>" +
-          '<div><h3>تواصل معنا</h3><ul class="footer-contact">' +
+          '<div><h2>المحافظات</h2><ul class="footer-govs">' + govLinks + govLinks2 + "</ul></div>" +
+          '<div><h2>تواصل معنا</h2><ul class="footer-contact">' +
             '<li>' + icon("phone") + '<a href="' + telLink() + '"><bdi dir="ltr">' + esc(C.phone) + "</bdi></a></li>" +
             '<li>' + icon("whatsapp") + '<a href="' + waLink() + '" target="_blank" rel="noopener">واتساب</a></li>' +
-            '<li>' + icon("mail") + '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + "</a></li>" +
-            '<li>' + icon("pin") + "<span>" + esc(C.address) + "</span></li>" +
-            '<li>' + icon("clock") + "<span>" + esc(C.workingHours) + "</span></li>" +
+            (C.email ? '<li>' + icon("mail") + '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + "</a></li>" : "") +
+            (C.address ? '<li>' + icon("pin") + "<span>" + esc(C.address) + "</span></li>" : "") +
+            (C.workingHours ? '<li>' + icon("clock") + "<span>" + esc(C.workingHours) + "</span></li>" : "") +
           "</ul>" +
           '<a class="btn btn-accent" href="sale.html#valuation">اطلب تقييماً مجانياً</a>' +
           "</div>" +

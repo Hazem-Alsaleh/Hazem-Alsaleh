@@ -34,6 +34,8 @@ function renderPage(html, meta, ctx) {
   const company = oneLine(ctx.companyName || "", 80);
   const siteUrl = ctx.siteUrl || "";
   let out = html.replace(/اسم الشركة/g, escAttr(company));
+  // versjon på egne skript og stilark (se app.js), så oppdateringer alltid hentes
+  if (ctx.version) out = out.replace(/((?:src|href)="assets\/[^"?#]+\.(?:js|css))"/g, "$1?v=" + encodeURIComponent(ctx.version) + '"');
   if (meta.title) out = out.replace(/<title>[^<]*<\/title>/, "<title>" + escAttr(meta.title) + "</title>");
   if (meta.description) out = out.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + escAttr(meta.description) + '">');
 
@@ -47,13 +49,15 @@ function renderPage(html, meta, ctx) {
     ["og:description", descMatch ? descMatch[1] : ""]
   ];
   // Absolutte adresser krever SITE_URL (adressen hentes aldri fra forespørselen)
+  let canonical = "";
   if (siteUrl) {
+    if (meta.path != null) canonical = '<link rel="canonical" href="' + escAttr(siteUrl + "/" + meta.path) + '">\n';
     if (meta.path) tags.push(["og:url", siteUrl + "/" + meta.path]);
     if (meta.image) tags.push(["og:image", siteUrl + "/" + meta.image]);
   }
   const html2 = tags.filter((t) => t[1]).map((t) => '<meta property="' + t[0] + '" content="' + (t[0] === "og:title" || t[0] === "og:description" ? t[1] : escAttr(t[1])) + '">').join("\n") +
     '\n<meta name="twitter:card" content="' + (siteUrl && meta.image ? "summary_large_image" : "summary") + '">\n';
-  return out.replace("</head>", html2 + "</head>");
+  return out.replace("</head>", canonical + html2 + "</head>");
 }
 
 function listingMeta(l, company) {

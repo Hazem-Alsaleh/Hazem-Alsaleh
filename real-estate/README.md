@@ -31,6 +31,18 @@ På `rent.html` under «مراحل التأجير» står tjenestene firmaet til
 
 Prisene står på hver tjeneste og hentes fra innstillingene i panelet (se under).
 
+## Tjenester for selgere («خدمات البيع»)
+
+På `sale.html` under «مراحل البيع» står det firmaet gjør for den som selger. Det er hentet fra det salgssiden allerede lover:
+- تقييم العقار (verdivurdering): befaring, pris basert på faktiske salg i området, skriftlig vurdering innen 48 timer. Gratis og uforpliktende.
+- تجهيز الأوراق (papirene): skjøtet, utskriften fra grunnboken (القيد العقاري) med heftelser, og at det ikke er ubetalte regninger
+- التصوير والإعلان: foto, annonse på nettsiden, og visning for registrerte interesserte kunder
+- المعاينات والتفاوض: visninger med seriøse kjøpere og forhandling på selgers vegne
+- العقد والفراغ: kjøpekontrakten og tinglysingen i grunnboken
+- إذا كنت خارج سوريا: salg med fullmakt, og oppfølging over WhatsApp
+
+Overskriften sier at provisjonen (fra innstillingene) betales av selger etter salget, og at kjøperen ikke betaler provisjon. Kalkulatoren for salg står rett under tjenestene, som på leiesiden.
+
 ## Priser, provisjon og kostnadskalkulator («حاسبة التكلفة»)
 
 Prisene og provisjonen settes i panelet under «الإعدادات» → «الأسعار والعمولات», og vises overalt på nettsiden der de nevnes:
@@ -47,7 +59,7 @@ Prisene og provisjonen settes i panelet under «الإعدادات» → «ال�
 
 Et tomt felt skjuler prisen, og da er tjenesten heller ikke med i kalkulatoren.
 
-- **Salgssiden** har en kalkulator under «تريد بيع عقارك؟»: kunden skriver forventet salgspris, og får provisjonen og hva som blir igjen. Gir prosenten mindre enn minstebeløpet, viser den minstebeløpet. Regner kunden i lira, kan den ikke sammenligne med minstebeløpet i dollar uten valutakurs, og skriver derfor minstebeløpet under. Den minner om at gebyrer og skatt ved tinglysing ikke er med.
+- **Salgssiden** har en kalkulator under «خدمات البيع»: kunden skriver forventet salgspris, og får provisjonen og hva som blir igjen. Gir prosenten mindre enn minstebeløpet, viser den minstebeløpet. Regner kunden i lira, kan den ikke sammenligne med minstebeløpet i dollar uten valutakurs, og skriver derfor minstebeløpet under. Den minner om at gebyrer og skatt ved tinglysing ikke er med.
 - **Leiesiden** har en kalkulator under tjenestene: kunden skriver forventet månedsleie, velger tjenester og antall visninger, og får hver post, totalsummen én gang og forvaltning per måned.
 - Kunden kan velge dollar eller lira. Prosentene regnes i valutaen kunden velger, mens faste priser alltid er i dollar. Velger kunden lira, vises summen derfor for eksempel som «4,500,000 ل.س + $95».
 - Tallene kan skrives med komma, mellomrom eller arabiske sifre.

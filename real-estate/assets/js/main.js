@@ -515,7 +515,7 @@
   /* Innhold og bilder glir mykt inn når de kommer til syne ved rulling. Det som alt er synlig når siden åpnes,
      vises uten animasjon, og ingenting skjules ved «reduser bevegelse» eller uten IntersectionObserver. */
   var REVEAL = ".section-head, .split > div, .split > img, .valuation-media, .valuation-body, .cards .card, .process > li, .steps > li, " +
-    ".guide > article, .gov-card, .rights-note, .service, .fee-calc, .benefit, .doors > *";
+    ".guide > article, .rights-note, .service, .fee-calc, .benefit, .doors > *";
   var revealIO = null;
   function reveal(root) {
     if (!("IntersectionObserver" in window) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;

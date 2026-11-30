@@ -101,17 +101,6 @@ window.onSiteReady(function () {
   });
   showFeatured("sale");
 
-  /* المحافظات مع عدد العقارات */
-  function countWord(n) { return n === 1 ? "عقار واحد" : n === 2 ? "عقاران" : n <= 10 ? n + " عقارات" : n + " عقاراً"; }
-  document.getElementById("gov-grid").innerHTML = window.GOVERNORATES.map(function (g) {
-    var sale = L.filter(function (l) { return l.gov === g.id && l.deal === "sale"; }).length;
-    var rent = L.filter(function (l) { return l.gov === g.id && l.deal === "rent"; }).length;
-    var links = [];
-    if (sale) links.push('<a href="properties.html?deal=sale&gov=' + g.id + '">للبيع: ' + countWord(sale) + "</a>");
-    if (rent) links.push('<a href="properties.html?deal=rent&gov=' + g.id + '">للإيجار: ' + countWord(rent) + "</a>");
-    return '<div class="gov-card"><strong>' + g.name + "</strong><span>" + (links.length ? links.join("<br>") : "قريباً") + "</span></div>";
-  }).join("");
-
   /* نموذج التقييم السريع */
   S.fillGovSelect(document.getElementById("qv-gov"), "اختر المحافظة");
   S.fillTypeSelect(document.getElementById("qv-type"), "اختر النوع");

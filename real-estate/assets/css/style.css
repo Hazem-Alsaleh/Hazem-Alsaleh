@@ -478,6 +478,24 @@ bdi.amount, .num { font-variant-numeric: tabular-nums; }
   display: grid; gap: 1.25rem; align-content: center;
 }
 .valuation-body > p { color: var(--ink-2); max-width: 46ch; }
+/* خدمات التأجير (rent.html) */
+.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+.service:first-child { grid-row: span 2; }
+.service { padding: 1.4rem 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.service h3 { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 0.8rem; font-family: var(--font-body); font-size: 1.12rem; }
+.service h3 .icon { flex: none; width: 2.2rem; height: 2.2rem; padding: 0.45rem; border-radius: 50%; background: var(--brand-soft); color: var(--brand-text); }
+.service-opt { padding: 0.05rem 0.55rem; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+.service p { margin: 0; color: var(--ink-2); }
+.service ul { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; color: var(--ink-2); }
+.service li { position: relative; padding-inline-start: 1.5rem; }
+.service li::before {
+  content: ""; position: absolute; inset-inline-start: 0.1rem; top: 0.45em; width: 0.8rem; height: 0.45rem;
+  border-left: 2px solid var(--brand-text); border-bottom: 2px solid var(--brand-text); transform: rotate(-45deg);
+}
+.services-cta { margin-top: 1.75rem; }
+.let-actions { display: flex; align-items: center; gap: 0.5rem 1.25rem; flex-wrap: wrap; }
+@media (max-width: 1000px) { .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .services { grid-template-columns: minmax(0, 1fr); } .service:first-child { grid-row: auto; } }
 .plain-points { display: grid; gap: 0.35rem; color: var(--ink-2); }
 .plain-points li { padding-inline-start: 1.1rem; position: relative; }
 .plain-points li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.8em; width: 6px; height: 1px; background: var(--ink); }

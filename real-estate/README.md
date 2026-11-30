@@ -8,7 +8,7 @@ En arabisk nettside for salg og utleie av boliger i alle Syrias 14 provinser. Te
 | --- | --- |
 | `index.html` | Forsiden |
 | `sale.html` | Kjøp og salg (البيع والشراء): søk, nyeste salgsboliger, kjøperguide, salgsprosess og skjema for verdivurdering |
-| `rent.html` | Leie og utleie (الإيجار): søk, nyeste utleieboliger, leietakerguide, utleieprosess og skjema for å leie ut |
+| `rent.html` | Leie og utleie (الإيجار): søk, nyeste utleieboliger, leietakerguide, utleieprosess, «خدمات التأجير» (tjenestene for utleiere, foreløpig uten priser) og skjema for å leie ut |
 | `properties.html`, `property.html` | Søkeresultater (alltid enten salg eller leie) og boligside |
 | `agents.html`, `contact.html` | Meglere og kontakt |
 | `map.html` | Interaktivt kart over Syria (خريطة سوريا), se under |
@@ -19,6 +19,17 @@ En arabisk nettside for salg og utleie av boliger i alle Syrias 14 provinser. Te
 | `assets/map/`, `assets/vendor/leaflet/`, `tools/build-map-data.js` | Kartdata, kartbiblioteket Leaflet og skriptet som lager kartdataene |
 | `data/` | Opprettes ved første start. Her lagres boliger, meglere, innstillinger, henvendelser og brukere (JSON-filer). Ikke i git. |
 | `uploads/` | Bilder lastet opp fra panelet. Ikke i git. |
+
+## Tjenester for utleiere («خدمات التأجير»)
+
+På `rent.html` under «مراحل التأجير» står tjenestene firmaet tilbyr utleiere, med hva hver tjeneste omfatter:
+- تأسيس عقد الإيجار (etablering av leieforhold): befaring, vurdering av leiepris, oppfølging av interesserte, kontroll av leietakers identitet og betalingsevne, forhandling, leiekontrakt, dokumentasjon av depositum, overtakelse og nøkler
+- باقة التسويق العقاري (markedspakke): profesjonell annonse, publisering på nettsiden, markedsføring i sosiale medier, fremhevet annonse i 30 dager
+- تنظيم المعاينات (visninger): avtaler med interesserte og fremvisning
+- التصوير العقاري (fotografering)
+- إدارة العقار (forvaltning), valgfri
+
+Prisene er ikke lagt inn ennå. Siden sier at de kommer snart, og at kunden kan spørre om prisen før arbeidet starter. Prisene legges inn i `rent.html` (seksjonen `id="services"`) når de er bestemt.
 
 ## Boligkortene
 

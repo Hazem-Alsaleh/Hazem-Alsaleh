@@ -69,6 +69,7 @@
     --line-strong: #3a4f52;
     --brand: #ef8468;
     --brand-strong: #f49c84;
+    --brand-btn: #ef8468; --brand-btn-strong: #f49c84; /* mørkt tema: lys korall med mørk tekst */
     --brand-text: #8fd3c1;
     --on-brand: #1b100c;
     --brand-soft: #1d3b3a;
@@ -111,6 +112,7 @@
   --line-strong: #3a4f52;
   --brand: #ef8468;
   --brand-strong: #f49c84;
+  --brand-btn: #ef8468; --brand-btn-strong: #f49c84;
   --brand-text: #8fd3c1;
   --on-brand: #1b100c;
   --brand-soft: #1d3b3a;
@@ -494,19 +496,22 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 .door .text-link { margin-top: 0.6rem; }
 @media (max-width: 760px) { .doors { grid-template-columns: 1fr; gap: 2.5rem; } }
 
-/* ---------- verdivurdering ---------- */
-.valuation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--surface); }
-.valuation-media { margin: 0; position: relative; min-height: 100%; overflow: hidden; }
-.valuation-media img { transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
-@media (hover: hover) { .valuation-media:hover img { transform: scale(1.03); } }
-.valuation-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.valuation-body {
-  padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
-  padding-inline-start: clamp(1.5rem, 1rem + 3vw, 4.5rem);
-  padding-inline-end: max(var(--gutter-l), calc((100vw - var(--container)) / 2));
-  display: grid; gap: 1.25rem; align-content: center;
+/* ---------- verdivurdering: et kort med lenke til skjemaet, rett på bildet ---------- */
+.valuation {
+  position: relative; display: flex; align-items: center; overflow: hidden; background: var(--surface);
+  min-height: clamp(420px, 34vw, 540px); padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem);
 }
-.valuation-body > p { color: var(--ink-2); max-width: 46ch; }
+.valuation-media { position: absolute; inset: 0; margin: 0; overflow: hidden; }
+.valuation-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) { .valuation:hover .valuation-media img { transform: scale(1.03); } }
+.valuation-body { position: relative; }
+/* kortet står til venstre, så huset på bildet ikke dekkes */
+.valuation-card {
+  display: grid; gap: 1rem; justify-items: start; max-width: 29rem; margin-inline-start: auto;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.25rem); border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
+}
+.valuation-card p { margin: 0; color: var(--ink-2); }
+.valuation-card .btn { margin-top: 0.25rem; }
 /* خدمات التأجير (rent.html) */
 .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
 /* leiesiden: det første kortet er langt og står over to rader */
@@ -564,11 +569,11 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 .plain-points { display: grid; gap: 0.35rem; color: var(--ink-2); }
 .plain-points li { padding-inline-start: 1.1rem; position: relative; }
 .plain-points li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.8em; width: 6px; height: 1px; background: var(--ink); }
-.valuation form { margin-top: 0.5rem; }
-@media (max-width: 900px) {
-  .valuation { grid-template-columns: 1fr; }
-  .valuation-media { aspect-ratio: 4 / 3; min-height: 0; max-width: 100%; }
-  .valuation-body { padding-inline: var(--gutter-r) var(--gutter-l); }
+/* mobil: bildet øverst, kortet glir litt opp over det */
+@media (max-width: 700px) {
+  .valuation { display: block; min-height: 0; padding-block: 0 2.5rem; }
+  .valuation-media { position: relative; aspect-ratio: 16 / 10; }
+  .valuation-card { margin-top: -3rem; max-width: none; }
 }
 /* eldre klasser brukt i underlinjer */
 .band { background: var(--brand); color: var(--on-brand); }
@@ -592,6 +597,20 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 
 /* ---------- guide og spørsmål ---------- */
 .guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; align-items: start; }
+/* forsiden: to korte lenker til veiledningen for selger og utleier */
+.guide-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.guide-link {
+  display: grid; gap: 0.45rem; align-content: start; padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--card); color: var(--ink); transition: border-color 0.2s, box-shadow 0.2s;
+}
+.guide-link:hover { text-decoration: none; border-color: var(--line-strong); box-shadow: var(--shadow); }
+.guide-link .eyebrow { margin: 0; }
+.guide-link h3 { font-family: var(--font-body); font-size: 1.2rem; font-weight: 600; }
+.guide-link p { margin: 0; color: var(--ink-2); }
+.guide-link-go { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.35rem; font-weight: 600; color: var(--brand-text); }
+.guide-link-go .icon { width: 1.1rem; height: 1.1rem; transition: transform 0.2s; }
+.guide-link:hover .guide-link-go .icon { transform: translateX(-4px); }
+@media (max-width: 640px) { .guide-links { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; } .guide-link { padding: 1.1rem 1.2rem; } }
 .guide article { display: grid; gap: 0.6rem; align-content: start; }
 .guide .eyebrow { margin: 0; }
 .guide h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }

@@ -101,13 +101,4 @@ window.onSiteReady(function () {
   });
   showFeatured("sale");
 
-  /* نموذج التقييم السريع */
-  S.fillGovSelect(document.getElementById("qv-gov"), "اختر المحافظة");
-  S.fillTypeSelect(document.getElementById("qv-type"), "اختر النوع");
-  S.wireForm(document.getElementById("quick-valuation"), {
-    kind: "valuation",
-    title: "طلب تقييم مجاني لعقار",
-    fields: [["gov", "المحافظة"], ["type", "نوع العقار"], ["name", "الاسم"], ["phone", "الهاتف"]],
-    successTitle: "شكراً لك، وصلنا طلب التقييم"
-  });
 });

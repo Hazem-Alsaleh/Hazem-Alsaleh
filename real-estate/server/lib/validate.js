@@ -244,6 +244,21 @@ function url(v) {
   return /^https:\/\/[^\s<>"']+$/.test(s) ? s : null;
 }
 
+/* priser og provisjon (vises i salg- og leiesidene og i kostnadskalkulatoren); null = skjult */
+const FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 };
+const FEE_MAX = { saleCommission: 100, saleMinimum: 1e7, rentSetup: 1000, rentMarketing: 1e6, rentViewing: 1e6, rentPhoto: 1e6, rentManagement: 100 };
+function cleanFees(input, e) {
+  if (!input || typeof input !== "object") return Object.assign({}, FEE_DEFAULTS);
+  const out = {};
+  Object.keys(FEE_DEFAULTS).forEach((k) => {
+    const n = num(input[k]);
+    if (n === null) out[k] = null;
+    else if (isNaN(n) || n < 0 || n > FEE_MAX[k]) e["fees." + k] = "اكتب رقماً صحيحاً، أو اترك الحقل فارغاً لإخفاء السعر";
+    else out[k] = Math.round(n * 100) / 100;
+  });
+  return out;
+}
+
 function validateSettings(input) {
   const e = {};
   input = input || {};
@@ -266,6 +281,7 @@ function validateSettings(input) {
     })).filter((o) => o.name),
     social: {}
   };
+  out.fees = cleanFees(input.fees, e);
   if (!out.companyName) e.companyName = "اكتب اسم الشركة";
   if (out.phone && !/^[+\d\s()-]{6,30}$/.test(out.phone)) e.phone = "رقم الهاتف غير صحيح";
   const rawWa = str(input.whatsapp, 30);
@@ -316,4 +332,4 @@ function validateInquiry(input) {
   return { value: out, errors: e, ok: Object.keys(e).length === 0 };
 }
 
-module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby, NEARBY_KINDS, STATUSES, INQUIRY_KINDS };
+module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby, NEARBY_KINDS, FEE_DEFAULTS, STATUSES, INQUIRY_KINDS };

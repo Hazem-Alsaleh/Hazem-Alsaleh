@@ -11,6 +11,7 @@
   var dirty = false;
 
   var STATUS = { published: "منشور", draft: "مسودة", sold: "مباع", rented: "مؤجّر" };
+  var FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 };
   var KIND = { valuation: "طلب تقييم", viewing: "طلب معاينة", contact: "رسالة", sell: "عرض عقار" };
   var INQ_STATUS = { "new": "جديد", "in-progress": "قيد المتابعة", done: "منتهٍ" };
   var MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
@@ -1752,6 +1753,15 @@
           '<label class="check"><input type="checkbox" name="notifyAgent"' + (s.notifyAgent !== false ? " checked" : "") + "> أرسل طلبات المعاينة أيضاً إلى الوسيط المسؤول عن العقار (إذا كان له بريد)</label>" +
           '<div><button type="button" class="btn btn-ghost" id="notify-test">' + icon("chat") + "إرسال بريد تجريبي إلى هذه العناوين</button></div>" +
         "</div></section>" +
+        '<section class="panel" id="fees"><div class="panel-head"><h2>الأسعار والعمولات</h2>' +
+          '<span class="muted small">تظهر في صفحتي البيع والإيجار وفي حاسبة التكلفة. اترك الحقل فارغاً لإخفاء السعر.</span></div><div class="form-grid">' +
+          [["saleCommission", "عمولة البيع (% من ثمن البيع)"], ["saleMinimum", "الحد الأدنى لعمولة البيع (بالدولار)"], ["rentSetup", "تأسيس عقد الإيجار (% من أجرة شهر واحد)"],
+            ["rentMarketing", "باقة التسويق العقاري (بالدولار)"], ["rentViewing", "تنظيم المعاينات (بالدولار لكل معاينة)"],
+            ["rentPhoto", "التصوير العقاري (بالدولار)"], ["rentManagement", "إدارة العقار (% من الأجرة الشهرية، كل شهر)"]].map(function (x) {
+            var v = Object.assign({}, FEE_DEFAULTS, s.fees || {})[x[0]];
+            return field("fees." + x[0], x[1], '<input id="f-fees.' + x[0] + '" name="fees.' + x[0] + '" type="number" min="0" step="any" inputmode="decimal" dir="ltr" value="' + (v == null ? "" : esc(v)) + '">');
+          }).join("") +
+        "</div></section>" +
         '<section class="panel"><h2>العرض</h2><div style="display:grid; gap:1rem">' +
           field("defaultCurrency", "العملة الافتراضية للعقارات الجديدة", '<select id="f-defaultCurrency" name="defaultCurrency">' + options([["USD", "دولار أمريكي ($)"], ["SYP", "ليرة سورية (ل.س)"]], s.defaultCurrency) + "</select>") +
           '<label class="check"><input type="checkbox" name="showSampleNotice"' + (s.showSampleNotice ? " checked" : "") + "> إظهار ملاحظة «العقارات المعروضة أمثلة توضيحية» في أسفل الموقع</label>" +
@@ -1824,7 +1834,8 @@
         whatsapp: f.whatsapp.value, email: f.email.value, workingHours: f.workingHours.value, address: f.address.value,
         defaultCurrency: f.defaultCurrency.value, showSampleNotice: f.showSampleNotice.checked, offices: offices,
         notifyEnabled: f.notifyEnabled.checked, notifyAgent: f.notifyAgent.checked, notifyEmails: f.notifyEmails.value,
-        social: { facebook: f["social.facebook"].value, instagram: f["social.instagram"].value, telegram: f["social.telegram"].value }
+        social: { facebook: f["social.facebook"].value, instagram: f["social.instagram"].value, telegram: f["social.telegram"].value },
+        fees: Object.keys(FEE_DEFAULTS).reduce(function (o, k) { o[k] = f["fees." + k].value; return o; }, {})
       };
       api("PUT", "/admin/settings", body).then(function (d) {
         state.settings = d.settings;

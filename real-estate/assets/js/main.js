@@ -490,12 +490,33 @@
     document.querySelectorAll("[data-wa-logo]").forEach(function (el) { if (!el.querySelector(".wa-logo")) el.insertAdjacentHTML("afterbegin", WA_LOGO); });
   }
 
+  /* priser og provisjon fra innstillingene (panelet), med standardverdier; null = skjult */
+  var FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 };
+  var FEE_PCT = { saleCommission: 1, rentSetup: 1, rentManagement: 1 };
+  function fees() { return Object.assign({}, FEE_DEFAULTS, (window.SITE_CONFIG && window.SITE_CONFIG.fees) || {}); }
+  function fmtFee(key, v) {
+    if (v === undefined) v = fees()[key];
+    if (v == null) return "";
+    var n = String(Math.round(Number(v) * 100) / 100);
+    return FEE_PCT[key] ? n + "%" : "$" + Number(n).toLocaleString("en-US");
+  }
+  /* fyller inn [data-fee] i sidene; skjuler [data-fee-wrap] når prisen ikke er satt */
+  function fillFees(root) {
+    (root || document).querySelectorAll("[data-fee]").forEach(function (el) {
+      var t = fmtFee(el.getAttribute("data-fee"));
+      var wrap = el.closest("[data-fee-wrap]") || el;
+      wrap.hidden = !t;
+      if (t) el.textContent = t;
+    });
+  }
+
   function init() {
     C = window.SITE_CONFIG;
     C.social = C.social || {};
     renderHeader();
     renderFooter();
     applyCompanyName();
+    fillFees();
     isReady = true;
     readyQueue.forEach(function (fn) { fn(); });
     readyQueue = [];
@@ -509,6 +530,7 @@
     brandMark: function () { return BRAND_MARK; },
     waLink: waLink, telLink: telLink,
     toast: toast, cardHTML: cardHTML, renderCards: renderCards, renderRow: renderRow, emptyListings: emptyListings, waButton: waButton, fillGovSelect: fillGovSelect,
-    fillPlaceSelect: fillPlaceSelect, fillTypeSelect: fillTypeSelect, wireForm: wireForm
+    fillPlaceSelect: fillPlaceSelect, fillTypeSelect: fillTypeSelect, wireForm: wireForm,
+    fees: fees, fmtFee: fmtFee, fillFees: fillFees
   };
 })();

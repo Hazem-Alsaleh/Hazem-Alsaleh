@@ -53,7 +53,7 @@
     governorates: window.GOVERNORATES, propertyTypes: window.PROPERTY_TYPES, finishLevels: window.FINISH_LEVELS,
     ownershipTypes: window.OWNERSHIP_TYPES, directions: window.DIRECTIONS || [], commonFeatures: window.COMMON_FEATURES || []
   };
-  var PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice"];
+  var PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice", "fees"];
 
   function reply(status, data) {
     if (status === 204) return Promise.resolve(new Response(null, { status: 204 }));

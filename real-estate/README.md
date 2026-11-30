@@ -29,7 +29,29 @@ På `rent.html` under «مراحل التأجير» står tjenestene firmaet til
 - التصوير العقاري (fotografering)
 - إدارة العقار (forvaltning), valgfri
 
-Prisene er ikke lagt inn ennå. Siden sier at de kommer snart, og at kunden kan spørre om prisen før arbeidet starter. Prisene legges inn i `rent.html` (seksjonen `id="services"`) når de er bestemt.
+Prisene står på hver tjeneste og hentes fra innstillingene i panelet (se under).
+
+## Priser, provisjon og kostnadskalkulator («حاسبة التكلفة»)
+
+Prisene og provisjonen settes i panelet under «الإعدادات» → «الأسعار والعمولات», og vises overalt på nettsiden der de nevnes:
+
+| Felt | Standard | Betyr |
+|---|---|---|
+| عمولة البيع | 2,5 % | av salgsprisen, betales av selger etter salget |
+| الحد الأدنى لعمولة البيع | $1 000 | minste provisjon ved salg: gir 2,5 % mindre enn $1 000 (salgspris under $40 000), er provisjonen $1 000 |
+| تأسيس عقد الإيجار | 150 % | av én månedsleie, betales én gang av utleier |
+| باقة التسويق العقاري | $20 | |
+| تنظيم المعاينات | $10 | per visning |
+| التصوير العقاري | $25 | |
+| إدارة العقار | 10 % | av månedsleien, hver måned (valgfritt) |
+
+Et tomt felt skjuler prisen, og da er tjenesten heller ikke med i kalkulatoren.
+
+- **Salgssiden** har en kalkulator under «تريد بيع عقارك؟»: kunden skriver forventet salgspris, og får provisjonen og hva som blir igjen. Gir prosenten mindre enn minstebeløpet, viser den minstebeløpet. Regner kunden i lira, kan den ikke sammenligne med minstebeløpet i dollar uten valutakurs, og skriver derfor minstebeløpet under. Den minner om at gebyrer og skatt ved tinglysing ikke er med.
+- **Leiesiden** har en kalkulator under tjenestene: kunden skriver forventet månedsleie, velger tjenester og antall visninger, og får hver post, totalsummen én gang og forvaltning per måned.
+- Kunden kan velge dollar eller lira. Prosentene regnes i valutaen kunden velger, mens faste priser alltid er i dollar. Velger kunden lira, vises summen derfor for eksempel som «4,500,000 ل.س + $95».
+- Tallene kan skrives med komma, mellomrom eller arabiske sifre.
+- Annonsene viser ikke prosentsatsene, bare at kjøperen eller leietakeren ikke betaler provisjon.
 
 ## Boligkortene
 
@@ -161,6 +183,7 @@ Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js`
   - Firmanavn, slagord, telefon, WhatsApp, e-post, adresse, åpningstider, kontorer og sosiale medier.
   - E-postvarsel: hvem som skal få e-post ved nye henvendelser, og en knapp for å sende en test-e-post.
   - Standardvaluta, og om merknaden «eksempler» skal vises nederst på siden.
+  - Priser og provisjon (se «Priser, provisjon og kostnadskalkulator»).
   - Brukere og bytte av passord.
 
 ## E-postvarsel ved nye henvendelser
@@ -276,6 +299,7 @@ Testene sjekker blant annet:
 - at datafilene ikke kan lastes ned
 - nabolaget: at bare gyldige steder i nærheten lagres, og at avstandene ikke avslører en skjult adresse
 - «القيد العقاري»: at bare de kjente feltene lagres, og at de aldri vises på nettsiden
+- priser og provisjon: at de kan endres i panelet, at ugyldige tall avvises, og at et tomt felt skjuler prisen
 
 ## Bilder
 

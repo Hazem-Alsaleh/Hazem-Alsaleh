@@ -362,6 +362,22 @@ test("property registry (القيد العقاري) is kept for the admin only",
   await call("DELETE", "/api/admin/listings/" + saved.id);
 });
 
+test("prices and commission are set in the admin and shown on the site", async () => {
+  let pub = (await call("GET", "/api/public/data")).data.settings;
+  assert.deepStrictEqual(pub.fees, { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 }, "defaults");
+  const current = (await call("GET", "/api/admin/settings")).data.settings;
+  let r = await call("PUT", "/api/admin/settings", Object.assign({}, current, { fees: Object.assign({}, current.fees, { saleCommission: "-1" }) }));
+  assert.strictEqual(r.status, 400);
+  assert.ok(r.data.errors["fees.saleCommission"]);
+  r = await call("PUT", "/api/admin/settings", Object.assign({}, current, { fees: { saleCommission: "1.25", saleMinimum: 800, rentSetup: 150, rentMarketing: "", rentViewing: 10, rentPhoto: 25, rentManagement: 10 } }));
+  assert.strictEqual(r.status, 200);
+  pub = (await call("GET", "/api/public/data")).data.settings;
+  assert.strictEqual(pub.fees.saleCommission, 1.25);
+  assert.strictEqual(pub.fees.saleMinimum, 800);
+  assert.strictEqual(pub.fees.rentMarketing, null, "an empty field hides the price");
+  await call("PUT", "/api/admin/settings", current);
+});
+
 test("listing views, different visitors and contact clicks are counted per day", async () => {
   const saved = cookie; cookie = "";
   const A = { "User-Agent": "Mozilla/5.0 (Test A)" }, B = { "User-Agent": "Mozilla/5.0 (Test B)" };

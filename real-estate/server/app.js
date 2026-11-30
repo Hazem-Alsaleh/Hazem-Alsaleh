@@ -7,7 +7,7 @@ const express = require("express");
 const { Store } = require("./lib/store");
 const { reference, seedData, ROOT } = require("./lib/seed");
 const { createAuth, hashPassword, verifyPassword, validatePassword, publicUser } = require("./lib/auth");
-const { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby } = require("./lib/validate");
+const { validateListing, validateAgent, validateSettings, validateInquiry, parseEmails, publicNearby, FEE_DEFAULTS } = require("./lib/validate");
 const { createMailer } = require("./lib/mailer");
 const { buildInquiryEmail, buildTestEmail, recipientsFor } = require("./lib/notify");
 const { renderPage, listingMeta } = require("./lib/meta");
@@ -32,8 +32,8 @@ const CSP = cspWith("'self'");
 // panelet slår opp steder (Nominatim) og nabolaget (Overpass) i OpenStreetMap direkte fra nettleseren
 const CSP_ADMIN = cspWith("'self' https://nominatim.openstreetmap.org https://overpass-api.de");
 
-const PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice"];
-const SETTINGS_DEFAULTS = { notifyEnabled: false, notifyAgent: true, notifyEmails: [] };
+const PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice", "fees"];
+const SETTINGS_DEFAULTS = { notifyEnabled: false, notifyAgent: true, notifyEmails: [], fees: FEE_DEFAULTS };
 
 const PUBLIC_PAGES = ["index.html", "properties.html", "property.html", "sale.html", "rent.html", "sell.html", "agents.html", "map.html", "contact.html"];
 const IMAGE_TYPES = {

@@ -145,8 +145,8 @@
         </div>
         <div class="rights-note">
           <h3>من يدفع عمولة المكتب العقاري؟</h3>
-          <p class="fee-figure"><strong dir="ltr">0.5%</strong><span>الحدّ الأقصى للعمولة من ثمن البيع</span></p>
-          <p>يدفعها البائع وحده، ولا يدفع المشتري أي عمولة. ويحدّد المكتب التنفيذي في كل محافظة التعرفة المحلية ضمن هذا السقف.</p>
+          <p class="fee-figure" data-fee-wrap><strong dir="ltr" data-fee="saleCommission">2.5%</strong><span>عمولتنا من ثمن البيع<span data-fee-wrap>، بحدّ أدنى <bdi data-fee="saleMinimum">$1,000</bdi></span></span></p>
+          <p>يدفعها البائع وحده بعد إتمام البيع، ولا يدفع المشتري أي عمولة. <a href="#fee-calc">احسب تكلفة البيع</a></p>
         </div>
       </div>
     </div>
@@ -159,12 +159,15 @@
         <p class="lead-text">تحديد السعر الصحيح أهم قرار في البيع: السعر المرتفع يُبقي العقار معروضاً لأشهر، والسعر المنخفض يضيّع عليك المال. يعمل وسطاؤنا في الحي نفسه ويعرفون أسعار الصفقات الفعلية، لا أسعار الإعلانات فقط.</p>
         <ul class="plain-points mt-1">
           <li>تقييم مجاني ودون أي التزام</li>
-          <li>عمولة مكتوبة في عقد الوساطة، لا تتجاوز 0.5% من ثمن البيع</li>
+          <li data-fee-wrap>عمولة مكتوبة في عقد الوساطة: <bdi data-fee="saleCommission">2.5%</bdi> من ثمن البيع<span data-fee-wrap>، بحدّ أدنى <bdi data-fee="saleMinimum">$1,000</bdi></span></li>
           <li>لا تدفع أي عمولة قبل إتمام البيع</li>
         </ul>
         <p class="mt-1"><a class="btn btn-primary" href="#valuation">اطلب تقييماً مجانياً</a></p>
       </div>
       <img src="assets/img/site-living-view.jpg" alt="صالون حديث بواجهة زجاجية تطل على حديقة" width="1000" height="1099" loading="lazy">
+    </div>
+    <div class="container">
+      <div class="fee-calc" id="fee-calc" data-mode="sale"></div>
     </div>
   </section>
 
@@ -261,7 +264,7 @@
       <div class="faq">
         <details>
           <summary>كم تبلغ عمولة البيع؟</summary>
-          <div><p>لا تتجاوز عمولة البيع 0.5% من ثمن البيع، ويحدّد المكتب التنفيذي في كل محافظة التعرفة المحلية ضمن هذا السقف. نكتب العمولة في عقد الوساطة قبل بدء العمل، ولا تُدفع إلا بعد إتمام البيع.</p></div>
+          <div><p><span data-fee-wrap>عمولتنا <bdi data-fee="saleCommission">2.5%</bdi> من ثمن البيع<span data-fee-wrap>، بحدّ أدنى <bdi data-fee="saleMinimum">$1,000</bdi></span>، يدفعها البائع وحده. </span>نكتب العمولة في عقد الوساطة قبل بدء العمل، ولا تُدفع إلا بعد إتمام البيع. <a href="#fee-calc">احسب تكلفة البيع</a>.</p></div>
         </details>
         <details>
           <summary>هل يدفع المشتري عمولة؟</summary>
@@ -288,5 +291,6 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/deal.js"></script>
+<script src="assets/js/feecalc.js"></script>
 </body>
 </html>

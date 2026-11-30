@@ -1,0 +1,20 @@
+# Én sikkerhetskopi av data/ og uploads/ (startes hver natt av nettside-backup.timer).
+# Kopier til /etc/systemd/system/nettside-backup.service. Se DRIFT.md, trinn 9.
+
+[Unit]
+Description=Sikkerhetskopi av nettsiden
+
+[Service]
+Type=oneshot
+User=nettside
+Group=nettside
+WorkingDirectory=/srv/nettside/app/real-estate
+ExecStart=/usr/bin/node server/scripts/backup.js
+
+# Kopi til et annet sted (anbefalt). Sett opp rclone først (DRIFT.md, «Kopi til et annet sted»),
+# og fjern så # foran linjen under. «kopi» er navnet du ga lagringsstedet i rclone.
+#ExecStartPost=/usr/bin/rclone copy /srv/nettside/app/real-estate/backups kopi:nettside-backup --max-age 48h
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full

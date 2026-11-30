@@ -1,0 +1,7 @@
+# Caddy foran nettsiden: https med gratis sertifikat (fornyes automatisk) og videresending til Node.
+# Kopier til /etc/caddy/Caddyfile og bytt example.com med domenet deres. Se DRIFT.md, trinn 8.
+
+example.com, www.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}

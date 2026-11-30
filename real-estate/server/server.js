@@ -12,27 +12,15 @@
  *   SMTP_* / MAIL_FROM   e-postvarsel, se .env.example
  * Variablene kan også skrives i filen real-estate/.env
  */
-const fs = require("fs");
-const path = require("path");
-
-const root = path.join(__dirname, "..");
-
 /* Leser real-estate/.env (NØKKEL=verdi per linje) uten å overstyre variabler som allerede er satt */
-const envFile = path.join(root, ".env");
-if (fs.existsSync(envFile)) {
-  fs.readFileSync(envFile, "utf8").split(/\r?\n/).forEach((line) => {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (!m || line.trim().startsWith("#")) return;
-    let v = m[2];
-    if (/^(["']).*\1$/.test(v)) v = v.slice(1, -1);
-    if (process.env[m[1]] === undefined) process.env[m[1]] = v;
-  });
-}
+const env = require("./lib/env");
+env.loadEnv();
+const { dataDir, uploadsDir } = env.dirs();
 
 const { createApp } = require("./app");
 const app = createApp({
-  dataDir: process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(root, "data"),
-  uploadsDir: process.env.UPLOADS_DIR ? path.resolve(process.env.UPLOADS_DIR) : path.join(root, "uploads"),
+  dataDir,
+  uploadsDir,
   secureCookie: process.env.COOKIE_SECURE === "1",
   trustProxy: process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY : false,
   siteUrl: process.env.SITE_URL || ""

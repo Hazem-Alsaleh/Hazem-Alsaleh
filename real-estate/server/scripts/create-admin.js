@@ -6,7 +6,10 @@ const readline = require("readline");
 const { Store } = require("../lib/store");
 const { hashPassword, validatePassword } = require("../lib/auth");
 
-const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, "..", "..", "data");
+// samme mappe som serveren, også når DATA_DIR bare står i .env
+const env = require("../lib/env");
+env.loadEnv();
+const dataDir = env.dirs().dataDir;
 const store = new Store(dataDir);
 
 function makeAsker() {

@@ -259,11 +259,13 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
 - **Skjemaene på nettsiden:** skjult felt mot spam og maks 10 henvendelser per time per IP. Alt som besøkende skriver, escapes i panelet og i e-postene.
 - **Pakker:** `npm audit` fant ingen kjente sårbarheter.
 
+**Oppsett på egen server:** `DRIFT.md` viser steg for steg hvordan siden settes opp på en VPS med https, automatisk omstart og nattlig sikkerhetskopi. Ferdige filer ligger i `deploy/`.
+
 **Sjekkliste for drift:**
 1. Kjør siden over https (for eksempel Caddy eller nginx foran Node) og sett `TRUST_PROXY=1`. Uten den ser alle besøkende ut til å ha samme IP, og grensene for innlogging og skjemaer slår feil. Serveren skriver en advarsel i loggen hvis dette mangler.
 2. Sett `SITE_URL` til den ekte adressen (brukes i e-poster, forhåndsvisning og områdekart).
 3. Bruk lange, unike passord for administratorene, og slett brukere som ikke trenger tilgang.
-4. Ta jevnlig sikkerhetskopi av `data/` og `uploads/`.
+4. Ta sikkerhetskopi hver natt med `npm run backup`, og send kopiene til et annet sted (se `DRIFT.md`).
 5. Kjør `npm audit` og oppdater pakkene av og til.
 
 ## Deling og søkemotorer
@@ -279,6 +281,7 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
 | Variabel | Standard | Forklaring |
 | --- | --- | --- |
 | `PORT` | `3000` | Porten serveren lytter på |
+| `HOST` | `0.0.0.0` | Adressen serveren lytter på. Sett `127.0.0.1` når Caddy eller nginx står foran |
 | `DATA_DIR` | `./data` | Hvor dataene lagres |
 | `UPLOADS_DIR` | `./uploads` | Hvor bildene lagres |
 | `COOKIE_SECURE` | av | Sett til `1` når siden kjøres over https |
@@ -286,6 +289,8 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
 | `SITE_URL` | – | Nettsidens adresse. Brukes i e-postvarslene, i forhåndsvisning ved deling og i `sitemap.xml` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | – | E-postserveren for varsler (se over) |
 | `MAIL_LOG` | av | `1` skriver e-postene i terminalen i stedet for å sende dem |
+| `BACKUP_DIR` | `./backups` | Hvor `npm run backup` legger sikkerhetskopiene |
+| `BACKUP_KEEP` | `30` | Hvor mange sikkerhetskopier som beholdes |
 
 Variablene kan settes i filen `real-estate/.env` (se `.env.example`).
 
@@ -301,6 +306,23 @@ Nettsiden fungerer også som ren statisk side. Da vises boligene og meglerne fra
 - lagrer alt bare i nettleseren til den som prøver, og har en knapp for å tilbakestille
 
 Boliger som legges inn i demoen, vises på demo-nettsiden, og visningsbestillinger fra nettsiden kommer inn under «الطلبات». Demoen på claude.ai kan ikke hente noe fra andre nettsteder. Der mangler derfor gatekartet, stedssøket i OpenStreetMap og nabolaget. Søk i egne steder, innliming av lenker og utfylling virker. Demoen er bare for å vise og teste, og skal aldri legges ut som den ekte nettsiden. Den ekte siden trenger serveren (`npm start`).
+
+## Sikkerhetskopi
+
+```bash
+npm run backup                          # lag en kopi nå
+npm run backup -- --list                # vis kopiene
+npm run backup -- --check backups/<fil> # kontroller at en kopi er hel
+```
+
+En kopi er én `.tar.gz`-fil i `backups/` med mappene `data/` og `uploads/`:
+- Innlogginger (`sessions.json`) tas ikke med, så etter en gjenoppretting må alle logge inn på nytt.
+- Filen kan bare leses av brukeren som lager den.
+- De 30 nyeste beholdes (`BACKUP_KEEP`), og eldre slettes automatisk.
+- `--check` pakker ut kopien i en midlertidig mappe, leser alle filene og sier fra om bilder mangler.
+- Kopiene inneholder kunders navn og telefonnumre, og hashene av administratorenes passord. Oppbevar dem like trygt som serveren.
+
+Slik gjenoppretter du fra en kopi: se `DRIFT.md`, trinn 10.
 
 ## Tester
 

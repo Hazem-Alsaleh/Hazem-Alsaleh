@@ -1,0 +1,32 @@
+# Nettsiden som tjeneste (systemd). Starter ved oppstart og startes på nytt hvis den stopper.
+# Kopier til /etc/systemd/system/nettside.service. Se DRIFT.md, trinn 7.
+# Stiene forutsetter at koden ligger i /srv/nettside/app og kjøres av brukeren «nettside».
+
+[Unit]
+Description=Nettsiden (eiendomsmegling)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nettside
+Group=nettside
+WorkingDirectory=/srv/nettside/app/real-estate
+ExecStart=/usr/bin/node server/server.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+# Begrenser hva tjenesten kan gjøre: den kan bare skrive i data/ og uploads/
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/nettside/app/real-estate/data /srv/nettside/app/real-estate/uploads
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

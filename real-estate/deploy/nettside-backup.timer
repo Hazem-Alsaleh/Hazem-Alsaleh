@@ -1,0 +1,14 @@
+# Starter sikkerhetskopien hver natt kl. 03:30 (serverens tid).
+# Var serveren slått av da, tas kopien når den starter igjen.
+# Kopier til /etc/systemd/system/nettside-backup.timer. Se DRIFT.md, trinn 9.
+
+[Unit]
+Description=Nattlig sikkerhetskopi av nettsiden
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

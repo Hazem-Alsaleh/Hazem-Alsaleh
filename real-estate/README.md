@@ -351,11 +351,12 @@ Bildene på sidene er ekte boligbilder uten skilt, fra Unsplash, og kan brukes f
 | --- | --- | --- |
 | `site-living-room.jpg` | Hovedbildet på forsiden (lys stue), første bilde i lysbildeshowet | Clay Banks |
 | `site-villa.jpg` | Verdivurdering på forsiden (villa med basseng) | Frames For Your Heart |
+| `site-dining.jpg` | Andre bilde i lysbildeshowet på forsiden (spisestue) | Clay Banks |
 | `site-kitchen.jpg` | «Lei ut»-feltet på leiesiden (kjøkken) | roam in color |
 | `site-living-view.jpg` | «Selg»-feltet på salgssiden (stue med glassvegg) | Caroline Badran |
 
 **Liv i bildene:**
-- Hovedbildet på forsiden er et rolig lysbildeshow med de fire bildene. Bildet skiftes hvert 6,5. sekund med en myk overgang og en langsom zoom.
+- Hovedbildet på forsiden er et rolig lysbildeshow med fire bilder: stuen, spisestuen, stuen med glassvegg og kjøkkenet. Villabildet er ikke med, siden det står i verdivurderingen rett under. Bildet skiftes hvert 6,5. sekund med en myk overgang og en langsom zoom.
   - Den lille runde knappen i hjørnet setter showet på pause. Den kreves for tilgjengelighet når noe beveger seg av seg selv.
   - Showet står stille når bildet ikke er i synsfeltet eller fanen ikke vises, og de tre andre bildene lastes først etter at siden er lastet.
 - Bilder og innhold lenger ned glir mykt inn når man ruller. Boligbildene og verdivurderingsbildet zoomer litt når musen står over dem.

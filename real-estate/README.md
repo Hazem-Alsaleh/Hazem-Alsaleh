@@ -345,11 +345,18 @@ Testene sjekker blant annet:
 
 Nettstedet har ingen eksempelboliger eller eksempelmeglere. Merknaden «أمثلة توضيحية» nederst på siden er av som standard, og kan slås på under Innstillinger.
 
-Bildene på sidene er ekte boligbilder uten skilt, fra Unsplash, og kan brukes fritt etter Unsplash-lisensen:
+Bildene på sidene er ekte boligbilder uten skilt, fra Unsplash, og kan brukes fritt etter Unsplash-lisensen. Lisensen krever ikke at fotografen nevnes på siden, så det står ingen tekst oppå bildene. Fotografene er nevnt her:
 
 | Fil | Brukes i | Fotograf |
 | --- | --- | --- |
-| `site-living-room.jpg` | Hovedbildet på forsiden (lys stue) | Clay Banks |
+| `site-living-room.jpg` | Hovedbildet på forsiden (lys stue), første bilde i lysbildeshowet | Clay Banks |
 | `site-villa.jpg` | Verdivurdering på forsiden (villa med basseng) | Frames For Your Heart |
 | `site-kitchen.jpg` | «Lei ut»-feltet på leiesiden (kjøkken) | roam in color |
 | `site-living-view.jpg` | «Selg»-feltet på salgssiden (stue med glassvegg) | Caroline Badran |
+
+**Liv i bildene:**
+- Hovedbildet på forsiden er et rolig lysbildeshow med de fire bildene. Bildet skiftes hvert 6,5. sekund med en myk overgang og en langsom zoom.
+  - Den lille runde knappen i hjørnet setter showet på pause. Den kreves for tilgjengelighet når noe beveger seg av seg selv.
+  - Showet står stille når bildet ikke er i synsfeltet eller fanen ikke vises, og de tre andre bildene lastes først etter at siden er lastet.
+- Bilder og innhold lenger ned glir mykt inn når man ruller. Boligbildene og verdivurderingsbildet zoomer litt når musen står over dem.
+- Har brukeren slått på «reduser bevegelse» i telefonen eller datamaskinen, står alt stille.

@@ -510,6 +510,37 @@
     });
   }
 
+  /* Innhold og bilder glir mykt inn når de kommer til syne ved rulling. Det som alt er synlig når siden åpnes,
+     vises uten animasjon, og ingenting skjules ved «reduser bevegelse» eller uten IntersectionObserver. */
+  var REVEAL = ".section-head, .split > div, .split > img, .valuation-media, .valuation-body, .cards .card, .process > li, .steps > li, " +
+    ".guide > article, .gov-card, .rights-note, .service, .fee-calc, .benefit, .doors > *";
+  var revealIO = null;
+  function reveal(root) {
+    if (!("IntersectionObserver" in window) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    if (!revealIO) {
+      revealIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var el = e.target;
+          revealIO.unobserve(el);
+          el.classList.add("is-in");
+          /* rydder bort etterpå, så komponentenes egne overganger virker som før */
+          setTimeout(function () { el.classList.remove("rv", "rv-img", "is-in"); el.style.transitionDelay = ""; }, 1600 + (parseInt(el.style.transitionDelay, 10) || 0));
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+    }
+    var count = new Map();
+    (root || document).querySelectorAll(REVEAL).forEach(function (el) {
+      if (el.classList.contains("rv") || el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+      var n = count.get(el.parentNode) || 0;
+      count.set(el.parentNode, n + 1);
+      el.classList.add("rv");
+      if (el.matches("img, .valuation-media")) el.classList.add("rv-img");
+      if (n) el.style.transitionDelay = Math.min(n, 5) * 80 + "ms";
+      revealIO.observe(el);
+    });
+  }
+
   function init() {
     C = window.SITE_CONFIG;
     C.social = C.social || {};
@@ -520,6 +551,7 @@
     isReady = true;
     readyQueue.forEach(function (fn) { fn(); });
     readyQueue = [];
+    reveal();
   }
   (window.DATA_READY || Promise.resolve()).then(init, init);
 
@@ -531,6 +563,6 @@
     waLink: waLink, telLink: telLink,
     toast: toast, cardHTML: cardHTML, renderCards: renderCards, renderRow: renderRow, emptyListings: emptyListings, waButton: waButton, fillGovSelect: fillGovSelect,
     fillPlaceSelect: fillPlaceSelect, fillTypeSelect: fillTypeSelect, wireForm: wireForm,
-    fees: fees, fmtFee: fmtFee, fillFees: fillFees
+    fees: fees, fmtFee: fmtFee, fillFees: fillFees, reveal: reveal
   };
 })();

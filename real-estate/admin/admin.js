@@ -49,7 +49,7 @@
   function icon(n) {
     return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[n] || "") + "</svg>";
   }
-  var BRAND_MARK = '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M4 35h32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var BRAND_MARK = '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35" fill="none" stroke="var(--mint)" stroke-width="2" stroke-linejoin="round"/><path d="M4 35h32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -1421,12 +1421,12 @@
       });
       locMap.getContainer().classList.add("loc-z6");
       if (!mapData) return;
-      mapData.context.forEach(function (c) { L.polygon(c.geom, { pane: "base", color: "#d3dcdd", weight: 1, fillColor: "#eef1f1", fillOpacity: 1, interactive: false }).addTo(locMap); });
+      mapData.context.forEach(function (c) { L.polygon(c.geom, { pane: "base", color: "#d6d8cb", weight: 1, fillColor: "#efefe7", fillOpacity: 1, interactive: false }).addTo(locMap); });
       mapData.govs.forEach(function (gg) {
-        L.polygon(gg.geom, { pane: "base", color: "#ffffff", weight: 1.5, fillColor: "#f7fbfa", fillOpacity: 1, interactive: false }).addTo(locMap);
+        L.polygon(gg.geom, { pane: "base", color: "#ffffff", weight: 1.5, fillColor: "#fafaf4", fillOpacity: 1, interactive: false }).addTo(locMap);
         L.marker(gg.center, { pane: "baseLabels", interactive: false, keyboard: false, icon: L.divIcon({ className: "loc-lbl loc-lbl-gov", html: "<span>" + esc(gg.name) + "</span>", iconSize: [0, 0] }) }).addTo(locMap);
       });
-      L.polygon(mapData.outline, { pane: "base", color: "#1e5b61", weight: 1.6, fill: false, interactive: false }).addTo(locMap);
+      L.polygon(mapData.outline, { pane: "base", color: "#34564a", weight: 1.6, fill: false, interactive: false }).addTo(locMap);
       locMap.on("zoomend moveend", baseDetail);
     }
     function baseDetail() {
@@ -1440,9 +1440,9 @@
           baseDrawn[gg.id] = true;
           var dots = L.canvas({ pane: "baseDots" });
           d.subs.forEach(function (sub) {
-            L.polygon(sub.geom, { pane: "base", color: "#1e5b61", weight: 1, opacity: 0.45, dashArray: "3 4", fill: false, interactive: false }).addTo(locMap);
+            L.polygon(sub.geom, { pane: "base", color: "#34564a", weight: 1, opacity: 0.45, dashArray: "3 4", fill: false, interactive: false }).addTo(locMap);
             sub.places.forEach(function (pl) {
-              L.circleMarker([pl[1], pl[2]], { renderer: dots, radius: pl[3] === 0 ? 4 : pl[3] === 2 ? 2.2 : 3, color: "#fff", weight: 1, fillColor: pl[3] === 2 ? "#5f8f8a" : "#133a40", fillOpacity: 1, interactive: false }).addTo(locMap);
+              L.circleMarker([pl[1], pl[2]], { renderer: dots, radius: pl[3] === 0 ? 4 : pl[3] === 2 ? 2.2 : 3, color: "#fff", weight: 1, fillColor: pl[3] === 2 ? "#7d9488" : "#24382f", fillOpacity: 1, interactive: false }).addTo(locMap);
               if (pl[3] !== 2) L.marker([pl[1], pl[2]], { pane: "baseLabels", interactive: false, keyboard: false, icon: L.divIcon({ className: "loc-lbl loc-lbl-k" + pl[3], html: "<span>" + esc(pl[0]) + "</span>", iconSize: [0, 0] }) }).addTo(locMap);
             });
           });

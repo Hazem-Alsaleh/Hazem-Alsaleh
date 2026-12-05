@@ -17,15 +17,15 @@ window.onSiteReady(function () {
     (root.getAttribute("data-theme") !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
 
   var COL = dark ? {
-    land: "#1b2a2c", landLine: "#2d3e41", border: "#0f1a1c", outline: "#a6dccb",
-    scale: ["#1f3436", "#24504f", "#2e6b66", "#3f8c82", "#5fb3a3"], sub: "#a6dccb", place: "#d6efe7", placeSoft: "#8fb5ae",
-    muted: "#172426", selFill: "#1d3133",
-    select: "#ef8468"
+    land: "#1b2520", landLine: "#2e3a34", border: "#121916", outline: "#b9cdb9",
+    scale: ["#212f26", "#3c6249", "#4d8060", "#629d77", "#7fbb93"], sub: "#b9cdb9", place: "#e4e2d3", placeSoft: "#93ab9d",
+    muted: "#18201c", selFill: "#22302a",
+    select: "#df9b7b"
   } : {
-    land: "#eef1f1", landLine: "#d3dcdd", border: "#ffffff", outline: "#133a40",
-    scale: ["#eef4f2", "#cfe9e0", "#a6dccb", "#6fae9f", "#2f7a73"], sub: "#1e5b61", place: "#133a40", placeSoft: "#5f8f8a",
-    muted: "#e8eded", selFill: "#f7fbfa",
-    select: "#e76f51"
+    land: "#efefe7", landLine: "#d6d8cb", border: "#ffffff", outline: "#24382f",
+    scale: ["#f4f4ec", "#86b394", "#659877", "#477e5b", "#2f6243"], sub: "#34564a", place: "#24382f", placeSoft: "#7d9488",
+    muted: "#e8e8de", selFill: "#fafaf4",
+    select: "#b07052"
   };
   var SAT_BOUNDS = [[29.535229562948455, 30.9375], [40.97989806962013, 46.40625]];
   var KIND = ["مدينة", "بلدة", "قرية", "حي"];

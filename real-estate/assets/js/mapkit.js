@@ -123,8 +123,8 @@ window.MAPKIT = (function () {
   function baseMap(map, data, opts) {
     opts = opts || {};
     var dark = isDark();
-    var C = dark ? { land: "#1b2a2c", line: "#2d3e41", gov: "#1d3133", govLine: "#0f1a1c", outline: "#a6dccb", label: "#d6efe7" }
-      : { land: "#eef1f1", line: "#d3dcdd", gov: "#f7fbfa", govLine: "#ffffff", outline: "#1e5b61", label: "#133a40" };
+    var C = dark ? { land: "#1b2520", line: "#2e3a34", gov: "#22302a", govLine: "#121916", outline: "#b9cdb9", label: "#e4e2d3" }
+      : { land: "#efefe7", line: "#d6d8cb", gov: "#fafaf4", govLine: "#ffffff", outline: "#34564a", label: "#24382f" };
     [["base", 150], ["baseLabels", 170]].forEach(function (p) {
       if (map.getPane(p[0])) return;
       var pane = map.createPane(p[0]); pane.style.zIndex = p[1]; pane.style.pointerEvents = "none";
@@ -157,10 +157,10 @@ window.MAPKIT = (function () {
     function draw(id, d) {
       drawn[id] = true;
       d.subs.forEach(function (s) {
-        L.polygon(s.geom, { pane: "base", color: "#1e5b61", weight: 1, opacity: 0.45, dashArray: "3 4", fill: false, interactive: false }).addTo(map);
+        L.polygon(s.geom, { pane: "base", color: "#34564a", weight: 1, opacity: 0.45, dashArray: "3 4", fill: false, interactive: false }).addTo(map);
         s.places.forEach(function (p) {
           var k = p[3];
-          L.circleMarker([p[1], p[2]], { renderer: dots, radius: k === 0 ? 4 : k === 2 ? 2.2 : 3, color: "#fff", weight: 1, fillColor: k === 2 ? "#5f8f8a" : "#133a40", fillOpacity: 1, interactive: false }).addTo(map);
+          L.circleMarker([p[1], p[2]], { renderer: dots, radius: k === 0 ? 4 : k === 2 ? 2.2 : 3, color: "#fff", weight: 1, fillColor: k === 2 ? "#7d9488" : "#24382f", fillOpacity: 1, interactive: false }).addTo(map);
           if (k !== 2) label(p, k).addTo(map);
         });
       });

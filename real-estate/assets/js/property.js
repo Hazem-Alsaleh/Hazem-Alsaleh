@@ -495,18 +495,18 @@ window.onSiteReady(function () {
 
       /* eget grunnkart under gatekartet: vises alltid, og alene hvis gatekartet ikke kan hentes */
       ["base", "baseLabels"].forEach(function (n, k) { var pane = map.createPane(n); pane.style.zIndex = 150 + k * 10; pane.style.pointerEvents = "none"; });
-      data.context.forEach(function (c) { L.polygon(c.geom, { pane: "base", color: "#d3dcdd", weight: 1, fillColor: "#eef1f1", fillOpacity: 1, interactive: false }).addTo(map); });
+      data.context.forEach(function (c) { L.polygon(c.geom, { pane: "base", color: "#d6d8cb", weight: 1, fillColor: "#efefe7", fillOpacity: 1, interactive: false }).addTo(map); });
       data.govs.forEach(function (x) {
-        L.polygon(x.geom, { pane: "base", color: "#ffffff", weight: 1.5, fillColor: x.id === l.gov ? "#f7fbfa" : "#e8eded", fillOpacity: 1, interactive: false }).addTo(map);
+        L.polygon(x.geom, { pane: "base", color: "#ffffff", weight: 1.5, fillColor: x.id === l.gov ? "#fafaf4" : "#e8e8de", fillOpacity: 1, interactive: false }).addTo(map);
       });
-      gd.subs.forEach(function (s) { L.polygon(s.geom, { pane: "base", color: "#1e5b61", weight: 1, opacity: 0.45, dashArray: "3 4", fill: false, interactive: false }).addTo(map); });
-      L.polygon(govGeo.geom, { pane: "base", color: "#1e5b61", weight: 2, fill: false, interactive: false }).addTo(map);
+      gd.subs.forEach(function (s) { L.polygon(s.geom, { pane: "base", color: "#34564a", weight: 1, opacity: 0.45, dashArray: "3 4", fill: false, interactive: false }).addTo(map); });
+      L.polygon(govGeo.geom, { pane: "base", color: "#34564a", weight: 2, fill: false, interactive: false }).addTo(map);
       var dots = L.canvas({ pane: "baseLabels" });
       gd.subs.forEach(function (s) {
         s.places.forEach(function (p) {
           var village = p[3] === 2;
           if (village && !(precise && km(at, [p[1], p[2]]) < 4)) return;
-          L.circleMarker([p[1], p[2]], { renderer: dots, radius: p[3] === 0 ? 4 : village ? 2.4 : 3, color: "#ffffff", weight: 1, fillColor: village ? "#5f8f8a" : "#133a40", fillOpacity: 1, interactive: false }).addTo(map);
+          L.circleMarker([p[1], p[2]], { renderer: dots, radius: p[3] === 0 ? 4 : village ? 2.4 : 3, color: "#ffffff", weight: 1, fillColor: village ? "#7d9488" : "#24382f", fillOpacity: 1, interactive: false }).addTo(map);
           L.marker([p[1], p[2]], { pane: "baseLabels", interactive: false, keyboard: false, icon: L.divIcon({ className: "pv-map-label", html: "<span>" + e(p[0]) + "</span>", iconSize: [0, 0] }) }).addTo(map);
         });
       });
@@ -521,7 +521,7 @@ window.onSiteReady(function () {
         });
         tiles.addTo(map);
         if (showExact) L.marker(at, { keyboard: false, title: locText, icon: L.divIcon({ className: "pv-map-pin", html: "<span>" + i("home") + "</span>", iconSize: [0, 0] }) }).addTo(map);
-        else L.circle(at, { radius: 380, color: "#e76f51", weight: 2, fillColor: "#e76f51", fillOpacity: 0.16, interactive: false }).addTo(map);
+        else L.circle(at, { radius: 380, color: "#b07052", weight: 2, fillColor: "#b07052", fillOpacity: 0.16, interactive: false }).addTo(map);
         map.setView(at, showExact ? 15 : 14.5);
       } else {
         L.marker(at, { keyboard: false, title: locText, icon: L.divIcon({ className: "pv-map-pin", html: "<span>" + i("home") + "</span>", iconSize: [0, 0] }) }).addTo(map);

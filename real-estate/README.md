@@ -74,7 +74,7 @@ Boligene vises som kort i samme stil som Airbnb:
 
 På forsiden, på salg- og leiesidene og under «عقارات مشابهة» står kortene i rader som kan blas sidelengs med pilene i overskriftslinjen. Salg- og leiesidene har også en egen rad for hver provins med minst tre boliger. Søkeresultatene vises i rutenett.
 
-Alle fargede flater har et svakt mønster av logoen (et «nett» av buer med dør): topplinjen, toppfeltet, bunnen av siden, feltet nederst på forsiden, meglerkortene i annonsen og sidemenyen og innloggingen i panelet. Mønsteret ligger i CSS-variabelen `--logo-net` i `style.css`.
+Fargene er skoggrønn (topplinje, knapper, bunn av siden), krem og beige (bakgrunner og toppfelt) og terrakotta (uthevinger og salgsnåler). Alle fargede flater har et svakt mønster av logoen (et «nett» av buer med dør): topplinjen, bunnen av siden, feltet nederst på forsiden, meglerkortene i annonsen og sidemenyen og innloggingen i panelet. Det lyse toppfeltet har samme mønster i mørk strek. Mønsteret ligger i CSS-variablene `--logo-net` og `--logo-net-ink` i `style.css`.
 
 WhatsApp vises med den offisielle WhatsApp-logoen (fra Simple Icons, CC0) i en rund knapp i stedet for en stor grønn knapp.
 
@@ -144,7 +144,7 @@ Kartet ligger i menyen som «خريطة سوريا», mellom «الوسطاء» 
 
 - **Provinsene** er farget etter hvor mange boliger som er lagt ut der, og viser antallet. Velg «للبيع» eller «للإيجار» for å se bare salg eller leie.
 - **Klikk på en provins** for å se underdistriktene (النواحي), byene og landsbyene, boligene i provinsen, megleren som har området, og knapper rett til søket.
-- **Boligene** vises som nåler med pris: korall for salg og grønnblå for leie. Klikk på en nål for å se boligen. Ligger flere boliger tett, samles de i én rund markør med antallet. Trykk på den for å zoome inn. Står de på samme sted, vises en liste.
+- **Boligene** vises som nåler med pris: terrakotta for salg og mørk grønn for leie. Klikk på en nål for å se boligen. Ligger flere boliger tett, samles de i én rund markør med antallet. Trykk på den for å zoome inn. Står de på samme sted, vises en liste.
 - **«N عقارات في هذا الجزء من الخريطة»**: knappen nederst på kartet (øverst på mobil) viser en liste over boligene du ser i kartet. Listen følger kartet: flytt eller zoom, og den oppdateres. Står musen over en bolig i listen, markeres den på kartet.
 - **Søkefeltet** finner alle 7 636 byer, landsbyer og bydeler i Syria.
 - **«قمر صناعي»** viser satellittbilder. Standard er det lette kartet, som laster raskt også på trege nett.
@@ -189,7 +189,7 @@ Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js`
 
 - **Oversikt:** antall publiserte boliger, til salgs og til leie, utkast og nye henvendelser. Har også en sjekkliste over det som må gjøres før lansering (firmanavn, ekte telefonnummer, legge inn meglere og den første boligen).
 - **Boliger:** søk og filtrer, endre status direkte i listen (publisert / utkast / solgt / utleid), merk som «fremhevet» (vises på forsiden), rediger, kopier og slett.
-  - «خريطة» viser alle boligene på kart, med samme filtre. Fargene viser status: korall og grønnblå for publisert salg og leie, grå for utkast, mørk grå for solgt og utleid. Under kartet står boligene som ikke har fått plassering ennå, med lenke for å redigere dem. Oversikten minner også om publiserte boliger uten plassering.
+  - «خريطة» viser alle boligene på kart, med samme filtre. Fargene viser status: terrakotta og mørk grønn for publisert salg og leie, grå for utkast, mørk grå for solgt og utleid. Under kartet står boligene som ikke har fått plassering ennå, med lenke for å redigere dem. Oversikten minner også om publiserte boliger uten plassering.
 - **Legg inn og rediger bolig:**
   - Alle feltene som vises på nettsiden: provins og by eller bydel, pris i USD eller SYP, månedlig eller årlig leie, areal, rom, etasje, standard (الإكساء), retning, eierform (طابو أخضر o.l.), møblert, fasiliteter og megler.
   - Bilder lastes opp fra PC eller mobil og forminskes automatisk før opplasting. Det første bildet er hovedbildet, og rekkefølgen kan endres.

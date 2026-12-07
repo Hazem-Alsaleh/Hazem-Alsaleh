@@ -652,7 +652,8 @@ window.onSiteReady(function () {
     if (layer === "sat") {
       if (!satImage) {
         satImage = L.imageOverlay("assets/map/syria-satellite.webp", SAT_BOUNDS, { pane: "sat", interactive: false, attribution: "EOxCloudless 2016" });
-        var ESA = "https://wmts.terrascope.be/?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=esa-worldcover-s2rgbnir-10m-2021-v2_tcc&STYLE=default&TILEMATRIXSET=EPSG%3A3857&FORMAT=image%2Fpng&TIME=2021-01-01";
+        /* JPEG i stedet for PNG: samme bilde, omtrent 4 ganger mindre data. Svikter en flis, brukes EOxCloudless. */
+        var ESA = "https://wmts.terrascope.be/?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=esa-worldcover-s2rgbnir-10m-2021-v2_tcc&STYLE=default&TILEMATRIXSET=EPSG%3A3857&FORMAT=image%2Fjpeg&TIME=2021-01-01";
         var Photos = L.GridLayer.extend({
           createTile: function (c, done) {
             var img = document.createElement("img"), fallback = false;

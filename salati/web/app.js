@@ -446,7 +446,9 @@ function setFast(f){
   change(f === was ? t('fastCleared') : t('fastSet', FS[f].n), () => { const d = dayObj(cur); if (f === was) delete d.f; else d.f = f; tidyDay(cur); });
 }
 function bulk(st){
-  change(st === 'missed' ? t('bulkMissed') : t('bulkOnTime'), () => { for (const p of PR) if (!S.days[cur]?.p?.[p.id]) setPrayer(cur, p.id, st); });
+  const ids = openIds(cur, st === 'missed');
+  if (!ids.length) return;
+  change(st === 'missed' ? t('bulkMissed') : t('bulkOnTime'), () => { for (const id of ids) setPrayer(cur, id, st); });
 }
 function payOne(p){
   const k = Object.keys(S.days).filter(x => S.days[x].p?.[p] === 'missed').sort()[0];
@@ -615,6 +617,41 @@ function drawArc(T, P, isToday){
     + `<clipPath id="up"><rect x="-40" y="-80" width="480" height="198"/></clipPath></defs>`
     + `<path class="hz" d="M8 118H392"/><path class="ap" d="${path}"/>${sunM}${marks}`;
 }
+// Today, by the clock: which prayers' times have come, the one whose time is running now and how long it has
+// left (Fajr until sunrise, Dhuhr until Asr, Asr until Maghrib, Maghrib until Isha; Isha has no end shown),
+// and the next one, with tomorrow's Fajr after Isha.
+const ENDS = {fajr:'sunrise', dhuhr:'asr', asr:'maghrib', maghrib:'isha'};
+function dayClock(k, T){
+  const c = {due:new Set(), cur:'', left:NaN, next:'', inH:NaN, at:NaN, tmr:false};
+  if (!T) return c;
+  const tz = curTz(), now = nowHours(tz), ms = Date.now(), until = (kk, h) => (epochAt(kk, h, tz) - ms) / 36e5;
+  for (const p of PR) if (isFinite(T[p.id]) && T[p.id] <= now) { c.due.add(p.id); c.cur = p.id; }
+  if (c.cur && ENDS[c.cur]) {
+    const e = T[ENDS[c.cur]];
+    if (isFinite(e) && e > now) c.left = until(k, e); else c.cur = '';
+  }
+  const n = PR.find(p => isFinite(T[p.id]) && T[p.id] > now);
+  if (n) { c.next = n.id; c.at = T[n.id]; c.inH = until(k, c.at); }
+  else {
+    const k2 = addDays(k, 1), T2 = prayerTimes(k2);
+    if (T2 && isFinite(T2.fajr)) { c.next = 'fajr'; c.at = T2.fajr; c.inH = until(k2, c.at); c.tmr = true; }
+  }
+  return c;
+}
+// 1 h 32 min, rounded up to the minute
+function dur(h){
+  const m = Math.max(1, Math.ceil(h * 60 - 0.01)), H = Math.floor(m / 60), M = m % 60;
+  return H ? (M ? t('durHM', num(H), num(M)) : t('durH', num(H))) : t('durM', num(M));
+}
+// The prayers "all on time" / "all missed" act on: every unlogged one on a past day; today, only those whose time has
+// come, and for "missed" not the one whose time is still running.
+function openIds(k, missed){
+  const P = S.days[k]?.p || {}, ids = PR.map(p => p.id).filter(id => !P[id]);
+  const T = k === todayKey() ? prayerTimes(k) : null;
+  if (!T) return ids;
+  const c = dayClock(k, T);
+  return ids.filter(id => (c.due.has(id) || !isFinite(T[id])) && !(missed && id === c.cur));
+}
 function renderDay(){
   const k = cur, tk = todayKey(), isToday = k === tk, i = dayInfo(k), Dd = S.days[k] || {}, P = Dd.p || {}, T = prayerTimes(k), d = dateOf(k);
   $('#dwd').textContent = isToday ? t('todayTag', WD[d.getDay()]) : WD[d.getDay()];
@@ -624,13 +661,10 @@ function renderDay(){
   $('#dnext').disabled = k >= tk;
   const rec = PR.filter(p => P[p.id]).length;
   $('#dsum').textContent = t('recOf', num(rec), num(5));
-  let nextP = '';
-  if (isToday && T) {
-    const now = nowHours(curTz());
-    const n = PR.find(p => isFinite(T[p.id]) && fixH(T[p.id]) > now);
-    if (n) nextP = n.id;
-    $('#dnextp').textContent = n ? t('nextP', pname(n.id, k), fmtT(T[n.id])) : '';
-  } else $('#dnextp').textContent = '';
+  const c = isToday && T ? dayClock(k, T) : null, nextP = c && !c.tmr ? c.next : '';
+  if (c && c.next) $('#dnextp').innerHTML = esc(t(c.tmr ? 'nextPT' : 'nextP', pname(c.next, c.tmr ? addDays(k, 1) : k), fmtT(c.at)))
+    + (isFinite(c.inH) && c.inH > 0 ? ` <span class="cd">· ${esc(t('inDur', dur(c.inH)))}</span>` : '');
+  else $('#dnextp').textContent = '';
   $('#locnote').hidden = !!T;
   $('#tsrc').hidden = !(T && T.tt);
   drawArc(T, P, isToday);
@@ -639,16 +673,19 @@ function renderDay(){
   for (const p of PR) {
     const st = P[p.id], s = ST[st], nm = pname(p.id, k);
     const sun = SUN[p.id].filter(x => S.set.sunan[x.id]);
-    html += `<li class="row">
+    const isNow = c && c.cur === p.id && !st, later = c && !st && isFinite(T[p.id]) && !c.due.has(p.id);
+    const tag = isNow ? `<span class="nw">${isFinite(c.left) ? t('nowLeft', dur(c.left)) : t('nowTag')}</span>` : nextP === p.id ? `<span class="nx">${t('nextTag')}</span>` : '';
+    html += `<li class="row${isNow ? ' now' : later ? ' later' : ''}">
       <button type="button" class="chk ${st ? 'on' : ''}" data-act="quick" data-p="${p.id}" style="--c:${s ? s.c : 'transparent'}" aria-label="${s ? t('tapEdit', nm, s.n) : t('tapOnTime', nm)}">${st ? svgI(st) : ''}</button>
-      <button type="button" class="info" data-act="sheet" data-p="${p.id}"><b>${nm}</b>${T ? `<span class="tm">${fmtT(T[p.id])}</span>` : ''}${nextP === p.id ? `<span class="nx">${t('nextTag')}</span>` : ''}<span class="st" style="--sc:${s ? s.c : 'var(--mute)'}">${s ? s.n : t('notLogged')}</span></button>
+      <button type="button" class="info" data-act="sheet" data-p="${p.id}"><b>${nm}</b>${T ? `<span class="tm">${fmtT(T[p.id])}</span>` : ''}${tag}${isNow ? '' : `<span class="st${later ? ' ys' : ''}" style="--sc:${s ? s.c : 'var(--mute)'}">${s ? s.n : later ? t('notYet') : t('notLogged')}</span>`}</button>
       ${sun.length ? `<div class="pills">${sun.map(x => `<button type="button" class="pill ${Dd.s?.[x.id] ? 'on' : ''}" data-act="sun" data-s="${x.id}" aria-pressed="${!!Dd.s?.[x.id]}">${x.n} <small>${num(x.r)}</small></button>`).join('')}</div>` : ''}
     </li>`;
     if (p.id === 'fajr' && T && isFinite(T.sunrise)) html += `<li class="sunrow">${t('sunriseRow', fmtT(T.sunrise))}</li>`;
   }
   $('#plist').innerHTML = html;
-  const left = PR.length - rec;
-  $('#bulk').innerHTML = left ? `<span>${t('remaining', num(left))}</span><button type="button" class="btn ghost sm" data-act="bulk" data-st="ontime">${t('allOnTime')}</button><button type="button" class="btn ghost sm" data-act="bulk" data-st="missed">${t('allMissed')}</button>` : '';
+  const open = openIds(k), openM = openIds(k, true);
+  $('#bulk').innerHTML = open.length ? `<span>${t(c ? 'remainingNow' : 'remaining', num(open.length))}</span><button type="button" class="btn ghost sm" data-act="bulk" data-st="ontime">${t('allOnTime')}</button>`
+    + (openM.length ? `<button type="button" class="btn ghost sm" data-act="bulk" data-st="missed">${t('allMissed')}</button>` : '') : '';
 
   const xs = XT.filter(x => S.set.sunan[x.id]);
   let xh = xs.map(x => `<button type="button" class="pill ${Dd.s?.[x.id] ? 'on' : ''}" data-act="sun" data-s="${x.id}" aria-pressed="${!!Dd.s?.[x.id]}">${x.n}</button>`).join('');
@@ -736,11 +773,14 @@ function renderPrefsInfo(){
   $('#tprev').innerHTML = T ? NKEYS.map(x => `<span><small>${TN[x]}</small><b>${fmtT(T[x])}</b></span>`).join('') : '';
   $('#tprev').hidden = !T;
   $('#hprev').textContent = t('todayHijri', hijriLabel(hijri(tk)));
+  const M = METHODS[S.set.method] || METHODS.MWL, deg = v => num(String(v));
+  $('#mhint').textContent = t('mhNote') + ': ' + [t('mhF', deg(M.f)), M.m ? t('mhM', deg(M.m)) : '', typeof M.i === 'number' ? t('mhI', deg(M.i)) : t('mhIm', num(+M.i))].filter(Boolean).join(' · ');
 }
 function fillPrefs(){
   const s = S.set;
   $('#lang').value = s.lang;
   $('#pq').value = ''; showPlaces(null);
+  $('#lldet').open = !!(s.loc && s.loc.k === 'manual');
   $('#lat').value = s.loc ? s.loc.lat : '';
   $('#lng').value = s.loc ? s.loc.lng : '';
   $('#method').innerHTML = Object.entries(METHODS).map(([id, m]) => `<option value="${id}">${m.n}</option>`).join('');
@@ -764,7 +804,12 @@ function render(){
   else renderPrefsInfo();
 }
 const VIEWS = ['today','month','stats','qada','prefs','qibla'];
-let pendingSec = '';
+let pendingSec = '', pendingFocus = '';
+function jumpTo(sec, focus){
+  pendingSec = sec; pendingFocus = focus || '';
+  closeMenu(false);
+  if (view === 'prefs') route(); else go('prefs');
+}
 function route(){
   const h = location.hash.slice(1);
   view = VIEWS.includes(h) ? h : 'today';
@@ -776,9 +821,9 @@ function route(){
   if (view !== 'qibla') stopCompass();
   closeSheet(); closeMenu(false);
   render();
-  const sec = view === 'prefs' && pendingSec ? document.getElementById(pendingSec) : null;
-  pendingSec = '';
-  if (sec) requestAnimationFrame(() => sec.scrollIntoView({block:'start'}));
+  const sec = view === 'prefs' && pendingSec ? document.getElementById(pendingSec) : null, fo = sec && pendingFocus ? document.getElementById(pendingFocus) : null;
+  pendingSec = ''; pendingFocus = '';
+  if (sec) requestAnimationFrame(() => { sec.scrollIntoView({block:'start'}); if (fo) fo.focus({preventScroll:true}); });
   else window.scrollTo(0, 0);
 }
 function go(v){ if (location.hash !== '#' + v) location.hash = v; else route(); }
@@ -1019,6 +1064,10 @@ function addMenuButtons(){
   for (const b of $$('.mbtn')) b.setAttribute('aria-label', t('menu'));
 }
 $('#menuclose').addEventListener('click', () => closeMenu());
+$('#locnote').addEventListener('click', e => {
+  const a = e.target.closest('a[data-sec]');
+  if (a) { e.preventDefault(); jumpTo(a.dataset.sec, a.dataset.focus); }
+});
 $('#menu').addEventListener('click', e => {
   const lb = e.target.closest('[data-lang]');
   if (lb) {
@@ -1028,12 +1077,8 @@ $('#menu').addEventListener('click', e => {
   }
   const a = e.target.closest('a');
   if (!a) return;
-  if (a.dataset.sec !== undefined) {
-    e.preventDefault();
-    pendingSec = a.dataset.sec;
-    closeMenu(false);
-    if (view === 'prefs') route(); else go('prefs');
-  } else if (a.getAttribute('href').startsWith('#')) closeMenu(false);
+  if (a.dataset.sec !== undefined) { e.preventDefault(); jumpTo(a.dataset.sec, a.dataset.focus); }
+  else if (a.getAttribute('href').startsWith('#')) closeMenu(false);
 });
 
 /* ---------- backup ---------- */
@@ -1375,7 +1420,7 @@ $('#scrim').addEventListener('click', () => { closeSheet(); closeMenu(); });
 $('#tundo').addEventListener('click', () => { $('#toast').hidden = true; undo(); });
 window.addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); else stopCompass(); });
-setInterval(() => { if (!document.hidden && view === 'today') render(); }, 60000);
+(function tick(){ setTimeout(() => { if (!document.hidden && view === 'today') render(); tick(); }, 60000 - Date.now() % 60000 + 200); })();
 
 $('#frange').addEventListener('change', rangePreview);
 $('#frange').addEventListener('submit', e => {

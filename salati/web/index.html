@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>متتبع الصلاة والصيام</title>
+<title>صلاتي · Salati</title>
 <meta name="claude:search" content="An Arabic prayer and fasting tracker app. Mark each of the five daily prayers as prayed in congregation, on time, late, missed or made up, tick the sunnah prayers, witr, duha and taraweeh, and log fasting, day by day or from a monthly calendar with Hijri dates. A make-up page counts the prayers and fasts still owed. Deep teal mobile layout with a sun-path arc; also called a salah tracker, qada counter or habit tracker.">
 <meta name="theme-color" content="#0d5258">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="صلاتي">
+<meta name="apple-mobile-web-app-title" content="Salati">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
@@ -190,56 +190,88 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var
 @keyframes up{from{transform:translateY(24px)}}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
 @media (max-width:370px){.opts{grid-template-columns:minmax(0,1fr)}.figs b{font-size:26px}}
+[dir=ltr] .dnav .ib svg{transform:scaleX(-1)}
+.bright{display:inline-flex;align-items:center;gap:10px}
+.qb{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;margin-block:-6px}
+.qb svg.i{width:22px;height:22px}
+.bandp{margin:0;color:#fff;opacity:.88;font-size:15px}
+a.chip{text-decoration:none;display:inline-flex;align-items:center;font-size:14px}
+h3.sub{font-size:16px;margin:10px 0 -4px}
+.compass{width:min(78vw,320px);margin:18px auto 4px}
+.compass svg{display:block;width:100%;height:auto;overflow:visible}
+.compass .ring{fill:var(--soft);stroke:var(--line);stroke-width:2}
+.compass .tick{stroke:var(--mute);stroke-width:1.5}
+.compass .tick.b{stroke:var(--ink);stroke-width:2.5}
+.compass text{fill:var(--mute);font-size:17px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.compass text.n{fill:var(--miss)}
+.compass .needle{stroke:var(--jam);stroke-width:5;stroke-linecap:round}
+.compass .kaaba{fill:#1b1b1b;stroke:var(--sun);stroke-width:2}
+.compass .lub{fill:var(--ink)}
+.compass.on .needle{stroke:var(--sun)}
+.compass.on .ring{fill:var(--full);stroke:var(--sun)}
+
+.qhint{text-align:center;font-size:18px;font-weight:700;margin:6px 0 12px;min-height:28px}
+.qacts{justify-content:center;margin-bottom:12px}
+.ttm{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.ttwrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.tt{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:0 auto}
+.tt th{font-weight:500;color:var(--mute);font-size:12px;padding:2px 1px;white-space:nowrap}
+.tt td{padding:1px}
+.tt td.d{color:var(--mute);font-size:13px;padding-inline-end:4px;white-space:nowrap}
+.tt input{width:3.6em;min-height:34px;padding:3px 1px;text-align:center;font-size:14px;direction:ltr;border-radius:6px}
+.tt td.bad input{border-color:var(--miss);background:var(--missbg);color:var(--ink)}
+.tt tr.wk td.d{color:var(--ink)}
 </style>
 </head>
 <body>
-<p id="nostore" class="note" hidden>التخزين المحلي غير متاح في هذا المتصفح، فلن تبقى التسجيلات بعد إغلاق الصفحة.</p>
+<p id="nostore" class="note" data-t="noStore" hidden></p>
 <main>
 
 <section id="v-today" class="view">
   <div class="band">
-    <div class="brand"><b>صلاتي</b><span id="dsum"></span></div>
+    <div class="brand"><b data-t="app">صلاتي</b><span class="bright"><span id="dsum"></span><a href="#qibla" class="qb" data-ta="aria-label:qibla;title:qibla"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></a></span></div>
     <div class="dnav">
-      <button id="dprev" class="ib" type="button" aria-label="اليوم السابق"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-      <div class="dt" id="dt" title="اختر تاريخاً">
+      <button id="dprev" class="ib" type="button" data-ta="aria-label:prevDay"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="dt" id="dt" data-ta="title:pickDate">
         <p id="dwd"></p>
         <h1 id="dtitle"></h1>
         <p id="dhijri"></p>
       </div>
-      <button id="dnext" class="ib" type="button" aria-label="اليوم التالي"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button id="dnext" class="ib" type="button" data-ta="aria-label:nextDay"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
-    <div class="dsub"><span id="dnextp"></span><button id="btoday" class="chip" type="button">العودة إلى اليوم</button><input id="dpick" type="date" aria-label="اختر تاريخاً" tabindex="-1"></div>
-    <svg id="arc" viewBox="0 0 400 178" role="group" aria-label="مسار الشمس وحالة الصلوات"></svg>
+    <div class="dsub"><span id="dnextp"></span><button id="btoday" class="chip" type="button" data-t="backToday"></button><input id="dpick" type="date" data-ta="aria-label:pickDate" tabindex="-1"></div>
+    <svg id="arc" viewBox="0 0 400 178" role="group" data-ta="aria-label:arcLabel"></svg>
   </div>
   <div class="wrap">
-    <p id="locnote" class="note" hidden><a href="#prefs">حدّد موقعك</a> لتظهر أوقات الصلاة بجانب كل فريضة.</p>
-    <h2>الفرائض</h2>
+    <p id="locnote" class="note" data-th="locNote" hidden></p>
+    <h2><span data-t="fard"></span> <small id="tsrc" data-t="fromTT" hidden></small></h2>
     <ul id="plist" class="list"></ul>
     <div id="bulk" class="bulk"></div>
     <div id="xsec">
-      <h2>النوافل</h2>
+      <h2 data-t="nawafil"></h2>
       <div id="xtra" class="pills"></div>
     </div>
-    <h2>الصيام</h2>
+    <h2 data-t="fasting"></h2>
     <p id="fhint" class="hint"></p>
     <div id="fopts" class="seg"></div>
+    <p id="fiftar" class="muted" hidden></p>
   </div>
 </section>
 
 <section id="v-month" class="view" hidden>
   <div class="band">
-    <div class="brand"><b>الروزنامة</b><span>اضغط أي يوم لتعديله</span></div>
+    <div class="brand"><b data-t="calendar"></b><span data-t="tapDay"></span></div>
     <div class="dnav">
-      <button id="mprev" class="ib" type="button" aria-label="الشهر السابق"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button id="mprev" class="ib" type="button" data-ta="aria-label:prevMonth"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="dt"><h1 id="mtitle"></h1><p id="mhijri"></p></div>
-      <button id="mnext" class="ib" type="button" aria-label="الشهر التالي"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button id="mnext" class="ib" type="button" data-ta="aria-label:nextMonth"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <div class="figs" id="mfigs"></div>
   </div>
   <div class="wrap">
     <div class="cal" id="cal"></div>
     <div class="key" id="ckey"></div>
-    <h2>هذا الشهر <small id="mdays"></small></h2>
+    <h2><span data-t="thisMonth"></span> <small id="mdays"></small></h2>
     <div class="sbar" id="mbar"></div>
     <ul class="stats" id="mstats"></ul>
   </div>
@@ -247,126 +279,177 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var
 
 <section id="v-qada" class="view" hidden>
   <div class="band">
-    <div class="brand"><b>القضاء</b><span>الأقدم أولاً</span></div>
+    <div class="brand"><b data-t="qada"></b><span data-t="oldestFirst"></span></div>
     <div class="big">
-      <div><small>صلوات عليك قضاؤها</small><b id="qtotal"></b></div>
-      <div class="f"><small>أيام صيام للقضاء</small><b id="qfast"></b></div>
+      <div><small data-t="qPrayers"></small><b id="qtotal"></b></div>
+      <div class="f"><small data-t="qFasts"></small><b id="qfast"></b></div>
     </div>
   </div>
   <div class="wrap">
     <ul id="qlist" class="list"></ul>
-    <h2>أيام فيها فوائت</h2>
+    <h2 data-t="qDays"></h2>
     <ul id="qdays" class="list"></ul>
-    <h2>تسجيل فترة سابقة فائتة</h2>
+    <h2 data-t="rangeH"></h2>
     <form id="frange" class="form" novalidate>
-      <p class="muted">لمن فاتته صلوات لأيام أو أشهر متتالية: تُسجَّل كل صلاة غير مسجّلة في الفترة على أنها فائتة، ثم تقضيها واحدة واحدة. ما سجّلته من قبل لا يتغيّر.</p>
+      <p class="muted" data-t="rangeIntro"></p>
       <div class="two">
-        <label class="f"><span>من</span><input id="rfrom" type="date"></label>
-        <label class="f"><span>إلى</span><input id="rto" type="date"></label>
+        <label class="f"><span data-t="from"></span><input id="rfrom" type="date"></label>
+        <label class="f"><span data-t="to"></span><input id="rto" type="date"></label>
       </div>
       <div class="checks" id="rps"></div>
-      <div class="checks"><label><input id="rram" type="checkbox">أيام رمضان في الفترة أفطرتها</label></div>
+      <div class="checks"><label><input id="rram" type="checkbox"><span data-t="rangeRam"></span></label></div>
       <p id="rprev" class="muted"></p>
-      <div><button id="rgo" class="btn" type="submit">سجّلها فائتة</button></div>
+      <div><button id="rgo" class="btn" type="submit" data-t="rangeGo"></button></div>
     </form>
-    <h2>دَين تقديري بلا تاريخ</h2>
+    <h2 data-t="debtH"></h2>
     <form id="fdebt" class="form" novalidate>
-      <p class="muted">إن لم تعرف الأيام بعينها، أضف عدداً تقديرياً: كل يوم يضيف صلاة واحدة من كل فريضة.</p>
+      <p class="muted" data-t="debtIntro"></p>
       <div class="two">
-        <label class="f"><span>أيام صلوات</span><input id="ddays" type="number" inputmode="numeric" min="0" max="36500" value="0"></label>
-        <label class="f"><span>أيام صيام</span><input id="dfast" type="number" inputmode="numeric" min="0" max="3650" value="0"></label>
+        <label class="f"><span data-t="debtDays"></span><input id="ddays" type="number" inputmode="numeric" min="0" max="36500" value="0"></label>
+        <label class="f"><span data-t="debtFast"></span><input id="dfast" type="number" inputmode="numeric" min="0" max="3650" value="0"></label>
       </div>
       <p id="dnow" class="muted"></p>
-      <div class="acts"><button id="dadd" class="btn" type="submit">أضف إلى القضاء</button><button id="dreset" class="btn ghost" type="button">تصفير الدين التقديري</button></div>
+      <div class="acts"><button id="dadd" class="btn" type="submit" data-t="debtAdd"></button><button id="dreset" class="btn ghost" type="button" data-t="debtReset"></button></div>
     </form>
+  </div>
+</section>
+
+<section id="v-qibla" class="view" hidden>
+  <div class="band">
+    <div class="brand"><b data-t="qiblaT"></b><a href="#today" class="chip" data-t="back"></a></div>
+    <h1 id="qdeg"></h1>
+    <p id="qsub" class="bandp"></p>
+  </div>
+  <div class="wrap">
+    <div id="compass" class="compass"></div>
+    <p id="qhint" class="qhint"></p>
+    <div class="acts qacts"><button id="qstart" class="btn" type="button" data-t="qStart"></button></div>
+    <p class="muted" data-t="qTips"></p>
+    <p id="qdecl" class="muted"></p>
   </div>
 </section>
 
 <section id="v-prefs" class="view" hidden>
   <div class="band">
-    <div class="brand"><b>الإعدادات</b><span></span></div>
-    <h1>الإعدادات</h1>
-    <p class="muted" style="color:#fff;opacity:.88">كل بياناتك محفوظة على هذا الجهاز فقط، ولا تُرسَل إلى أي مكان.</p>
+    <div class="brand"><b data-t="app"></b><span></span></div>
+    <h1 data-t="settings"></h1>
+    <p class="bandp" data-t="onDevice"></p>
   </div>
   <div class="wrap">
-    <h2>الموقع وأوقات الصلاة</h2>
+    <h2 data-t="language"></h2>
+    <div class="form">
+      <label class="f"><span data-t="language"></span><select id="lang"><option value="auto" data-t="langAuto"></option><option value="ar" lang="ar">العربية</option><option value="en" lang="en">English</option></select></label>
+    </div>
+    <h2 data-t="locH"></h2>
     <div class="form">
       <p id="locnow" class="muted"></p>
       <div class="tprev" id="tprev"></div>
-      <label class="f"><span>اختر مدينة</span><select id="city"></select></label>
-      <div class="acts"><button id="geo" class="btn" type="button">استخدم موقعي الحالي</button></div>
+      <label class="f"><span data-t="chooseCity"></span><select id="city"></select></label>
+      <div class="acts"><button id="geo" class="btn" type="button" data-t="useGeo"></button></div>
       <div class="two">
-        <label class="f"><span>خط العرض</span><input id="lat" type="number" inputmode="decimal" step="0.0001" placeholder="33.5138"></label>
-        <label class="f"><span>خط الطول</span><input id="lng" type="number" inputmode="decimal" step="0.0001" placeholder="36.2765"></label>
+        <label class="f"><span data-t="lat"></span><input id="lat" type="number" inputmode="decimal" step="0.0001" placeholder="59.9139"></label>
+        <label class="f"><span data-t="lng"></span><input id="lng" type="number" inputmode="decimal" step="0.0001" placeholder="10.7522"></label>
       </div>
-      <div class="acts"><button id="setll" class="btn ghost" type="button">احفظ الإحداثيات</button></div>
-      <label class="f"><span>طريقة الحساب</span><select id="method"></select></label>
-      <label class="f"><span>وقت العصر</span><select id="asr"><option value="std">الجمهور: ظل الشيء مثله</option><option value="hanafi">الحنفي: ظل الشيء مثلاه</option></select></label>
-      <label class="f"><span>البلاد الشمالية (حين لا يغيب الشفق)</span><select id="hl"><option value="NightMiddle">منتصف الليل</option><option value="OneSeventh">سُبع الليل</option><option value="AngleBased">نسبة الزاوية</option><option value="None">بلا تعديل</option></select></label>
+      <div class="acts"><button id="setll" class="btn ghost" type="button" data-t="saveLL"></button></div>
+      <label class="f"><span data-t="method"></span><select id="method"></select></label>
+      <label class="f"><span data-t="asrTime"></span><select id="asr"><option value="std" data-t="asrStd"></option><option value="hanafi" data-t="asrHanafi"></option></select></label>
+      <label class="f"><span data-t="hlH"></span><select id="hl"><option value="NightMiddle" data-t="hlMid"></option><option value="OneSeventh" data-t="hl7"></option><option value="AngleBased" data-t="hlAngle"></option><option value="None" data-t="hlNone"></option></select></label>
       <details>
-        <summary>تعديل الأوقات بالدقائق لتطابق مسجدك</summary>
+        <summary data-t="adjH"></summary>
         <div class="three" id="adjs"></div>
       </details>
     </div>
+    <h2 data-t="ttH"></h2>
+    <div class="form" id="ttsec">
+      <p class="muted" data-t="ttIntro"></p>
+      <div id="ttmonths"></div>
+      <div class="checks" id="ttusew"><label><input id="tt-use" type="checkbox"><span data-t="ttUse"></span></label></div>
+      <label class="f"><span data-t="ttFile"></span><input id="ttfile" type="file" accept="image/*,application/pdf,.pdf,.csv,.tsv,.txt,text/plain,text/csv"></label>
+      <label class="f"><span data-t="ttPaste"></span><textarea id="tttext" spellcheck="false"></textarea></label>
+      <div class="acts"><button id="ttread" class="btn ghost" type="button" data-t="ttRead"></button></div>
+      <p class="muted" data-t="ttTip"></p>
+      <p id="ttstat" class="muted" role="status" aria-live="polite"></p>
+      <div id="ttprev" class="form" hidden>
+        <div class="two">
+          <label class="f"><span data-t="ttStart"></span><input id="ttstart" type="date"></label>
+          <label class="f"><span data-t="ttName"></span><input id="ttname" type="text" maxlength="60" autocomplete="off"></label>
+        </div>
+        <details id="ttcols">
+          <summary data-t="ttColsH"></summary>
+          <div class="three" id="ttmap"></div>
+        </details>
+        <p class="muted" data-t="ttCheck"></p>
+        <p class="muted" data-t="ttEmptyOk"></p>
+        <div class="ttwrap"><table class="tt" id="tttab"></table></div>
+        <div class="acts"><button id="ttsave" class="btn" type="button" data-t="ttSave"></button><button id="ttcancel" class="btn ghost" type="button" data-t="cancel"></button></div>
+      </div>
+    </div>
     <div id="ntfsec" hidden>
-    <h2>تنبيهات الصلاة</h2>
+    <h2 data-t="ntfH"></h2>
     <div class="form">
-      <div class="checks"><label><input id="ntf-on" type="checkbox">نبّهني بأوقات الصلاة</label></div>
+      <div class="checks"><label><input id="ntf-on" type="checkbox"><span data-t="ntfOn"></span></label></div>
       <div id="ntfopts" class="form">
         <div class="checks" id="ntfps"></div>
-        <label class="f"><span>متى يصل التنبيه</span><select id="ntf-off"><option value="0">عند دخول الوقت</option><option value="5">قبل الوقت بـ٥ دقائق</option><option value="10">قبل الوقت بـ١٠ دقائق</option><option value="15">قبل الوقت بـ١٥ دقيقة</option><option value="20">قبل الوقت بـ٢٠ دقيقة</option><option value="30">قبل الوقت بنصف ساعة</option></select></label>
-        <div class="checks"><label><input id="ntf-log" type="checkbox">تذكير يومي بتسجيل الصلوات</label></div>
-        <label class="f" id="ntf-atw"><span>وقت التذكير</span><input id="ntf-at" type="time" value="22:00"></label>
+        <label class="f"><span data-t="ntfWhen"></span><select id="ntf-off"></select></label>
+        <div class="checks"><label><input id="ntf-log" type="checkbox"><span data-t="ntfLog"></span></label></div>
+        <label class="f" id="ntf-atw"><span data-t="ntfLogAt"></span><input id="ntf-at" type="time" value="22:00"></label>
+        <h3 class="sub" data-t="fastNtfH"></h3>
+        <p class="muted" data-t="ntfFastDays"></p>
+        <div class="checks"><label><input id="ntf-suhoor" type="checkbox"><span data-t="ntfSuhoor"></span></label></div>
+        <label class="f" id="ntf-smw"><span data-t="ntfSuhoorWhen"></span><select id="ntf-sm"></select></label>
+        <div class="checks" id="ntf-sfw"><label><input id="ntf-sunf" type="checkbox"><span data-t="ntfSunnahF"></span></label></div>
+        <div class="checks"><label><input id="ntf-iftar" type="checkbox"><span data-t="ntfIftar"></span></label></div>
         <p id="ntfstat" class="muted"></p>
-        <div class="acts"><button id="ntf-exact" class="btn" type="button" hidden>اسمح بالتنبيه في الوقت الدقيق</button><button id="ntf-test" class="btn ghost" type="button">جرّب تنبيهاً</button></div>
+        <div class="acts"><button id="ntf-exact" class="btn" type="button" data-t="ntfExact" hidden></button><button id="ntf-test" class="btn ghost" type="button" data-t="ntfTest"></button></div>
       </div>
     </div>
     </div>
-    <h2>التاريخ والعرض</h2>
+    <h2 data-t="dispH"></h2>
     <div class="form">
-      <label class="f"><span>تصحيح التاريخ الهجري <b id="hprev"></b></span><select id="hijri"><option value="-2">ناقص يومين</option><option value="-1">ناقص يوم</option><option value="0">بلا تصحيح (أم القرى)</option><option value="1">زائد يوم</option><option value="2">زائد يومين</option></select></label>
+      <label class="f"><span><span data-t="hijriFix"></span> <b id="hprev"></b></span><select id="hijri"><option value="-2" data-t="hm2"></option><option value="-1" data-t="hm1"></option><option value="0" data-t="h0"></option><option value="1" data-t="hp1"></option><option value="2" data-t="hp2"></option></select></label>
       <div class="two">
-        <label class="f"><span>بداية الأسبوع</span><select id="week"><option value="6">السبت</option><option value="0">الأحد</option><option value="1">الاثنين</option></select></label>
-        <label class="f"><span>الأرقام</span><select id="digits"><option value="arab">١٢٣</option><option value="latn">123</option></select></label>
+        <label class="f"><span data-t="weekStart"></span><select id="week"></select></label>
+        <label class="f"><span data-t="clock"></span><select id="clock"><option value="auto" data-t="clockAuto"></option><option value="12" data-t="clock12"></option><option value="24" data-t="clock24"></option></select></label>
       </div>
+      <label class="f" id="digitsw"><span data-t="digits"></span><select id="digits"><option value="arab">١٢٣</option><option value="latn">123</option></select></label>
     </div>
-    <h2>ما يظهر في صفحة اليوم</h2>
+    <h2 data-t="todayH"></h2>
     <div class="form">
       <div class="checks" id="sns"></div>
-      <div class="checks"><label><input id="jumuah" type="checkbox">صلاة الجمعة مكان الظهر يوم الجمعة</label></div>
-      <label class="f"><span>ركعات التراويح المعتادة (الوتر يُسجَّل وحده)</span><select id="tdef"><option value="8">٨ ركعات</option><option value="20">٢٠ ركعة</option></select></label>
+      <div class="checks"><label><input id="jumuah" type="checkbox"><span data-t="jumuahOpt"></span></label></div>
+      <label class="f"><span data-t="tarDef"></span><select id="tdef"></select></label>
     </div>
-    <h2>النسخ الاحتياطي</h2>
+    <h2 data-t="backupH"></h2>
     <div class="form">
-      <p class="muted">البيانات على هذا الجهاز وحده؛ احفظ نسخة من حين لآخر حتى لا تضيع إن مُسح المتصفح أو تغيّر الهاتف.</p>
-      <div class="acts"><button id="exp" class="btn" type="button">حفظ نسخة</button><button id="copy" class="btn ghost" type="button">نسخ النسخة كنص</button></div>
-      <label class="f"><span>استعادة من ملف</span><input id="impf" type="file" accept="application/json,.json"></label>
-      <label class="f"><span>أو الصق نص النسخة</span><textarea id="impt" spellcheck="false"></textarea></label>
-      <div class="acts"><button id="impb" class="btn ghost" type="button">استعادة من النص</button></div>
+      <p class="muted" data-t="backupIntro"></p>
+      <div class="acts"><button id="exp" class="btn" type="button" data-t="exp"></button><button id="copy" class="btn ghost" type="button" data-t="copyB"></button></div>
+      <label class="f"><span data-t="impFile"></span><input id="impf" type="file" accept="application/json,.json"></label>
+      <label class="f"><span data-t="impPaste"></span><textarea id="impt" spellcheck="false"></textarea></label>
+      <div class="acts"><button id="impb" class="btn ghost" type="button" data-t="impBtn"></button></div>
     </div>
     <div id="instsec">
-    <h2>التثبيت</h2>
+    <h2 data-t="instH"></h2>
     <div class="form">
-      <p class="muted">آيفون: من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة Chrome اختر «تثبيت التطبيق». يعمل بعدها بلا إنترنت.</p>
-      <div class="acts"><button id="inst" class="btn" type="button" hidden>ثبّت التطبيق الآن</button></div>
+      <p class="muted" data-t="instIntro"></p>
+      <div class="acts"><button id="inst" class="btn" type="button" data-t="instBtn" hidden></button></div>
     </div>
     </div>
-    <p class="muted" style="margin-top:20px"><a href="privacy.html" style="color:var(--act)">سياسة الخصوصية</a></p>
-    <h2>مسح السجلات</h2>
+    <p class="muted" style="margin-top:20px"><a href="privacy.html" style="color:var(--act)" data-t="privacy"></a></p>
+    <h2 data-t="wipeH"></h2>
     <div class="form">
-      <p class="muted">يمسح كل التسجيلات والقضاء ويُبقي الإعدادات.</p>
-      <div class="acts"><button id="wipe" class="btn danger" type="button">مسح كل السجلات</button></div>
+      <p class="muted" data-t="wipeIntro"></p>
+      <div class="acts"><button id="wipe" class="btn danger" type="button" data-t="wipeBtn"></button></div>
     </div>
   </div>
 </section>
 
 </main>
 
-<nav id="nav" aria-label="الأقسام">
-  <a href="#today" data-v="today"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>اليوم</a>
-  <a href="#month" data-v="month"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>الروزنامة</a>
-  <a href="#qada" data-v="qada"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 7.5V12l3 2"/></svg>القضاء</a>
-  <a href="#prefs" data-v="prefs"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>الإعدادات</a>
+<nav id="nav" data-ta="aria-label:sections">
+  <a href="#today" data-v="today"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span data-t="navToday"></span></a>
+  <a href="#month" data-v="month"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-t="navMonth"></span></a>
+  <a href="#qada" data-v="qada"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 7.5V12l3 2"/></svg><span data-t="navQada"></span></a>
+  <a href="#prefs" data-v="prefs"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span data-t="navPrefs"></span></a>
 </nav>
 
 <div id="scrim" hidden></div>
@@ -375,950 +458,14 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var
   <h3 id="shtitle"></h3>
   <p id="shsub"></p>
   <div id="shbody"></div>
-  <button id="shclose" class="btn ghost wide" type="button">إغلاق</button>
+  <button id="shclose" class="btn ghost wide" type="button" data-t="close"></button>
 </div>
-<div id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button id="tundo" type="button">تراجع</button></div>
+<div id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button id="tundo" type="button" data-t="undo"></button></div>
 
 <script src="capacitor.js"></script>
-<script>
-{
-const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
-const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const KEY = 'salati:v1';
-/* Running inside the iOS/Android app (Capacitor)? Plugins are reached through the core bundle in capacitor.js. */
-const CAPX = window.capacitorExports;
-const NATIVE = !!(CAPX && window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-const PLATFORM = NATIVE ? window.Capacitor.getPlatform() : 'web';
-const PLUGS = {};
-const plug = n => PLUGS[n] || (PLUGS[n] = CAPX.registerPlugin(n));
-
-const PR = [{id:'fajr',n:'الفجر'},{id:'dhuhr',n:'الظهر'},{id:'asr',n:'العصر'},{id:'maghrib',n:'المغرب'},{id:'isha',n:'العشاء'}];
-const PN = {fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
-const TN = {fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
-const SUN = {
-  fajr:[{id:'fajr_b',n:'سنة الفجر',r:2}],
-  dhuhr:[{id:'dhuhr_b',n:'القبلية',r:4},{id:'dhuhr_a',n:'البعدية',r:2}],
-  asr:[{id:'asr_b',n:'القبلية',r:4}],
-  maghrib:[{id:'maghrib_b',n:'القبلية',r:2},{id:'maghrib_a',n:'البعدية',r:2}],
-  isha:[{id:'isha_b',n:'القبلية',r:2},{id:'isha_a',n:'البعدية',r:2}]
-};
-const XT = [{id:'duha',n:'الضحى'},{id:'witr',n:'الوتر'},{id:'qiyam',n:'قيام الليل'}];
-const SNAMES = {fajr_b:'سنة الفجر',dhuhr_b:'قبلية الظهر',dhuhr_a:'بعدية الظهر',asr_b:'قبلية العصر',maghrib_b:'قبلية المغرب',maghrib_a:'بعدية المغرب',isha_b:'قبلية العشاء',isha_a:'بعدية العشاء',duha:'الضحى',witr:'الوتر',qiyam:'قيام الليل'};
-const SKEYS = Object.keys(SNAMES);
-const ST = {
-  jamaah:{n:'جماعة',d:'في المسجد أو مع جماعة',c:'var(--jam)'},
-  ontime:{n:'في وقتها',d:'أدّيتها في وقتها',c:'var(--ok)'},
-  late:{n:'متأخرة',d:'قبل خروج الوقت لكن متأخراً',c:'var(--late)'},
-  missed:{n:'فاتتني',d:'تُضاف إلى قائمة القضاء',c:'var(--miss)'},
-  qada:{n:'قضيتها',d:'صلّيتها قضاءً بعد فواتها',c:'var(--qada)'},
-  excused:{n:'عذر شرعي',d:'لا قضاء فيها',c:'var(--exc)'}
-};
-const KEPT = new Set(['jamaah','ontime','late','excused']);
-const FS = {
-  fast:{n:'صائم',c:'var(--ok)'},
-  missed:{n:'أفطرت، عليّ قضاؤه',c:'var(--miss)'},
-  sunnah:{n:'صيام تطوّع',c:'var(--ok)'},
-  qada:{n:'صيام قضاء',c:'var(--qada)'},
-  other:{n:'نذر أو كفّارة',c:'var(--late)'}
-};
-const FASTED = new Set(['fast','sunnah','qada','other']);
-const METHODS = {
-  MWL:{n:'رابطة العالم الإسلامي',f:18,i:17},
-  Egypt:{n:'الهيئة المصرية العامة للمساحة',f:19.5,i:17.5},
-  Makkah:{n:'أم القرى، مكة المكرمة',f:18.5,i:'90'},
-  Karachi:{n:'جامعة العلوم الإسلامية، كراتشي',f:18,i:18},
-  Turkey:{n:'رئاسة الشؤون الدينية التركية',f:18,i:17},
-  Gulf:{n:'منطقة الخليج',f:19.5,i:'90'},
-  ISNA:{n:'أمريكا الشمالية (ISNA)',f:15,i:15}
-};
-const CITIES = [
-  ['دمشق',33.5138,36.2765,'Asia/Damascus'],['حلب',36.2021,37.1343,'Asia/Damascus'],['حمص',34.7324,36.7137,'Asia/Damascus'],
-  ['حماة',35.1318,36.7578,'Asia/Damascus'],['اللاذقية',35.5317,35.7915,'Asia/Damascus'],['طرطوس',34.889,35.8866,'Asia/Damascus'],
-  ['إدلب',35.9306,36.6339,'Asia/Damascus'],['دير الزور',35.3359,40.1408,'Asia/Damascus'],['الرقة',35.9594,39.0079,'Asia/Damascus'],
-  ['درعا',32.6189,36.1021,'Asia/Damascus'],['السويداء',32.709,36.5695,'Asia/Damascus'],['الحسكة',36.5024,40.7477,'Asia/Damascus'],
-  ['القامشلي',37.0522,41.232,'Asia/Damascus'],['بيروت',33.8938,35.5018,'Asia/Beirut'],['عمّان',31.9539,35.9106,'Asia/Amman'],
-  ['القدس',31.7683,35.2137,'Asia/Jerusalem'],['بغداد',33.3152,44.3661,'Asia/Baghdad'],['القاهرة',30.0444,31.2357,'Africa/Cairo','Egypt'],
-  ['مكة المكرمة',21.4225,39.8262,'Asia/Riyadh','Makkah'],['المدينة المنورة',24.4672,39.6111,'Asia/Riyadh','Makkah'],['الرياض',24.7136,46.6753,'Asia/Riyadh','Makkah'],
-  ['دبي',25.2048,55.2708,'Asia/Dubai','Gulf'],['الدوحة',25.2854,51.531,'Asia/Qatar','Gulf'],['الكويت',29.3759,47.9774,'Asia/Kuwait','Gulf'],
-  ['إسطنبول',41.0082,28.9784,'Europe/Istanbul','Turkey'],['غازي عنتاب',37.0662,37.3833,'Europe/Istanbul','Turkey'],['أنقرة',39.9334,32.8597,'Europe/Istanbul','Turkey'],
-  ['برلين',52.52,13.405,'Europe/Berlin'],['هامبورغ',53.5511,9.9937,'Europe/Berlin'],['ميونخ',48.1351,11.582,'Europe/Berlin'],
-  ['فيينا',48.2082,16.3738,'Europe/Vienna'],['أمستردام',52.3676,4.9041,'Europe/Amsterdam'],['بروكسل',50.8503,4.3517,'Europe/Brussels'],
-  ['باريس',48.8566,2.3522,'Europe/Paris'],['لندن',51.5074,-0.1278,'Europe/London'],['كوبنهاغن',55.6761,12.5683,'Europe/Copenhagen'],
-  ['ستوكهولم',59.3293,18.0686,'Europe/Stockholm'],['مالمو',55.605,13.0038,'Europe/Stockholm'],['أوسلو',59.9139,10.7522,'Europe/Oslo'],
-  ['برغن',60.3913,5.3221,'Europe/Oslo'],['هلسنكي',60.1699,24.9384,'Europe/Helsinki'],['تورونتو',43.6532,-79.3832,'America/Toronto','ISNA']
-].map(([n,lat,lng,tz,m]) => ({n,lat,lng,tz,m}));
-const GM = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
-const HM = ['محرّم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوّال','ذو القعدة','ذو الحجة'];
-const HMS = ['محرّم','صفر','ربيع١','ربيع٢','جمادى١','جمادى٢','رجب','شعبان','رمضان','شوّال','القعدة','الحجة'];
-const WD = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const WDS = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
-const DEF = {loc:null,method:'MWL',asr:'std',hl:'NightMiddle',adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijri:0,week:6,digits:'arab',jumuah:true,tarawih:8,
-  sunan:{fajr_b:1,dhuhr_b:1,dhuhr_a:1,asr_b:0,maghrib_b:0,maghrib_a:1,isha_b:0,isha_a:1,duha:1,witr:1,qiyam:1},
-  ntf:{on:false,off:0,p:{fajr:1,sunrise:0,dhuhr:1,asr:1,maghrib:1,isha:1},log:0,at:'22:00'}};
-const CK = '<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>';
-const ICON = {jamaah:'<path d="M2.5 12.8l4 4 8.2-9"/><path d="M11.4 16.1l.7.7 8.4-9.2"/>',ontime:CK,late:'<circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.3l2.8 1.7"/>',
-  missed:'<path d="M7 7l10 10M17 7 7 17"/>',qada:'<path d="M9 7.5h5.5a4.5 4.5 0 0 1 0 9H8"/><path d="M11.5 4.5l-3 3 3 3"/>',excused:'<path d="M7 12h10"/>'};
-const svgI = st => `<svg viewBox="0 0 24 24" class="si" aria-hidden="true">${ICON[st]||''}</svg>`;
-
-/* ---------- dates ---------- */
-const pad = n => String(n).padStart(2,'0');
-const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const dateOf = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d, 12); };
-const addDays = (k, n) => { const d = dateOf(k); d.setDate(d.getDate()+n); return keyOf(d); };
-const todayKey = () => keyOf(new Date());
-const isKey = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
-const AR = '٠١٢٣٤٥٦٧٨٩';
-const num = v => S.set.digits === 'arab' ? String(v).replace(/\d/g, c => AR[c]) : String(v);
-
-const HF = (() => {
-  for (const c of ['islamic-umalqura','islamic-civil','islamic']) {
-    try { const f = new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn', {day:'numeric',month:'numeric',year:'numeric'}); if (f.resolvedOptions().calendar === c) return f; } catch (e) {}
-  }
-  return null;
-})();
-const hcache = new Map();
-function hijri(k){
-  const ck = k + '|' + S.set.hijri;
-  if (hcache.has(ck)) return hcache.get(ck);
-  let r = null;
-  if (HF) { try { const p = {}; for (const x of HF.formatToParts(dateOf(addDays(k, S.set.hijri)))) p[x.type] = x.value; r = {d:parseInt(p.day), m:parseInt(p.month), y:parseInt(p.year)}; if (!r.d || !r.m) r = null; } catch (e) { r = null; } }
-  if (hcache.size > 5000) hcache.clear();
-  hcache.set(ck, r);
-  return r;
-}
-const hijriLabel = h => h ? `${num(h.d)} ${HM[h.m-1]} ${num(h.y)} هـ` : '';
-function shortDate(k){ const d = dateOf(k); return `${WD[d.getDay()]} ${num(d.getDate())} ${GM[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + num(d.getFullYear()) : ''}`; }
-function longDate(k){ const d = dateOf(k); return `${WD[d.getDay()]} ${num(d.getDate())} ${GM[d.getMonth()]} ${num(d.getFullYear())}`; }
-const rakat = n => n === 1 ? 'ركعة واحدة' : n === 2 ? 'ركعتان' : n <= 10 ? `${num(n)} ركعات` : `${num(n)} ركعة`;
-const pname = (p, k) => p === 'dhuhr' && S.set.jumuah && dateOf(k).getDay() === 5 ? 'الجمعة' : PN[p];
-
-function dayInfo(k){
-  const h = hijri(k), wd = dateOf(k).getDay(), tags = [];
-  const ramadan = !!h && h.m === 9;
-  let forbid = '';
-  if (h) {
-    if (h.m === 10 && h.d === 1) forbid = 'عيد الفطر: يحرم صيامه';
-    else if (h.m === 12 && h.d === 10) forbid = 'عيد الأضحى: يحرم صيامه';
-    else if (h.m === 12 && h.d >= 11 && h.d <= 13) forbid = 'من أيام التشريق: لا تُصام';
-    if (ramadan) tags.push(h.d >= 21 ? 'العشر الأواخر من رمضان' : 'رمضان: صيامه فرض');
-    if (!forbid && !ramadan) {
-      if (h.m === 12 && h.d === 9) tags.push('يوم عرفة: يُستحب صيامه');
-      else if (h.m === 12 && h.d < 9) tags.push('من العشر الأوائل من ذي الحجة');
-      if (h.m === 1 && h.d === 9) tags.push('تاسوعاء');
-      if (h.m === 1 && h.d === 10) tags.push('يوم عاشوراء');
-      if (h.d >= 13 && h.d <= 15) tags.push('من الأيام البيض');
-      if (h.m === 10 && h.d >= 2) tags.push('من شهر شوّال: صيام الست');
-    }
-  }
-  if (!forbid && !ramadan && (wd === 1 || wd === 4)) tags.push(`يوم ${WD[wd]}: يُسنّ صيامه`);
-  const nh = hijri(addDays(k, 1));
-  return {h, ramadan, forbid, tags, tarawih: !!nh && nh.m === 9, tnight: nh && nh.m === 9 ? nh.d : 0};
-}
-
-/* ---------- prayer times (astronomical) ---------- */
-const RD = Math.PI / 180;
-const dsin = d => Math.sin(d*RD), dcos = d => Math.cos(d*RD), dtan = d => Math.tan(d*RD);
-const dasin = x => Math.asin(x)/RD, dacos = x => Math.acos(x)/RD, datan2 = (y, x) => Math.atan2(y, x)/RD, dacot = x => Math.atan(1/x)/RD;
-const fix = (a, b) => a - b*Math.floor(a/b);
-const fixH = a => fix(a, 24);
-function julian(y, m, d){ if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y/100), B = 2 - A + Math.floor(A/4); return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + B - 1524.5; }
-function tzOffset(tz, y, m, d){
-  const local = -new Date(y, m-1, d, 12).getTimezoneOffset()/60;
-  if (!tz) return local;
-  try {
-    const ts = Date.UTC(y, m-1, d, 12), p = {};
-    for (const x of new Intl.DateTimeFormat('en-US', {timeZone:tz, hourCycle:'h23', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric'}).formatToParts(ts)) p[x.type] = x.value;
-    return (Date.UTC(+p.year, +p.month-1, +p.day, (+p.hour) % 24, +p.minute) - ts) / 3600000;
-  } catch (e) { return local; }
-}
-function nowHours(tz){
-  const d = new Date();
-  if (tz) { try { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', {timeZone:tz, hourCycle:'h23', hour:'numeric', minute:'numeric'}).formatToParts(d)) p[x.type] = x.value; return ((+p.hour) % 24) + (+p.minute)/60; } catch (e) {} }
-  return d.getHours() + d.getMinutes()/60;
-}
-function prayerTimes(k){
-  const L = S.set.loc;
-  if (!L) return null;
-  const [y, m, d] = k.split('-').map(Number);
-  const lat = L.lat, lng = L.lng, M = METHODS[S.set.method] || METHODS.MWL;
-  const jd = julian(y, m, d) - lng/(15*24);
-  const sun = t => {
-    const D = jd + t - 2451545;
-    const g = fix(357.529 + 0.98560028*D, 360), q = fix(280.459 + 0.98564736*D, 360);
-    const Ls = fix(q + 1.915*dsin(g) + 0.020*dsin(2*g), 360), e = 23.439 - 0.00000036*D;
-    const RA = datan2(dcos(e)*dsin(Ls), dcos(Ls)) / 15;
-    return {decl: dasin(dsin(e)*dsin(Ls)), eqt: q/15 - fixH(RA)};
-  };
-  const mid = t => fixH(12 - sun(t).eqt);
-  const angleT = (a, t, ccw) => { const s = sun(t), v = dacos((-dsin(a) - dsin(s.decl)*dsin(lat)) / (dcos(s.decl)*dcos(lat))) / 15; return mid(t) + (ccw ? -v : v); };
-  const asrT = (f, t) => { const dec = sun(t).decl; return angleT(-dacot(f + dtan(Math.abs(lat - dec))), t); };
-  const ishaAngle = typeof M.i === 'number';
-  let T = {fajr:5, sunrise:6, dhuhr:12, asr:13, sunset:18, isha:18};
-  for (let it = 0; it < 2; it++) {
-    const p = x => (isFinite(x) ? x : 12) / 24;
-    T = {fajr:angleT(M.f, p(T.fajr), true), sunrise:angleT(0.833, p(T.sunrise), true), dhuhr:mid(p(T.dhuhr)),
-      asr:asrT(S.set.asr === 'hanafi' ? 2 : 1, p(T.asr)), sunset:angleT(0.833, p(T.sunset)), isha:ishaAngle ? angleT(M.i, p(T.isha)) : 18};
-  }
-  const off = tzOffset(L.tz, y, m, d) - lng/15;
-  for (const x in T) T[x] += off;
-  T.maghrib = T.sunset;
-  if (!ishaAngle) T.isha = T.maghrib + (+M.i)/60;
-  if (S.set.hl !== 'None' && isFinite(T.sunrise) && isFinite(T.sunset)) {
-    const night = fixH(T.sunrise - T.sunset);
-    const part = a => (S.set.hl === 'AngleBased' ? a/60 : S.set.hl === 'OneSeventh' ? 1/7 : 1/2) * night;
-    const fp = part(M.f);
-    if (!isFinite(T.fajr) || fixH(T.sunrise - T.fajr) > fp) T.fajr = T.sunrise - fp;
-    if (ishaAngle) { const ip = part(M.i); if (!isFinite(T.isha) || fixH(T.isha - T.sunset) > ip) T.isha = T.sunset + ip; }
-  }
-  for (const x of ['fajr','sunrise','dhuhr','asr','maghrib','isha']) T[x] += (S.set.adj[x] || 0)/60;
-  return T;
-}
-function fmtT(h){
-  if (h == null || !isFinite(h)) return '—';
-  h = fixH(h + 0.5/60);
-  let H = Math.floor(h); const Mi = Math.floor((h - H)*60), sfx = H < 12 ? 'ص' : 'م';
-  H = H % 12 || 12;
-  return `${num(H)}:${num(pad(Mi))} ${sfx}`;
-}
-
-/* ---------- storage ---------- */
-let storeOK = true;
-function blank(){ return {v:1, days:{}, debt:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,fast:0}, paid:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, set:JSON.parse(JSON.stringify(DEF))}; }
-function tidy(x){
-  if (x.p && !Object.keys(x.p).length) delete x.p;
-  if (x.qd) { for (const p in x.qd) if (x.p?.[p] !== 'qada') delete x.qd[p]; if (!Object.keys(x.qd).length) delete x.qd; }
-  if (x.s && !Object.keys(x.s).length) delete x.s;
-  if (!x.t) delete x.t;
-  if (!x.f) delete x.f;
-}
-function clean(d){
-  const o = blank();
-  if (!d || typeof d !== 'object') return o;
-  if (d.days && typeof d.days === 'object') for (const [k, v] of Object.entries(d.days)) {
-    if (!isKey(k) || !v || typeof v !== 'object') continue;
-    const x = {};
-    if (v.p && typeof v.p === 'object') { x.p = {}; for (const p of PR) if (ST[v.p[p.id]]) x.p[p.id] = v.p[p.id]; }
-    if (v.qd && typeof v.qd === 'object') { x.qd = {}; for (const p of PR) if (isKey(v.qd[p.id])) x.qd[p.id] = v.qd[p.id]; }
-    if (v.s && typeof v.s === 'object') { x.s = {}; for (const s of SKEYS) if (v.s[s]) x.s[s] = 1; }
-    if (v.t) x.t = clamp(parseInt(v.t) || 0, 0, 40);
-    if (FS[v.f]) x.f = v.f;
-    tidy(x);
-    if (Object.keys(x).length) o.days[k] = x;
-  }
-  for (const k in o.debt) o.debt[k] = Math.max(0, parseInt(d.debt?.[k]) || 0);
-  for (const k in o.paid) o.paid[k] = clamp(parseInt(d.paid?.[k]) || 0, 0, o.debt[k]);
-  const s = d.set && typeof d.set === 'object' ? d.set : {}, t = o.set;
-  if (s.loc && isFinite(s.loc.lat) && isFinite(s.loc.lng) && Math.abs(s.loc.lat) <= 90 && Math.abs(s.loc.lng) <= 180)
-    t.loc = {name:String(s.loc.name || 'موقع').slice(0, 60), lat:+s.loc.lat, lng:+s.loc.lng, tz:typeof s.loc.tz === 'string' ? s.loc.tz.slice(0, 60) : ''};
-  if (METHODS[s.method]) t.method = s.method;
-  if (['std','hanafi'].includes(s.asr)) t.asr = s.asr;
-  if (['NightMiddle','OneSeventh','AngleBased','None'].includes(s.hl)) t.hl = s.hl;
-  for (const k in t.adj) t.adj[k] = clamp(parseInt(s.adj?.[k]) || 0, -60, 60);
-  t.hijri = clamp(parseInt(s.hijri) || 0, -2, 2);
-  if ([6,0,1].includes(s.week)) t.week = s.week;
-  if (['arab','latn'].includes(s.digits)) t.digits = s.digits;
-  if (typeof s.jumuah === 'boolean') t.jumuah = s.jumuah;
-  if ([8,20].includes(s.tarawih)) t.tarawih = s.tarawih;
-  if (s.sunan && typeof s.sunan === 'object') for (const k in t.sunan) if (k in s.sunan) t.sunan[k] = s.sunan[k] ? 1 : 0;
-  const n = s.ntf && typeof s.ntf === 'object' ? s.ntf : {};
-  t.ntf.on = n.on === true;
-  if ([0,5,10,15,20,30].includes(n.off)) t.ntf.off = n.off;
-  if (n.p && typeof n.p === 'object') for (const k in t.ntf.p) if (k in n.p) t.ntf.p[k] = n.p[k] ? 1 : 0;
-  t.ntf.log = n.log ? 1 : 0;
-  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(n.at || '')) t.ntf.at = n.at;
-  o.ts = Math.max(0, +d.ts || 0);
-  return o;
-}
-function load(){
-  let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { storeOK = false; }
-  let d = null;
-  try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
-  return clean(d);
-}
-function save(){
-  S.ts = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; } catch (e) { storeOK = false; }
-  queueFile();
-  $('#nostore').hidden = storeOK || NATIVE;
-}
-
-let S = load();
-let hist = [], view = 'today', cur = todayKey(), lastToday = cur, mon = {y:new Date().getFullYear(), m:new Date().getMonth()}, qlimit = 30;
-
-function change(msg, fn){
-  const snap = JSON.stringify(S);
-  fn();
-  if (JSON.stringify(S) === snap) { render(); return; }
-  hist.push(snap);
-  if (hist.length > 50) hist.shift();
-  save(); render();
-  if (msg) toast(msg, true);
-  if (S.set.ntf.on && S.set.ntf.log) reschedule();
-}
-function undo(){
-  const s = hist.pop();
-  if (!s) return;
-  S = JSON.parse(s); hcache.clear(); save(); render(); reschedule();
-  if (view === 'prefs') fillPrefs();
-  toast('تم التراجع', false);
-}
-const dayObj = k => S.days[k] || (S.days[k] = {});
-function tidyDay(k){ const x = S.days[k]; if (!x) return; tidy(x); if (!Object.keys(x).length) delete S.days[k]; }
-function setPrayer(k, p, st){
-  const d = dayObj(k);
-  d.p = d.p || {};
-  if (st) d.p[p] = st; else delete d.p[p];
-  if (st === 'qada') { d.qd = d.qd || {}; if (!d.qd[p]) d.qd[p] = todayKey(); }
-  else if (d.qd) delete d.qd[p];
-  tidyDay(k);
-}
-
-/* ---------- toast & sheet ---------- */
-let tTimer = 0;
-function toast(msg, canUndo){
-  $('#tmsg').textContent = msg;
-  $('#tundo').hidden = !canUndo;
-  $('#toast').hidden = false;
-  clearTimeout(tTimer);
-  tTimer = setTimeout(() => { $('#toast').hidden = true; }, canUndo ? 6000 : 2600);
-}
-let sheetPick = null, sheetBack = null;
-function sheet(o){
-  sheetBack = document.activeElement;
-  $('#shtitle').textContent = o.title;
-  $('#shsub').textContent = o.sub || '';
-  $('#shbody').innerHTML = o.html;
-  sheetPick = o.pick;
-  $('#scrim').hidden = false; $('#sheet').hidden = false;
-  ($('#shbody [data-pick].on') || $('#shbody [data-pick]') || $('#shclose')).focus();
-}
-function closeSheet(){
-  if ($('#sheet').hidden) return;
-  $('#scrim').hidden = true; $('#sheet').hidden = true; sheetPick = null;
-  if (sheetBack && document.contains(sheetBack)) { try { sheetBack.focus({preventScroll:true}); } catch (e) {} }
-}
-function ask(title, sub, ok, danger){
-  return new Promise(res => sheet({title, sub,
-    html:`<div class="acts"><button class="btn ${danger ? 'danger' : ''}" type="button" data-pick="1">${esc(ok)}</button><button class="btn ghost" type="button" data-pick="0">إلغاء</button></div>`,
-    pick:v => res(v === '1')}));
-}
-
-/* ---------- actions ---------- */
-function openPrayer(p){
-  const D = S.days[cur], st = D?.p?.[p], qd = D?.qd?.[p], nm = pname(p, cur);
-  sheet({
-    title:`${nm} · ${shortDate(cur)}`,
-    sub: st === 'qada' && qd ? `قُضيت يوم ${shortDate(qd)}` : st ? `مسجّلة: ${ST[st].n}` : 'لم تُسجَّل بعد',
-    html:`<div class="opts">${Object.entries(ST).map(([id, s]) => `<button type="button" class="opt ${st === id ? 'on' : ''}" data-pick="${id}" style="--c:${s.c}" aria-pressed="${st === id}"><span class="dot">${svgI(id)}</span><b>${s.n}</b><small>${s.d}</small></button>`).join('')}</div>${st ? '<button type="button" class="btn ghost wide" data-pick="">مسح التسجيل</button>' : ''}`,
-    pick:v => change(`${nm}: ${v ? ST[v].n : 'أُلغي التسجيل'}`, () => setPrayer(cur, p, v || null))
-  });
-}
-function quick(p){
-  const st = S.days[cur]?.p?.[p], nm = pname(p, cur);
-  if (!st) change(`${nm}: في وقتها`, () => setPrayer(cur, p, 'ontime'));
-  else if (st === 'ontime') change(`${nm}: أُلغي التسجيل`, () => setPrayer(cur, p, null));
-  else openPrayer(p);
-}
-function toggleS(id){
-  change('', () => { const d = dayObj(cur); d.s = d.s || {}; if (d.s[id]) delete d.s[id]; else d.s[id] = 1; tidyDay(cur); });
-}
-function setFast(f){
-  const was = S.days[cur]?.f;
-  change(f === was ? 'أُلغي تسجيل الصيام' : `الصيام: ${FS[f].n}`, () => { const d = dayObj(cur); if (f === was) delete d.f; else d.f = f; tidyDay(cur); });
-}
-function bulk(st){
-  change(st === 'missed' ? 'سُجّلت الباقية فائتة' : 'سُجّلت الباقية في وقتها', () => { for (const p of PR) if (!S.days[cur]?.p?.[p.id]) setPrayer(cur, p.id, st); });
-}
-function payOne(p){
-  const k = Object.keys(S.days).filter(x => S.days[x].p?.[p] === 'missed').sort()[0];
-  if (k) change(`قُضيت ${PN[p]} يوم ${shortDate(k)}`, () => setPrayer(k, p, 'qada'));
-  else if (S.debt[p] > S.paid[p]) change(`قُضيت ${PN[p]} من الدين التقديري`, () => { S.paid[p]++; });
-}
-function fastToday(){
-  const k = todayKey(), i = dayInfo(k), f = S.days[k]?.f;
-  if (i.forbid) return toast('لا يُصام هذا اليوم', false);
-  if (i.ramadan) return toast('اليوم من رمضان، سجّل صيامه من صفحة اليوم', false);
-  if (f) return toast(`صيام اليوم مسجّل: ${FS[f].n}`, false);
-  change('سُجّل صيام اليوم قضاءً', () => { dayObj(k).f = 'qada'; });
-}
-function rangeMark(from, to, ps, ram, dry){
-  let n = 0, nf = 0;
-  const tk = todayKey();
-  if (!isKey(from) || !isKey(to)) return {n, nf};
-  if (to > tk) to = tk;
-  if (from < '1900-01-01' || from > to) return {n, nf};
-  for (let k = from, g = 0; k <= to && g < 50000; k = addDays(k, 1), g++) {
-    const D = S.days[k];
-    for (const p of ps) if (!D?.p?.[p]) { n++; if (!dry) setPrayer(k, p, 'missed'); }
-    if (ram && !D?.f && dayInfo(k).ramadan) { nf++; if (!dry) dayObj(k).f = 'missed'; }
-  }
-  return {n, nf};
-}
-
-/* ---------- tallies ---------- */
-const kept = k => { const P = S.days[k]?.p; return !!P && PR.every(p => KEPT.has(P[p.id])); };
-function streaks(){
-  const tk = todayKey();
-  let c = 0, k = kept(tk) ? tk : addDays(tk, -1);
-  while (kept(k)) { c++; k = addDays(k, -1); }
-  let best = 0, run = 0;
-  const first = Object.keys(S.days).sort()[0];
-  if (first) for (let x = first, g = 0; x <= tk && g < 50000; x = addDays(x, 1), g++) { if (kept(x)) { run++; if (run > best) best = run; } else run = 0; }
-  return {c, best};
-}
-function tally(){
-  const m = {}, q = {};
-  for (const p of PR) { m[p.id] = 0; q[p.id] = 0; }
-  let fm = 0, fq = 0;
-  for (const D of Object.values(S.days)) {
-    if (D.p) for (const p in D.p) { if (D.p[p] === 'missed') m[p]++; else if (D.p[p] === 'qada') q[p]++; }
-    if (D.f === 'missed') fm++; else if (D.f === 'qada') fq++;
-  }
-  const rows = PR.map(p => { const u = Math.max(0, S.debt[p.id] - S.paid[p.id]); return {id:p.id, left:m[p.id] + u, und:u, made:q[p.id] + S.paid[p.id]}; });
-  return {rows, total:rows.reduce((a, r) => a + r.left, 0), fast:{left:Math.max(0, fm + S.debt.fast - fq), made:fq, miss:fm}};
-}
-
-/* ---------- views ---------- */
-const FR = {fajr:.05, sunrise:.15, dhuhr:.47, asr:.655, maghrib:.80, isha:.95};
-const arcX = f => 376 - f*352;
-function arcY(f){
-  const sr = FR.sunrise, ss = FR.maghrib, base = 118;
-  if (f >= sr && f <= ss) return base - 88*Math.sin(Math.PI*(f - sr)/(ss - sr));
-  const dd = f < sr ? (sr - f)/sr : (f - ss)/(1 - ss);
-  return base + 22*Math.sin(Math.PI/2*Math.min(1, dd));
-}
-function sunFrac(T, now){
-  const seq = ['fajr','sunrise','dhuhr','asr','maghrib','isha'], v = [];
-  let prev = -Infinity;
-  for (const x of seq) { let t = T[x]; if (!isFinite(t)) return null; t = fixH(t); while (t < prev) t += 24; v.push(t); prev = t; }
-  let n = now;
-  if (n < v[0]) n += 24;
-  if (n > v[5]) return null;
-  for (let i = 0; i < 5; i++) if (n <= v[i+1]) { const a = FR[seq[i]], b = FR[seq[i+1]]; return a + (b - a)*(n - v[i])/((v[i+1] - v[i]) || 1); }
-  return null;
-}
-function drawArc(T, P, isToday){
-  let path = '';
-  for (let i = 0; i <= 64; i++) { const f = i/64; path += (i ? 'L' : 'M') + arcX(f).toFixed(1) + ' ' + arcY(f).toFixed(1); }
-  let sunM = '';
-  if (isToday && T) {
-    const f = sunFrac(T, nowHours(S.set.loc?.tz));
-    if (f != null) { const x = arcX(f), y = arcY(f); sunM = `<circle class="glow" cx="${x}" cy="${y}" r="17"/><circle class="sunc" cx="${x}" cy="${y}" r="8"/>`; }
-  }
-  const marks = PR.map(p => {
-    const f = FR[p.id], x = arcX(f), y = arcY(f), st = P[p.id];
-    return `<g class="mk" data-act="sheet" data-p="${p.id}" role="button" tabindex="0" aria-label="${pname(p.id, cur)}: ${st ? ST[st].n : 'لم تُسجَّل'}">
-      <circle cx="${x}" cy="${y}" r="16" style="fill:${st ? ST[st].c : 'var(--band)'};stroke:${st ? 'var(--bg)' : 'rgba(255,255,255,.8)'}"/>
-      ${st ? `<g transform="translate(${x - 10} ${y - 10}) scale(.84)">${svgI(st).replace('class="si"', 'class="si" width="24" height="24"')}</g>` : ''}
-      <text x="${x}" y="${y + 36}">${pname(p.id, cur)}</text></g>`;
-  }).join('');
-  $('#arc').innerHTML = `<path class="hz" d="M8 118H392"/><path class="ap" d="${path}"/>${sunM}${marks}`;
-}
-function renderDay(){
-  const k = cur, tk = todayKey(), isToday = k === tk, i = dayInfo(k), D = S.days[k] || {}, P = D.p || {}, T = prayerTimes(k), d = dateOf(k);
-  $('#dwd').textContent = isToday ? `${WD[d.getDay()]} · اليوم` : WD[d.getDay()];
-  $('#dtitle').textContent = `${num(d.getDate())} ${GM[d.getMonth()]} ${num(d.getFullYear())}`;
-  $('#dhijri').textContent = hijriLabel(i.h);
-  $('#btoday').hidden = isToday;
-  $('#dnext').disabled = k >= tk;
-  const rec = PR.filter(p => P[p.id]).length;
-  $('#dsum').textContent = `سُجّل ${num(rec)} من ${num(5)}`;
-  let nextP = '';
-  if (isToday && T) {
-    const now = nowHours(S.set.loc?.tz);
-    const n = PR.find(p => isFinite(T[p.id]) && fixH(T[p.id]) > now);
-    if (n) nextP = n.id;
-    $('#dnextp').textContent = n ? `القادمة: ${pname(n.id, k)} ${fmtT(T[n.id])}` : '';
-  } else $('#dnextp').textContent = '';
-  $('#locnote').hidden = !!S.set.loc;
-  drawArc(T, P, isToday);
-
-  let html = '';
-  for (const p of PR) {
-    const st = P[p.id], s = ST[st], nm = pname(p.id, k);
-    const sun = SUN[p.id].filter(x => S.set.sunan[x.id]);
-    html += `<li class="row">
-      <button type="button" class="chk ${st ? 'on' : ''}" data-act="quick" data-p="${p.id}" style="--c:${s ? s.c : 'transparent'}" aria-label="${nm}: ${s ? s.n + '، اضغط للتعديل' : 'سجّلها في وقتها'}">${st ? svgI(st) : ''}</button>
-      <button type="button" class="info" data-act="sheet" data-p="${p.id}"><b>${nm}</b>${T ? `<span class="tm">${fmtT(T[p.id])}</span>` : ''}${nextP === p.id ? '<span class="nx">القادمة</span>' : ''}<span class="st" style="--sc:${s ? s.c : 'var(--mute)'}">${s ? s.n : 'لم تُسجَّل'}</span></button>
-      ${sun.length ? `<div class="pills">${sun.map(x => `<button type="button" class="pill ${D.s?.[x.id] ? 'on' : ''}" data-act="sun" data-s="${x.id}" aria-pressed="${!!D.s?.[x.id]}">${x.n} <small>${num(x.r)}</small></button>`).join('')}</div>` : ''}
-    </li>`;
-    if (p.id === 'fajr' && T) html += `<li class="sunrow">الشروق ${fmtT(T.sunrise)}</li>`;
-  }
-  $('#plist').innerHTML = html;
-  const left = PR.length - rec;
-  $('#bulk').innerHTML = left ? `<span>الباقية (${num(left)}):</span><button type="button" class="btn ghost sm" data-act="bulk" data-st="ontime">كلها في وقتها</button><button type="button" class="btn ghost sm" data-act="bulk" data-st="missed">كلها فائتة</button>` : '';
-
-  const xs = XT.filter(x => S.set.sunan[x.id]);
-  let xh = xs.map(x => `<button type="button" class="pill ${D.s?.[x.id] ? 'on' : ''}" data-act="sun" data-s="${x.id}" aria-pressed="${!!D.s?.[x.id]}">${x.n}</button>`).join('');
-  if (i.tarawih || D.t) {
-    xh += `<button type="button" class="pill ${D.t ? 'on' : ''}" data-act="tar" aria-pressed="${!!D.t}">التراويح${i.tnight ? ` <small>ليلة ${num(i.tnight)} رمضان</small>` : ''}</button>`;
-    if (D.t) xh += `<span class="step"><button type="button" data-act="tarn" data-n="-1" aria-label="ركعات أقل">−</button><span>${rakat(D.t)}</span><button type="button" data-act="tarn" data-n="1" aria-label="ركعات أكثر">+</button></span>`;
-  }
-  $('#xtra').innerHTML = xh;
-  $('#xsec').hidden = !xh;
-
-  $('#fhint').textContent = i.forbid || i.tags.join(' · ') || 'يوم عادي: سجّل صيام تطوّع أو قضاء أو نذر إن صمت.';
-  $('#fhint').classList.toggle('warn', !!i.forbid);
-  const opts = i.forbid ? [] : i.ramadan ? ['fast','missed'] : ['sunnah','qada','other'];
-  if (D.f && !opts.includes(D.f)) opts.push(D.f);
-  $('#fopts').innerHTML = opts.map(f => `<button type="button" data-act="fast" data-f="${f}" class="${D.f === f ? 'on' : ''}" style="--c:${FS[f].c}" aria-pressed="${D.f === f}">${FS[f].n}</button>`).join('');
-}
-function renderMonth(){
-  const {y, m} = mon, tk = todayKey(), n = new Date(y, m+1, 0).getDate(), now = new Date();
-  $('#mtitle').textContent = `${GM[m]} ${num(y)}`;
-  const h1 = hijri(keyOf(new Date(y, m, 1, 12))), h2 = hijri(keyOf(new Date(y, m, n, 12)));
-  $('#mhijri').textContent = h1 && h2 ? (h1.m === h2.m ? `${HM[h1.m-1]} ${num(h1.y)} هـ` : `${HM[h1.m-1]}${h1.y !== h2.y ? ' ' + num(h1.y) : ''} – ${HM[h2.m-1]} ${num(h2.y)} هـ`) : '';
-  $('#mnext').disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
-  const lead = (new Date(y, m, 1, 12).getDay() - S.set.week + 7) % 7;
-  let html = Array.from({length:7}, (_, i) => `<span class="wd">${WDS[(S.set.week + i) % 7]}</span>`).join('') + '<span></span>'.repeat(lead);
-  const c = {jamaah:0, ontime:0, late:0, qada:0, excused:0, missed:0, none:0};
-  let sun = 0, fasts = 0, fmiss = 0, days = 0;
-  for (let d = 1; d <= n; d++) {
-    const k = keyOf(new Date(y, m, d, 12)), D = S.days[k] || {}, h = hijri(k), fut = k > tk;
-    if (!fut) { days++; for (const p of PR) c[D.p?.[p.id] || 'none']++; sun += Object.keys(D.s || {}).length + (D.t ? 1 : 0); if (FASTED.has(D.f)) fasts++; if (D.f === 'missed') fmiss++; }
-    const cls = ['cell', k === tk && 'today', !fut && kept(k) && 'full', FASTED.has(D.f) && 'fast', D.f === 'missed' && 'fmiss'].filter(Boolean).join(' ');
-    const rec = PR.filter(p => D.p?.[p.id]).length;
-    html += `<button type="button" class="${cls}" data-act="go" data-k="${k}" ${fut ? 'disabled' : ''} aria-label="${longDate(k)}، سُجّل ${num(rec)} من ${num(5)}"><b>${num(d)}</b>${h ? (h.d === 1 ? `<small class="hm">${HMS[h.m-1]}</small>` : `<small>${num(h.d)}</small>`) : ''}<span class="dots">${PR.map(p => { const st = D.p?.[p.id]; return st ? `<i style="--c:${ST[st].c}"></i>` : '<i class="e"></i>'; }).join('')}</span></button>`;
-  }
-  $('#cal').innerHTML = html;
-  $('#ckey').innerHTML = Object.entries(ST).map(([id, s]) => `<span><i style="--c:${s.c}"></i>${s.n}</span>`).join('') + `<span><i style="--c:var(--fastb);border-radius:2px"></i>صيام</span>`;
-  const tot = days * 5, st = streaks(), prayed = c.jamaah + c.ontime + c.late, base = tot - c.excused;
-  $('#mfigs').innerHTML = `<div><b>${num(st.c)}</b><small>أيام متتالية الآن</small></div><div><b>${num(st.best)}</b><small>أطول سلسلة</small></div><div><b>${base > 0 ? num(Math.round(100*prayed/base)) + '٪' : '—'}</b><small>أداء الشهر</small></div>`;
-  $('#mdays').textContent = days ? `${num(days)} من ${num(n)} يوماً` : '';
-  const order = ['jamaah','ontime','late','qada','excused','missed','none'];
-  $('#mbar').innerHTML = tot ? order.filter(x => c[x]).map(x => `<i style="width:${(100*c[x]/tot).toFixed(2)}%;background:${x === 'none' ? 'transparent' : ST[x].c}" title="${x === 'none' ? 'لم تُسجَّل' : ST[x].n}"></i>`).join('') : '';
-  $('#mstats').innerHTML = order.map(x => `<li><span class="d" style="--c:${x === 'none' ? 'var(--line)' : ST[x].c}"></span>${x === 'none' ? 'لم تُسجَّل' : ST[x].n}<b>${num(c[x])}</b></li>`).join('')
-    + `<li><span class="d" style="--c:var(--ok)"></span>سنن ونوافل<b>${num(sun)}</b></li><li><span class="d" style="--c:var(--fastb)"></span>أيام صيام<b>${num(fasts)}</b></li>`
-    + (fmiss ? `<li><span class="d" style="--c:var(--miss)"></span>إفطار يُقضى<b>${num(fmiss)}</b></li>` : '');
-}
-function renderQada(){
-  const t = tally();
-  $('#qtotal').textContent = num(t.total);
-  $('#qfast').textContent = num(t.fast.left);
-  const fTot = t.fast.left + t.fast.made;
-  $('#qlist').innerHTML = t.rows.map(r => {
-    const tot = r.left + r.made, pct = tot ? Math.round(100*r.made/tot) : 0;
-    return `<li class="qrow"><div class="qn"><b>${PN[r.id]}</b><small>قُضي ${num(r.made)}${r.und ? ` · منها بلا تاريخ ${num(r.und)}` : ''}</small></div><b class="qc ${r.left ? 'due' : ''}">${num(r.left)}</b><button type="button" class="btn sm" data-act="pay" data-p="${r.id}" ${r.left ? '' : 'disabled'}>قضيت واحدة</button><div class="bar"><i style="width:${pct}%"></i></div></li>`;
-  }).join('') + `<li class="qrow"><div class="qn"><b>الصيام</b><small>قُضي ${num(t.fast.made)}${S.debt.fast ? ` · تقديري ${num(S.debt.fast)}` : ''}</small></div><b class="qc ${t.fast.left ? 'due' : ''}">${num(t.fast.left)}</b><button type="button" class="btn sm" data-act="fastq" ${t.fast.left ? '' : 'disabled'}>صمت اليوم قضاءً</button><div class="bar"><i style="width:${fTot ? Math.round(100*t.fast.made/fTot) : 0}%"></i></div></li>`;
-  const md = Object.keys(S.days).filter(k => { const D = S.days[k]; return D.f === 'missed' || (D.p && Object.values(D.p).includes('missed')); }).sort();
-  $('#qdays').innerHTML = md.length ? md.slice(0, qlimit).map(k => {
-    const D = S.days[k], tags = PR.filter(p => D.p?.[p.id] === 'missed').map(p => pname(p.id, k));
-    if (D.f === 'missed') tags.push('الصيام');
-    return `<li><button type="button" class="drow" data-act="go" data-k="${k}"><span><b>${shortDate(k)}</b><small>${hijriLabel(hijri(k))}</small></span><span class="tags">${tags.map(x => `<i>${x}</i>`).join('')}</span></button></li>`;
-  }).join('') + (md.length > qlimit ? `<li><button type="button" class="btn ghost wide" data-act="more">عرض المزيد (${num(md.length - qlimit)})</button></li>` : '')
-    : '<li class="empty">لا توجد أيام فيها فوائت مسجّلة.</li>';
-  const und = Math.max(...PR.map(p => S.debt[p.id] - S.paid[p.id]));
-  $('#dnow').textContent = und > 0 || S.debt.fast ? `الدين التقديري الآن: حتى ${num(und)} صلاة من كل فريضة، و${num(S.debt.fast)} يوم صيام.` : '';
-  $('#dreset').hidden = !(und > 0 || S.debt.fast || PR.some(p => S.paid[p.id]));
-  rangePreview();
-}
-function rangeVals(){ return {from:$('#rfrom').value, to:$('#rto').value, ps:PR.filter(p => $('#rp-' + p.id).checked).map(p => p.id), ram:$('#rram').checked}; }
-function rangePreview(){
-  const v = rangeVals();
-  if (!v.from || !v.to) { $('#rprev').textContent = 'اختر بداية الفترة ونهايتها.'; $('#rgo').disabled = true; return; }
-  if (v.from > v.to) { $('#rprev').textContent = 'بداية الفترة بعد نهايتها.'; $('#rgo').disabled = true; return; }
-  const r = rangeMark(v.from, v.to, v.ps, v.ram, true);
-  $('#rprev').textContent = `ستُسجَّل فائتة: ${num(r.n)} صلاة${v.ram ? ` و${num(r.nf)} يوم صيام من رمضان` : ''}.`;
-  $('#rgo').disabled = !(r.n || r.nf);
-}
-function renderPrefsInfo(){
-  const L = S.set.loc, tk = todayKey();
-  $('#locnow').textContent = L ? `${L.name} · ${num(L.lat.toFixed(3))}، ${num(L.lng.toFixed(3))}` : 'لم يُحدَّد موقع بعد. اختر مدينتك أو استخدم موقعك الحالي.';
-  const T = prayerTimes(tk);
-  $('#tprev').innerHTML = T ? Object.keys(TN).map(x => `<span><small>${TN[x]}</small><b>${fmtT(T[x])}</b></span>`).join('') : '';
-  $('#tprev').hidden = !T;
-  $('#hprev').textContent = '· اليوم ' + hijriLabel(hijri(tk));
-}
-function fillPrefs(){
-  const s = S.set;
-  $('#city').innerHTML = '<option value="">اختر من القائمة…</option>' + CITIES.map((c, i) => `<option value="${i}" ${s.loc && s.loc.name === c.n ? 'selected' : ''}>${c.n}</option>`).join('');
-  $('#lat').value = s.loc ? s.loc.lat : '';
-  $('#lng').value = s.loc ? s.loc.lng : '';
-  $('#method').innerHTML = Object.entries(METHODS).map(([id, m]) => `<option value="${id}">${m.n}</option>`).join('');
-  $('#method').value = s.method; $('#asr').value = s.asr; $('#hl').value = s.hl;
-  $('#adjs').innerHTML = Object.keys(TN).map(x => `<label class="f"><span>${TN[x]}</span><input id="adj-${x}" type="number" inputmode="numeric" min="-60" max="60" step="1" value="${s.adj[x]}"></label>`).join('');
-  $('#hijri').value = String(s.hijri); $('#week').value = String(s.week); $('#digits').value = s.digits;
-  $('#jumuah').checked = s.jumuah; $('#tdef').value = String(s.tarawih);
-  $('#sns').innerHTML = SKEYS.map(k => `<label><input id="sn-${k}" type="checkbox" ${s.sunan[k] ? 'checked' : ''}>${SNAMES[k]}</label>`).join('');
-  fillNtf();
-  renderPrefsInfo();
-}
-function render(){
-  const tk = todayKey();
-  if (tk !== lastToday) { if (cur === lastToday) cur = tk; lastToday = tk; }
-  if (view === 'today') renderDay();
-  else if (view === 'month') renderMonth();
-  else if (view === 'qada') renderQada();
-  else renderPrefsInfo();
-}
-const VIEWS = ['today','month','qada','prefs'];
-function route(){
-  const h = location.hash.slice(1);
-  view = VIEWS.includes(h) ? h : 'today';
-  for (const s of $$('.view')) s.hidden = s.id !== 'v-' + view;
-  for (const a of $$('#nav a')) a.setAttribute('aria-current', a.dataset.v === view ? 'page' : 'false');
-  if (view === 'month') { const d = dateOf(cur); mon = {y:d.getFullYear(), m:d.getMonth()}; }
-  if (view === 'prefs') fillPrefs();
-  closeSheet();
-  render();
-  window.scrollTo(0, 0);
-}
-function go(v){ if (location.hash !== '#' + v) location.hash = v; else route(); }
-function moveDay(n){ const k = addDays(cur, n); if (k > todayKey()) return; cur = k; render(); }
-function setLoc(loc, m){
-  S.set.loc = loc;
-  if (m && METHODS[m]) S.set.method = m;
-  save(); fillPrefs(); reschedule();
-  toast(`الموقع: ${loc.name}`, false);
-}
-
-/* ---------- backup ---------- */
-const backup = () => JSON.stringify(Object.assign({app:'salati', saved:todayKey()}, S));
-async function restore(text){
-  let d;
-  try { d = JSON.parse(text); } catch (e) { return toast('النص ليس نسخة صالحة', false); }
-  if (!d || typeof d !== 'object' || typeof d.days !== 'object') return toast('هذه ليست نسخة من صلاتي', false);
-  const o = clean(d), n = Object.keys(o.days).length;
-  if (!await ask('استعادة النسخة؟', `فيها ${num(n)} يوماً مسجّلاً. ستحلّ محلّ بياناتك الحالية، ويمكنك التراجع بعدها.`, 'استعد')) return;
-  change('استُعيدت النسخة', () => { S = o; hcache.clear(); });
-  fillPrefs(); reschedule();
-}
-
-/* ---------- events ---------- */
-document.addEventListener('click', e => {
-  const t = e.target.closest('[data-act]');
-  if (!t) return;
-  const a = t.dataset.act;
-  if (a === 'quick') quick(t.dataset.p);
-  else if (a === 'sheet') openPrayer(t.dataset.p);
-  else if (a === 'sun') toggleS(t.dataset.s);
-  else if (a === 'fast') setFast(t.dataset.f);
-  else if (a === 'bulk') bulk(t.dataset.st);
-  else if (a === 'tar') change('', () => { const d = dayObj(cur); if (d.t) delete d.t; else d.t = S.set.tarawih; tidyDay(cur); });
-  else if (a === 'tarn') change('', () => { const d = dayObj(cur); d.t = clamp((d.t || 0) + 2*(+t.dataset.n), 2, 40); });
-  else if (a === 'go') { cur = t.dataset.k; go('today'); }
-  else if (a === 'pay') payOne(t.dataset.p);
-  else if (a === 'fastq') fastToday();
-  else if (a === 'more') { qlimit += 30; renderQada(); }
-});
-$('#arc').addEventListener('keydown', e => { const g = e.target.closest('.mk'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPrayer(g.dataset.p); } });
-$('#dprev').addEventListener('click', () => moveDay(-1));
-$('#dnext').addEventListener('click', () => moveDay(1));
-$('#btoday').addEventListener('click', () => { cur = todayKey(); render(); });
-$('#dt').addEventListener('click', () => {
-  const p = $('#dpick');
-  p.max = todayKey(); p.value = cur;
-  try { p.showPicker(); } catch (e) { go('month'); }
-});
-$('#dpick').addEventListener('change', e => { const v = e.target.value; if (isKey(v) && v <= todayKey()) { cur = v; render(); } });
-$('#mprev').addEventListener('click', () => { mon = mon.m ? {y:mon.y, m:mon.m - 1} : {y:mon.y - 1, m:11}; renderMonth(); });
-$('#mnext').addEventListener('click', () => { mon = mon.m < 11 ? {y:mon.y, m:mon.m + 1} : {y:mon.y + 1, m:0}; renderMonth(); });
-let tx = null;
-$('#v-today').addEventListener('touchstart', e => { const t = e.touches[0]; tx = e.touches.length === 1 ? {x:t.clientX, y:t.clientY} : null; }, {passive:true});
-$('#v-today').addEventListener('touchend', e => {
-  if (!tx) return;
-  const t = e.changedTouches[0], dx = t.clientX - tx.x, dy = t.clientY - tx.y;
-  tx = null;
-  if (Math.abs(dx) > 70 && Math.abs(dy) < 45) moveDay(dx < 0 ? -1 : 1);
-}, {passive:true});
-document.addEventListener('keydown', e => {
-  if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
-  if (view !== 'today' || e.target.closest('input,select,textarea')) return;
-  if (e.key === 'ArrowRight') moveDay(-1); else if (e.key === 'ArrowLeft') moveDay(1);
-});
-$('#sheet').addEventListener('click', e => {
-  const b = e.target.closest('[data-pick]');
-  if (!b) return;
-  const fn = sheetPick;
-  closeSheet();
-  if (fn) fn(b.dataset.pick);
-});
-$('#shclose').addEventListener('click', closeSheet);
-$('#scrim').addEventListener('click', closeSheet);
-$('#tundo').addEventListener('click', () => { $('#toast').hidden = true; undo(); });
-window.addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
-setInterval(() => { if (!document.hidden && view === 'today') render(); }, 60000);
-
-$('#rps').innerHTML = PR.map(p => `<label><input id="rp-${p.id}" type="checkbox" checked>${p.n}</label>`).join('');
-$('#frange').addEventListener('change', rangePreview);
-$('#frange').addEventListener('submit', e => {
-  e.preventDefault();
-  const v = rangeVals();
-  change('سُجّلت الفترة فائتة، ابدأ قضاءها من الأقدم', () => rangeMark(v.from, v.to, v.ps, v.ram, false));
-});
-$('#fdebt').addEventListener('submit', e => {
-  e.preventDefault();
-  const n = clamp(parseInt($('#ddays').value) || 0, 0, 36500), f = clamp(parseInt($('#dfast').value) || 0, 0, 3650);
-  if (!n && !f) return toast('أدخل عدد الأيام أولاً', false);
-  change('أُضيف الدين التقديري', () => { for (const p of PR) S.debt[p.id] += n; S.debt.fast += f; });
-  $('#ddays').value = 0; $('#dfast').value = 0;
-});
-$('#dreset').addEventListener('click', async () => {
-  if (!await ask('تصفير الدين التقديري؟', 'يُحذف العدد التقديري وما قُضي منه، وتبقى الأيام المسجّلة بتاريخها كما هي.', 'صفّر', true)) return;
-  change('صُفّر الدين التقديري', () => { for (const k in S.debt) S.debt[k] = 0; for (const k in S.paid) S.paid[k] = 0; });
-});
-
-$('#v-prefs').addEventListener('change', e => {
-  const t = e.target, s = S.set, id = t.id;
-  if (id === 'city') { const c = CITIES[+t.value]; if (t.value !== '' && c) setLoc({name:c.n, lat:c.lat, lng:c.lng, tz:c.tz}, c.m); return; }
-  if (id === 'method') s.method = t.value;
-  else if (id === 'asr') s.asr = t.value;
-  else if (id === 'hl') s.hl = t.value;
-  else if (id.startsWith('adj-')) { s.adj[id.slice(4)] = clamp(parseInt(t.value) || 0, -60, 60); t.value = s.adj[id.slice(4)]; }
-  else if (id === 'hijri') s.hijri = clamp(+t.value, -2, 2);
-  else if (id === 'week') s.week = +t.value;
-  else if (id === 'digits') s.digits = t.value;
-  else if (id === 'jumuah') s.jumuah = t.checked;
-  else if (id === 'tdef') s.tarawih = +t.value;
-  else if (id.startsWith('sn-')) s.sunan[id.slice(3)] = t.checked ? 1 : 0;
-  else if (id === 'ntf-on') { enableNtf(t.checked, t); return; }
-  else if (id.startsWith('ntf-p-')) s.ntf.p[id.slice(6)] = t.checked ? 1 : 0;
-  else if (id === 'ntf-off') s.ntf.off = +t.value;
-  else if (id === 'ntf-log') { s.ntf.log = t.checked ? 1 : 0; fillNtf(); }
-  else if (id === 'ntf-at') { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(t.value)) s.ntf.at = t.value; else return; }
-  else return;
-  save(); renderPrefsInfo(); reschedule(); toast('حُفظ', false);
-});
-$('#geo').addEventListener('click', () => {
-  if (NATIVE) return nativeGeo();
-  if (!navigator.geolocation) return toast('تحديد الموقع غير متاح هنا', false);
-  toast('جارٍ تحديد موقعك…', false);
-  navigator.geolocation.getCurrentPosition(
-    pos => setLoc({name:'موقعي الحالي', lat:+pos.coords.latitude.toFixed(4), lng:+pos.coords.longitude.toFixed(4), tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''}),
-    () => toast('تعذّر تحديد الموقع؛ اختر مدينة أو أدخل الإحداثيات', false),
-    {timeout:15000, maximumAge:600000});
-});
-$('#setll').addEventListener('click', () => {
-  const lat = parseFloat($('#lat').value), lng = parseFloat($('#lng').value);
-  if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return toast('أدخل خط عرض بين ٩٠- و٩٠ وخط طول بين ١٨٠- و١٨٠', false);
-  setLoc({name:'إحداثيات يدوية', lat, lng, tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''});
-});
-$('#exp').addEventListener('click', async () => {
-  const name = `salati-${todayKey()}.json`;
-  if (NATIVE) {
-    try {
-      const w = await plug('Filesystem').writeFile({path:name, data:backup(), directory:'CACHE', encoding:'utf8'});
-      await plug('Share').share({title:'نسخة صلاتي', files:[w.uri]});
-    } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast('تعذّرت مشاركة النسخة، استخدم «نسخ النسخة كنص»', false); }
-    return;
-  }
-  if (inViewer) {
-    if (!dl) return toast('الحفظ كملف غير متاح هنا، استخدم «نسخ النسخة كنص»', false);
-    try { await dl.save({filename:name, data:backup()}); toast('حُفظت النسخة', false); }
-    catch (e) {
-      const c = e && e.code;
-      if (c === 'declined') return;
-      if (c !== 'rate_limited') { dl = null; $('#exp').hidden = true; }
-      toast('تعذّر الحفظ هنا، استخدم «نسخ النسخة كنص»', false);
-    }
-    return;
-  }
-  const blob = new Blob([backup()], {type:'application/json'});
-  try {
-    const file = new File([blob], name, {type:'application/json'});
-    if (navigator.canShare?.({files:[file]})) { await navigator.share({files:[file], title:'نسخة صلاتي'}); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
-  try {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.append(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    toast('حُفظت النسخة في التنزيلات', false);
-  } catch (e) { toast('تعذّر الحفظ، استخدم «نسخ النسخة كنص»', false); }
-});
-$('#copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(backup()); toast('نُسخت النسخة؛ الصقها في ملاحظة أو رسالة لنفسك', false); }
-  catch (e) { $('#impt').value = backup(); $('#impt').select(); toast('تعذّر النسخ التلقائي؛ النص محدَّد في المربع', false); }
-});
-$('#impf').addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) { await restore(await f.text()); e.target.value = ''; } });
-$('#impb').addEventListener('click', () => { const v = $('#impt').value.trim(); if (v) restore(v); else toast('الصق نص النسخة أولاً', false); });
-$('#wipe').addEventListener('click', async () => {
-  if (!await ask('مسح كل السجلات؟', 'تُمسح كل الصلوات والصيام والقضاء من هذا الجهاز. يمكنك التراجع مباشرة بعد المسح فقط.', 'امسح', true)) return;
-  change('مُسحت السجلات', () => { const set = S.set; S = blank(); S.set = set; });
-});
-let installEv = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; $('#inst').hidden = false; });
-$('#inst').addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; $('#inst').hidden = true; });
-
-/* ---------- native app: storage file, back button, location, notifications ---------- */
-// Two files written in turn, each stamped with S.ts; the newest that reads cleanly wins.
-// A save cut off half-way can only spoil the older copy.
-const SLOTS = ['salati-a.json', 'salati-b.json'];
-let slot = 0, fileTimer = 0, fileQ = Promise.resolve();
-function queueFile(){ if (!NATIVE) return; clearTimeout(fileTimer); fileTimer = setTimeout(flushFile, 300); }
-function flushFile(){
-  clearTimeout(fileTimer); fileTimer = 0;
-  const data = JSON.stringify(S), path = SLOTS[slot = 1 - slot];
-  fileQ = fileQ.then(() => plug('Filesystem').writeFile({path, data, directory:'DATA', encoding:'utf8'}))
-    .catch(() => toast('تعذّر حفظ البيانات في ملف التطبيق', false));
-  return fileQ;
-}
-async function readFiles(){
-  let best = null;
-  for (let i = 0; i < SLOTS.length; i++) {
-    try {
-      const r = await plug('Filesystem').readFile({path:SLOTS[i], directory:'DATA', encoding:'utf8'});
-      const d = JSON.parse(r.data);
-      if (d && typeof d === 'object' && d.days && (!best || (+d.ts || 0) > (+best.d.ts || 0))) best = {d, i};
-    } catch (e) {}
-  }
-  return best;
-}
-async function nativeBoot(){
-  if (!NATIVE) return;
-  $('#instsec').hidden = true;
-  $('#ntfsec').hidden = false;
-  try { CAPX.SystemBars.setStyle({style:'DARK', bar:'StatusBar'}).catch(() => {}); } catch (e) {}
-  const best = await readFiles();
-  if (best) {
-    slot = best.i;
-    if ((+best.d.ts || 0) > (+S.ts || 0)) {
-      S = clean(best.d); hcache.clear();
-      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-      render(); if (view === 'prefs') fillPrefs();
-    } else if ((+S.ts || 0) > (+best.d.ts || 0)) flushFile();
-  } else if (S.ts) flushFile();
-  const App = plug('App');
-  App.addListener('backButton', () => {
-    if (!$('#sheet').hidden) return closeSheet();
-    if (view !== 'today') return go('today');
-    if (cur !== todayKey()) { cur = todayKey(); return render(); }
-    App.minimizeApp().catch(() => {});
-  });
-  App.addListener('pause', () => { if (fileTimer) flushFile(); });
-  App.addListener('resume', () => { render(); reschedule(); });
-  await notifBoot();
-}
-async function nativeGeo(){
-  const G = plug('Geolocation'), ok = s => s && (s.coarseLocation === 'granted' || s.location === 'granted');
-  try {
-    let st = await G.checkPermissions();
-    if (!ok(st)) st = await G.requestPermissions({permissions:['coarseLocation']});
-    if (!ok(st)) return toast('لم يُسمح بالوصول إلى الموقع؛ اختر مدينتك من القائمة', false);
-    toast('جارٍ تحديد موقعك…', false);
-    const pos = await G.getCurrentPosition({enableHighAccuracy:false, timeout:20000, maximumAge:600000});
-    setLoc({name:'موقعي الحالي', lat:+pos.coords.latitude.toFixed(4), lng:+pos.coords.longitude.toFixed(4), tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''});
-  } catch (e) { toast('تعذّر تحديد الموقع؛ اختر مدينة أو أدخل الإحداثيات', false); }
-}
-
-const NKEYS = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
-const TEST_ID = 99, RENEW_ID = 9, MAX_PENDING = 60;   // iOS keeps at most 64 pending notifications
-let schedTimer = 0, exactOK = true;
-const mins = n => n <= 10 ? `${num(n)} دقائق` : `${num(n)} دقيقة`;
-function epochAt(k, h, tz){ const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m-1, d) + (h - tzOffset(tz, y, m, d)) * 3600000; }
-function reschedule(){ if (!NATIVE) return; clearTimeout(schedTimer); schedTimer = setTimeout(schedule, 500); }
-const ntfStatus = msg => { $('#ntfstat').textContent = msg; };
-function fillNtf(){
-  const N = S.set.ntf;
-  $('#ntf-on').checked = N.on;
-  $('#ntfopts').hidden = !N.on;
-  $('#ntfps').innerHTML = NKEYS.map(x => `<label><input id="ntf-p-${x}" type="checkbox" ${N.p[x] ? 'checked' : ''}>${TN[x]}</label>`).join('');
-  $('#ntf-off').value = String(N.off);
-  $('#ntf-log').checked = !!N.log;
-  $('#ntf-at').value = N.at;
-  $('#ntf-atw').hidden = !N.log;
-  $('#ntf-exact').hidden = !(NATIVE && PLATFORM === 'android' && N.on && !exactOK);
-}
-async function enableNtf(on, el){
-  const LN = plug('LocalNotifications');
-  if (on) {
-    let p = { display:'denied' };
-    try { p = await LN.checkPermissions(); if (p.display !== 'granted') p = await LN.requestPermissions(); } catch (e) {}
-    if (p.display !== 'granted') {
-      el.checked = false;
-      return toast('لم يُسمح بالتنبيهات؛ فعّلها لتطبيق صلاتي من إعدادات الهاتف', false);
-    }
-  }
-  S.set.ntf.on = on; save(); fillNtf(); reschedule();
-  toast(on ? (S.set.loc ? 'فُعّلت التنبيهات' : 'فُعّلت التنبيهات؛ حدّد موقعك لتبدأ') : 'أُوقفت التنبيهات', false);
-}
-async function notifBoot(){
-  const LN = plug('LocalNotifications');
-  if (PLATFORM === 'android') {
-    try { await LN.createChannel({id:'prayer', name:'أوقات الصلاة', description:'تنبيه عند دخول وقت كل صلاة', importance:4, visibility:1, vibration:true}); } catch (e) {}
-    try { await LN.createChannel({id:'reminder', name:'تذكير التسجيل', description:'تذكير يومي بتسجيل الصلوات', importance:3, visibility:1}); } catch (e) {}
-  }
-  try { await LN.registerActionTypes({types:[{id:'PRAYER', actions:[{id:'ontime', title:'صلّيتها', foreground:true}, {id:'jamaah', title:'صلّيتها جماعة', foreground:true}]}]}); } catch (e) {}
-  try { await LN.addListener('localNotificationActionPerformed', onNotif); } catch (e) {}
-  reschedule();
-}
-function onNotif(a){
-  const x = (a && a.notification && a.notification.extra) || {}, k = x.k;
-  if (!isKey(k) || k > todayKey()) return;
-  cur = k;
-  if (view !== 'today') { history.replaceState(null, '', '#today'); route(); } else render();
-  if (!PN[x.p]) return;
-  if ((a.actionId === 'ontime' || a.actionId === 'jamaah') && !S.days[k]?.p?.[x.p]) change(`${pname(x.p, k)}: ${ST[a.actionId].n}`, () => setPrayer(k, x.p, a.actionId));
-  else openPrayer(x.p);
-}
-async function schedule(){
-  const LN = plug('LocalNotifications'), N = S.set.ntf, L = S.set.loc;
-  try {
-    const pend = (await LN.getPending()).notifications.filter(n => +n.id !== TEST_ID);
-    if (pend.length) await LN.cancel({notifications:pend.map(n => ({id:+n.id}))});
-    if (!N.on) { ntfStatus(''); return fillNtf(); }
-    if ((await LN.checkPermissions()).display !== 'granted') { ntfStatus('التنبيهات غير مسموح بها في إعدادات الهاتف.'); return fillNtf(); }
-    if (PLATFORM === 'android') { try { exactOK = (await LN.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch (e) { exactOK = true; } }
-    const now = Date.now(), tk = todayKey(), list = [], [lh, lm] = N.at.split(':').map(Number);
-    for (let i = 0; i < 15; i++) {
-      const k = addDays(tk, i), base = +k.replace(/-/g, '').slice(2) * 10, T = L ? prayerTimes(k) : null;
-      if (T) NKEYS.forEach((x, j) => {
-        if (!N.p[x] || !isFinite(T[x])) return;
-        const at = Math.round(epochAt(k, T[x], L.tz) / 60000) * 60000 - N.off * 60000;   // same minute the app shows
-        if (at < now + 20000) return;
-        const nm = pname(x === 'sunrise' ? 'fajr' : x, k);
-        list.push({id:base + j, at, channelId:'prayer', extra:{k, p:x}, actionTypeId:x === 'sunrise' ? undefined : 'PRAYER',
-          title:x === 'sunrise' ? (N.off ? `يبقى ${mins(N.off)} على الشروق` : 'أشرقت الشمس') : (N.off ? `صلاة ${nm} بعد ${mins(N.off)}` : `حان وقت صلاة ${nm}`),
-          body:x === 'sunrise' ? `الشروق ${fmtT(T.sunrise)}، وهو آخر وقت الفجر` : `${fmtT(T[x])} · ${L.name}`});
-      });
-      if (N.log) {
-        const at = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8), lh, lm).getTime();
-        const done = PR.every(p => S.days[k]?.p?.[p.id]);
-        if (at > now + 20000 && !(i === 0 && done)) list.push({id:base + 7, at, channelId:'reminder', extra:{k, p:'log'}, title:'هل سجّلت صلوات اليوم؟', body:'افتح صلاتي وسجّل ما أدّيت وما فاتك.'});
-      }
-    }
-    list.sort((a, b) => a.at - b.at);
-    const out = list.slice(0, MAX_PENDING - 1);
-    if (!out.length) { ntfStatus(L ? '' : 'حدّد موقعك أولاً لتُجدول تنبيهات الصلاة.'); return fillNtf(); }
-    const last = out[out.length - 1];
-    out.push({id:RENEW_ID, at:last.at + 3600000, channelId:'reminder', extra:{k:'', p:'renew'}, title:'جدّد تنبيهات الصلاة', body:'افتح صلاتي لتستمر التنبيهات في الأيام القادمة.'});
-    await LN.schedule({notifications:out.map(n => ({id:n.id, title:n.title, body:n.body, schedule:{at:new Date(n.at), allowWhileIdle:true},
-      extra:n.extra, actionTypeId:n.actionTypeId, channelId:n.channelId, isExactNotification:exactOK}))});
-    ntfStatus(`التنبيهات مجدولة حتى ${shortDate(keyOf(new Date(last.at)))}${PLATFORM === 'android' && !exactOK ? '، وقد تتأخر دقائق لأن التنبيه الدقيق غير مسموح.' : '.'}`);
-  } catch (e) { ntfStatus('تعذّرت جدولة التنبيهات.'); }
-  fillNtf();
-}
-$('#ntf-exact').addEventListener('click', async () => { try { await plug('LocalNotifications').changeExactNotificationSetting(); } catch (e) {} reschedule(); });
-$('#ntf-test').addEventListener('click', async () => {
-  const LN = plug('LocalNotifications');
-  try {
-    let p = await LN.checkPermissions();
-    if (p.display !== 'granted') p = await LN.requestPermissions();
-    if (p.display !== 'granted') return toast('لم يُسمح بالتنبيهات في إعدادات الهاتف', false);
-    await LN.schedule({notifications:[{id:TEST_ID, title:'تجربة تنبيه صلاتي', body:'هكذا ستصلك تنبيهات الصلاة.', schedule:{at:new Date(Date.now() + 5000), allowWhileIdle:true}, channelId:'prayer', isExactNotification:false}]});
-    toast('سيصلك تنبيه تجريبي خلال ٥ ثوانٍ', false);
-  } catch (e) { toast('تعذّر إرسال التنبيه التجريبي', false); }
-});
-
-/* ---------- start ---------- */
-// Inside the Claude artifact viewer: files go through its downloads capability; location and install don't apply.
-const inViewer = !!(window.claude && typeof window.claude.use === 'function');
-let dl = null;
-if (inViewer) {
-  $('#exp').hidden = true; $('#geo').hidden = true; $('#instsec').hidden = true;
-  Promise.resolve(window.claude.use('downloads')).then(d => { dl = d; $('#exp').hidden = !d; }).catch(() => {});
-}
-{ const tk = todayKey(); $('#rto').value = tk; $('#rto').max = tk; $('#rfrom').max = tk; }
-$('#nostore').hidden = storeOK;
-route();
-try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
-nativeBoot();
-if (!NATIVE && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
-}
-</script>
+<script src="i18n.js"></script>
+<script src="qibla.js"></script>
+<script src="tt.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

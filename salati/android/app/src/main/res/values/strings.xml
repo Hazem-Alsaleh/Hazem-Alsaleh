@@ -1,7 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">صلاتي</string>
-    <string name="title_activity_main">صلاتي</string>
+    <string name="app_name">Salati</string>
+    <string name="title_activity_main">Salati</string>
     <string name="package_name">com.hazemalsaleh.salati</string>
     <string name="custom_url_scheme">com.hazemalsaleh.salati</string>
+    <string name="widget_desc">The next prayer and today\'s times</string>
+    <string name="widget_empty">Open Salati to set up prayer times</string>
 </resources>

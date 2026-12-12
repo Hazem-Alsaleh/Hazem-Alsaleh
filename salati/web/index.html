@@ -13,10 +13,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="صلاتي">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plex-arabic-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plex-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light;
 --bg:#fff;--ink:#122326;--mute:#5a6c6f;--line:#dfe7e6;--soft:#eef4f3;
 --band:#0d5258;--band2:#17767b;--act:#0d5258;--chkink:#fff;
@@ -305,6 +308,20 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var
         <div class="three" id="adjs"></div>
       </details>
     </div>
+    <div id="ntfsec" hidden>
+    <h2>تنبيهات الصلاة</h2>
+    <div class="form">
+      <div class="checks"><label><input id="ntf-on" type="checkbox">نبّهني بأوقات الصلاة</label></div>
+      <div id="ntfopts" class="form">
+        <div class="checks" id="ntfps"></div>
+        <label class="f"><span>متى يصل التنبيه</span><select id="ntf-off"><option value="0">عند دخول الوقت</option><option value="5">قبل الوقت بـ٥ دقائق</option><option value="10">قبل الوقت بـ١٠ دقائق</option><option value="15">قبل الوقت بـ١٥ دقيقة</option><option value="20">قبل الوقت بـ٢٠ دقيقة</option><option value="30">قبل الوقت بنصف ساعة</option></select></label>
+        <div class="checks"><label><input id="ntf-log" type="checkbox">تذكير يومي بتسجيل الصلوات</label></div>
+        <label class="f" id="ntf-atw"><span>وقت التذكير</span><input id="ntf-at" type="time" value="22:00"></label>
+        <p id="ntfstat" class="muted"></p>
+        <div class="acts"><button id="ntf-exact" class="btn" type="button" hidden>اسمح بالتنبيه في الوقت الدقيق</button><button id="ntf-test" class="btn ghost" type="button">جرّب تنبيهاً</button></div>
+      </div>
+    </div>
+    </div>
     <h2>التاريخ والعرض</h2>
     <div class="form">
       <label class="f"><span>تصحيح التاريخ الهجري <b id="hprev"></b></span><select id="hijri"><option value="-2">ناقص يومين</option><option value="-1">ناقص يوم</option><option value="0">بلا تصحيح (أم القرى)</option><option value="1">زائد يوم</option><option value="2">زائد يومين</option></select></label>
@@ -334,6 +351,7 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var
       <div class="acts"><button id="inst" class="btn" type="button" hidden>ثبّت التطبيق الآن</button></div>
     </div>
     </div>
+    <p class="muted" style="margin-top:20px"><a href="privacy.html" style="color:var(--act)">سياسة الخصوصية</a></p>
     <h2>مسح السجلات</h2>
     <div class="form">
       <p class="muted">يمسح كل التسجيلات والقضاء ويُبقي الإعدادات.</p>
@@ -361,6 +379,7 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var
 </div>
 <div id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button id="tundo" type="button">تراجع</button></div>
 
+<script src="capacitor.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -368,6 +387,12 @@ const $$ = s => document.querySelectorAll(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const KEY = 'salati:v1';
+/* Running inside the iOS/Android app (Capacitor)? Plugins are reached through the core bundle in capacitor.js. */
+const CAPX = window.capacitorExports;
+const NATIVE = !!(CAPX && window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+const PLATFORM = NATIVE ? window.Capacitor.getPlatform() : 'web';
+const PLUGS = {};
+const plug = n => PLUGS[n] || (PLUGS[n] = CAPX.registerPlugin(n));
 
 const PR = [{id:'fajr',n:'الفجر'},{id:'dhuhr',n:'الظهر'},{id:'asr',n:'العصر'},{id:'maghrib',n:'المغرب'},{id:'isha',n:'العشاء'}];
 const PN = {fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
@@ -430,7 +455,8 @@ const HMS = ['محرّم','صفر','ربيع١','ربيع٢','جمادى١','ج�
 const WD = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const WDS = ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
 const DEF = {loc:null,method:'MWL',asr:'std',hl:'NightMiddle',adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijri:0,week:6,digits:'arab',jumuah:true,tarawih:8,
-  sunan:{fajr_b:1,dhuhr_b:1,dhuhr_a:1,asr_b:0,maghrib_b:0,maghrib_a:1,isha_b:0,isha_a:1,duha:1,witr:1,qiyam:1}};
+  sunan:{fajr_b:1,dhuhr_b:1,dhuhr_a:1,asr_b:0,maghrib_b:0,maghrib_a:1,isha_b:0,isha_a:1,duha:1,witr:1,qiyam:1},
+  ntf:{on:false,off:0,p:{fajr:1,sunrise:0,dhuhr:1,asr:1,maghrib:1,isha:1},log:0,at:'22:00'}};
 const CK = '<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>';
 const ICON = {jamaah:'<path d="M2.5 12.8l4 4 8.2-9"/><path d="M11.4 16.1l.7.7 8.4-9.2"/>',ontime:CK,late:'<circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.3l2.8 1.7"/>',
   missed:'<path d="M7 7l10 10M17 7 7 17"/>',qada:'<path d="M9 7.5h5.5a4.5 4.5 0 0 1 0 9H8"/><path d="M11.5 4.5l-3 3 3 3"/>',excused:'<path d="M7 12h10"/>'};
@@ -596,6 +622,13 @@ function clean(d){
   if (typeof s.jumuah === 'boolean') t.jumuah = s.jumuah;
   if ([8,20].includes(s.tarawih)) t.tarawih = s.tarawih;
   if (s.sunan && typeof s.sunan === 'object') for (const k in t.sunan) if (k in s.sunan) t.sunan[k] = s.sunan[k] ? 1 : 0;
+  const n = s.ntf && typeof s.ntf === 'object' ? s.ntf : {};
+  t.ntf.on = n.on === true;
+  if ([0,5,10,15,20,30].includes(n.off)) t.ntf.off = n.off;
+  if (n.p && typeof n.p === 'object') for (const k in t.ntf.p) if (k in n.p) t.ntf.p[k] = n.p[k] ? 1 : 0;
+  t.ntf.log = n.log ? 1 : 0;
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(n.at || '')) t.ntf.at = n.at;
+  o.ts = Math.max(0, +d.ts || 0);
   return o;
 }
 function load(){
@@ -606,8 +639,10 @@ function load(){
   return clean(d);
 }
 function save(){
+  S.ts = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; } catch (e) { storeOK = false; }
-  $('#nostore').hidden = storeOK;
+  queueFile();
+  $('#nostore').hidden = storeOK || NATIVE;
 }
 
 let S = load();
@@ -621,11 +656,12 @@ function change(msg, fn){
   if (hist.length > 50) hist.shift();
   save(); render();
   if (msg) toast(msg, true);
+  if (S.set.ntf.on && S.set.ntf.log) reschedule();
 }
 function undo(){
   const s = hist.pop();
   if (!s) return;
-  S = JSON.parse(s); hcache.clear(); save(); render();
+  S = JSON.parse(s); hcache.clear(); save(); render(); reschedule();
   if (view === 'prefs') fillPrefs();
   toast('تم التراجع', false);
 }
@@ -907,6 +943,7 @@ function fillPrefs(){
   $('#hijri').value = String(s.hijri); $('#week').value = String(s.week); $('#digits').value = s.digits;
   $('#jumuah').checked = s.jumuah; $('#tdef').value = String(s.tarawih);
   $('#sns').innerHTML = SKEYS.map(k => `<label><input id="sn-${k}" type="checkbox" ${s.sunan[k] ? 'checked' : ''}>${SNAMES[k]}</label>`).join('');
+  fillNtf();
   renderPrefsInfo();
 }
 function render(){
@@ -934,7 +971,7 @@ function moveDay(n){ const k = addDays(cur, n); if (k > todayKey()) return; cur 
 function setLoc(loc, m){
   S.set.loc = loc;
   if (m && METHODS[m]) S.set.method = m;
-  save(); fillPrefs();
+  save(); fillPrefs(); reschedule();
   toast(`الموقع: ${loc.name}`, false);
 }
 
@@ -947,7 +984,7 @@ async function restore(text){
   const o = clean(d), n = Object.keys(o.days).length;
   if (!await ask('استعادة النسخة؟', `فيها ${num(n)} يوماً مسجّلاً. ستحلّ محلّ بياناتك الحالية، ويمكنك التراجع بعدها.`, 'استعد')) return;
   change('استُعيدت النسخة', () => { S = o; hcache.clear(); });
-  fillPrefs();
+  fillPrefs(); reschedule();
 }
 
 /* ---------- events ---------- */
@@ -1038,10 +1075,16 @@ $('#v-prefs').addEventListener('change', e => {
   else if (id === 'jumuah') s.jumuah = t.checked;
   else if (id === 'tdef') s.tarawih = +t.value;
   else if (id.startsWith('sn-')) s.sunan[id.slice(3)] = t.checked ? 1 : 0;
+  else if (id === 'ntf-on') { enableNtf(t.checked, t); return; }
+  else if (id.startsWith('ntf-p-')) s.ntf.p[id.slice(6)] = t.checked ? 1 : 0;
+  else if (id === 'ntf-off') s.ntf.off = +t.value;
+  else if (id === 'ntf-log') { s.ntf.log = t.checked ? 1 : 0; fillNtf(); }
+  else if (id === 'ntf-at') { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(t.value)) s.ntf.at = t.value; else return; }
   else return;
-  save(); renderPrefsInfo(); toast('حُفظ', false);
+  save(); renderPrefsInfo(); reschedule(); toast('حُفظ', false);
 });
 $('#geo').addEventListener('click', () => {
+  if (NATIVE) return nativeGeo();
   if (!navigator.geolocation) return toast('تحديد الموقع غير متاح هنا', false);
   toast('جارٍ تحديد موقعك…', false);
   navigator.geolocation.getCurrentPosition(
@@ -1056,6 +1099,13 @@ $('#setll').addEventListener('click', () => {
 });
 $('#exp').addEventListener('click', async () => {
   const name = `salati-${todayKey()}.json`;
+  if (NATIVE) {
+    try {
+      const w = await plug('Filesystem').writeFile({path:name, data:backup(), directory:'CACHE', encoding:'utf8'});
+      await plug('Share').share({title:'نسخة صلاتي', files:[w.uri]});
+    } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast('تعذّرت مشاركة النسخة، استخدم «نسخ النسخة كنص»', false); }
+    return;
+  }
   if (inViewer) {
     if (!dl) return toast('الحفظ كملف غير متاح هنا، استخدم «نسخ النسخة كنص»', false);
     try { await dl.save({filename:name, data:backup()}); toast('حُفظت النسخة', false); }
@@ -1094,6 +1144,166 @@ let installEv = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; $('#inst').hidden = false; });
 $('#inst').addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; $('#inst').hidden = true; });
 
+/* ---------- native app: storage file, back button, location, notifications ---------- */
+// Two files written in turn, each stamped with S.ts; the newest that reads cleanly wins.
+// A save cut off half-way can only spoil the older copy.
+const SLOTS = ['salati-a.json', 'salati-b.json'];
+let slot = 0, fileTimer = 0, fileQ = Promise.resolve();
+function queueFile(){ if (!NATIVE) return; clearTimeout(fileTimer); fileTimer = setTimeout(flushFile, 300); }
+function flushFile(){
+  clearTimeout(fileTimer); fileTimer = 0;
+  const data = JSON.stringify(S), path = SLOTS[slot = 1 - slot];
+  fileQ = fileQ.then(() => plug('Filesystem').writeFile({path, data, directory:'DATA', encoding:'utf8'}))
+    .catch(() => toast('تعذّر حفظ البيانات في ملف التطبيق', false));
+  return fileQ;
+}
+async function readFiles(){
+  let best = null;
+  for (let i = 0; i < SLOTS.length; i++) {
+    try {
+      const r = await plug('Filesystem').readFile({path:SLOTS[i], directory:'DATA', encoding:'utf8'});
+      const d = JSON.parse(r.data);
+      if (d && typeof d === 'object' && d.days && (!best || (+d.ts || 0) > (+best.d.ts || 0))) best = {d, i};
+    } catch (e) {}
+  }
+  return best;
+}
+async function nativeBoot(){
+  if (!NATIVE) return;
+  $('#instsec').hidden = true;
+  $('#ntfsec').hidden = false;
+  try { CAPX.SystemBars.setStyle({style:'DARK', bar:'StatusBar'}).catch(() => {}); } catch (e) {}
+  const best = await readFiles();
+  if (best) {
+    slot = best.i;
+    if ((+best.d.ts || 0) > (+S.ts || 0)) {
+      S = clean(best.d); hcache.clear();
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+      render(); if (view === 'prefs') fillPrefs();
+    } else if ((+S.ts || 0) > (+best.d.ts || 0)) flushFile();
+  } else if (S.ts) flushFile();
+  const App = plug('App');
+  App.addListener('backButton', () => {
+    if (!$('#sheet').hidden) return closeSheet();
+    if (view !== 'today') return go('today');
+    if (cur !== todayKey()) { cur = todayKey(); return render(); }
+    App.minimizeApp().catch(() => {});
+  });
+  App.addListener('pause', () => { if (fileTimer) flushFile(); });
+  App.addListener('resume', () => { render(); reschedule(); });
+  await notifBoot();
+}
+async function nativeGeo(){
+  const G = plug('Geolocation'), ok = s => s && (s.coarseLocation === 'granted' || s.location === 'granted');
+  try {
+    let st = await G.checkPermissions();
+    if (!ok(st)) st = await G.requestPermissions({permissions:['coarseLocation']});
+    if (!ok(st)) return toast('لم يُسمح بالوصول إلى الموقع؛ اختر مدينتك من القائمة', false);
+    toast('جارٍ تحديد موقعك…', false);
+    const pos = await G.getCurrentPosition({enableHighAccuracy:false, timeout:20000, maximumAge:600000});
+    setLoc({name:'موقعي الحالي', lat:+pos.coords.latitude.toFixed(4), lng:+pos.coords.longitude.toFixed(4), tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''});
+  } catch (e) { toast('تعذّر تحديد الموقع؛ اختر مدينة أو أدخل الإحداثيات', false); }
+}
+
+const NKEYS = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+const TEST_ID = 99, RENEW_ID = 9, MAX_PENDING = 60;   // iOS keeps at most 64 pending notifications
+let schedTimer = 0, exactOK = true;
+const mins = n => n <= 10 ? `${num(n)} دقائق` : `${num(n)} دقيقة`;
+function epochAt(k, h, tz){ const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m-1, d) + (h - tzOffset(tz, y, m, d)) * 3600000; }
+function reschedule(){ if (!NATIVE) return; clearTimeout(schedTimer); schedTimer = setTimeout(schedule, 500); }
+const ntfStatus = msg => { $('#ntfstat').textContent = msg; };
+function fillNtf(){
+  const N = S.set.ntf;
+  $('#ntf-on').checked = N.on;
+  $('#ntfopts').hidden = !N.on;
+  $('#ntfps').innerHTML = NKEYS.map(x => `<label><input id="ntf-p-${x}" type="checkbox" ${N.p[x] ? 'checked' : ''}>${TN[x]}</label>`).join('');
+  $('#ntf-off').value = String(N.off);
+  $('#ntf-log').checked = !!N.log;
+  $('#ntf-at').value = N.at;
+  $('#ntf-atw').hidden = !N.log;
+  $('#ntf-exact').hidden = !(NATIVE && PLATFORM === 'android' && N.on && !exactOK);
+}
+async function enableNtf(on, el){
+  const LN = plug('LocalNotifications');
+  if (on) {
+    let p = { display:'denied' };
+    try { p = await LN.checkPermissions(); if (p.display !== 'granted') p = await LN.requestPermissions(); } catch (e) {}
+    if (p.display !== 'granted') {
+      el.checked = false;
+      return toast('لم يُسمح بالتنبيهات؛ فعّلها لتطبيق صلاتي من إعدادات الهاتف', false);
+    }
+  }
+  S.set.ntf.on = on; save(); fillNtf(); reschedule();
+  toast(on ? (S.set.loc ? 'فُعّلت التنبيهات' : 'فُعّلت التنبيهات؛ حدّد موقعك لتبدأ') : 'أُوقفت التنبيهات', false);
+}
+async function notifBoot(){
+  const LN = plug('LocalNotifications');
+  if (PLATFORM === 'android') {
+    try { await LN.createChannel({id:'prayer', name:'أوقات الصلاة', description:'تنبيه عند دخول وقت كل صلاة', importance:4, visibility:1, vibration:true}); } catch (e) {}
+    try { await LN.createChannel({id:'reminder', name:'تذكير التسجيل', description:'تذكير يومي بتسجيل الصلوات', importance:3, visibility:1}); } catch (e) {}
+  }
+  try { await LN.registerActionTypes({types:[{id:'PRAYER', actions:[{id:'ontime', title:'صلّيتها', foreground:true}, {id:'jamaah', title:'صلّيتها جماعة', foreground:true}]}]}); } catch (e) {}
+  try { await LN.addListener('localNotificationActionPerformed', onNotif); } catch (e) {}
+  reschedule();
+}
+function onNotif(a){
+  const x = (a && a.notification && a.notification.extra) || {}, k = x.k;
+  if (!isKey(k) || k > todayKey()) return;
+  cur = k;
+  if (view !== 'today') { history.replaceState(null, '', '#today'); route(); } else render();
+  if (!PN[x.p]) return;
+  if ((a.actionId === 'ontime' || a.actionId === 'jamaah') && !S.days[k]?.p?.[x.p]) change(`${pname(x.p, k)}: ${ST[a.actionId].n}`, () => setPrayer(k, x.p, a.actionId));
+  else openPrayer(x.p);
+}
+async function schedule(){
+  const LN = plug('LocalNotifications'), N = S.set.ntf, L = S.set.loc;
+  try {
+    const pend = (await LN.getPending()).notifications.filter(n => +n.id !== TEST_ID);
+    if (pend.length) await LN.cancel({notifications:pend.map(n => ({id:+n.id}))});
+    if (!N.on) { ntfStatus(''); return fillNtf(); }
+    if ((await LN.checkPermissions()).display !== 'granted') { ntfStatus('التنبيهات غير مسموح بها في إعدادات الهاتف.'); return fillNtf(); }
+    if (PLATFORM === 'android') { try { exactOK = (await LN.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch (e) { exactOK = true; } }
+    const now = Date.now(), tk = todayKey(), list = [], [lh, lm] = N.at.split(':').map(Number);
+    for (let i = 0; i < 15; i++) {
+      const k = addDays(tk, i), base = +k.replace(/-/g, '').slice(2) * 10, T = L ? prayerTimes(k) : null;
+      if (T) NKEYS.forEach((x, j) => {
+        if (!N.p[x] || !isFinite(T[x])) return;
+        const at = Math.round(epochAt(k, T[x], L.tz) / 60000) * 60000 - N.off * 60000;   // same minute the app shows
+        if (at < now + 20000) return;
+        const nm = pname(x === 'sunrise' ? 'fajr' : x, k);
+        list.push({id:base + j, at, channelId:'prayer', extra:{k, p:x}, actionTypeId:x === 'sunrise' ? undefined : 'PRAYER',
+          title:x === 'sunrise' ? (N.off ? `يبقى ${mins(N.off)} على الشروق` : 'أشرقت الشمس') : (N.off ? `صلاة ${nm} بعد ${mins(N.off)}` : `حان وقت صلاة ${nm}`),
+          body:x === 'sunrise' ? `الشروق ${fmtT(T.sunrise)}، وهو آخر وقت الفجر` : `${fmtT(T[x])} · ${L.name}`});
+      });
+      if (N.log) {
+        const at = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8), lh, lm).getTime();
+        const done = PR.every(p => S.days[k]?.p?.[p.id]);
+        if (at > now + 20000 && !(i === 0 && done)) list.push({id:base + 7, at, channelId:'reminder', extra:{k, p:'log'}, title:'هل سجّلت صلوات اليوم؟', body:'افتح صلاتي وسجّل ما أدّيت وما فاتك.'});
+      }
+    }
+    list.sort((a, b) => a.at - b.at);
+    const out = list.slice(0, MAX_PENDING - 1);
+    if (!out.length) { ntfStatus(L ? '' : 'حدّد موقعك أولاً لتُجدول تنبيهات الصلاة.'); return fillNtf(); }
+    const last = out[out.length - 1];
+    out.push({id:RENEW_ID, at:last.at + 3600000, channelId:'reminder', extra:{k:'', p:'renew'}, title:'جدّد تنبيهات الصلاة', body:'افتح صلاتي لتستمر التنبيهات في الأيام القادمة.'});
+    await LN.schedule({notifications:out.map(n => ({id:n.id, title:n.title, body:n.body, schedule:{at:new Date(n.at), allowWhileIdle:true},
+      extra:n.extra, actionTypeId:n.actionTypeId, channelId:n.channelId, isExactNotification:exactOK}))});
+    ntfStatus(`التنبيهات مجدولة حتى ${shortDate(keyOf(new Date(last.at)))}${PLATFORM === 'android' && !exactOK ? '، وقد تتأخر دقائق لأن التنبيه الدقيق غير مسموح.' : '.'}`);
+  } catch (e) { ntfStatus('تعذّرت جدولة التنبيهات.'); }
+  fillNtf();
+}
+$('#ntf-exact').addEventListener('click', async () => { try { await plug('LocalNotifications').changeExactNotificationSetting(); } catch (e) {} reschedule(); });
+$('#ntf-test').addEventListener('click', async () => {
+  const LN = plug('LocalNotifications');
+  try {
+    let p = await LN.checkPermissions();
+    if (p.display !== 'granted') p = await LN.requestPermissions();
+    if (p.display !== 'granted') return toast('لم يُسمح بالتنبيهات في إعدادات الهاتف', false);
+    await LN.schedule({notifications:[{id:TEST_ID, title:'تجربة تنبيه صلاتي', body:'هكذا ستصلك تنبيهات الصلاة.', schedule:{at:new Date(Date.now() + 5000), allowWhileIdle:true}, channelId:'prayer', isExactNotification:false}]});
+    toast('سيصلك تنبيه تجريبي خلال ٥ ثوانٍ', false);
+  } catch (e) { toast('تعذّر إرسال التنبيه التجريبي', false); }
+});
+
 /* ---------- start ---------- */
 // Inside the Claude artifact viewer: files go through its downloads capability; location and install don't apply.
 const inViewer = !!(window.claude && typeof window.claude.use === 'function');
@@ -1106,7 +1316,8 @@ if (inViewer) {
 $('#nostore').hidden = storeOK;
 route();
 try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+nativeBoot();
+if (!NATIVE && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 }
 </script>
 </body>

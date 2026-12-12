@@ -1,0 +1,28 @@
+{
+  "name": "salati",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prayer, sunnah and fasting tracker with make-up (qada) counter. Web app + Capacitor shell for iOS and Android.",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --directory web",
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --ios --android --iconBackgroundColor '#0d5258' --iconBackgroundColorDark '#0a3236' --splashBackgroundColor '#0d5258' --splashBackgroundColorDark '#0a3236'",
+    "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "android:release": "cap sync android && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/geolocation": "8.2.6",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.3",
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1"
+  }
+}

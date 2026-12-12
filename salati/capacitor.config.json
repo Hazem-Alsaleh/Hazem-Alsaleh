@@ -1,0 +1,16 @@
+{
+  "appId": "com.hazemalsaleh.salati",
+  "appName": "صلاتي",
+  "webDir": "web",
+  "backgroundColor": "#0d5258",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_salati",
+      "iconColor": "#0d5258"
+    }
+  }
+}

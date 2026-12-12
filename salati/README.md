@@ -41,6 +41,7 @@
 | `android/app/src/main/java/…/SalatiWidget.java`، `WidgetPlugin.java` | أداة أندرويد وجسرها |
 | `ios/App/SalatiWidget/`، `ios/App/App/SalatiWidgetPlugin.swift` | أداة آيفون (WidgetKit، iOS 17+) وجسرها |
 | `web/privacy.html` | سياسة الخصوصية (رابطها مطلوب في المتجرين) |
+| `store/listing.md`، `store/screenshots/` | نصوص App Store وGoogle Play بالعربية والإنجليزية وإجابات الخصوصية والتصنيف العمري، ولقطات الشاشة وصورة Google Play البارزة |
 | `web/sw.js`، `web/manifest.webmanifest` | نسخة الويب: العمل بلا إنترنت والتثبيت على الشاشة |
 | `web/fonts/` | خط IBM Plex Sans Arabic مضمّن، فلا حاجة إلى الإنترنت |
 | `web/capacitor.js` | جسر Capacitor، نسخة من `@capacitor/core` (يُحدَّث معه) |
@@ -104,7 +105,7 @@ keytool -genkeypair -v -keystore salati-upload.jks -alias salati -keyalg RSA -ke
 - [ ] الحسابات الشخصية الجديدة في Google Play: اختبار مغلق مع ١٢ مختبِراً على الأقل لمدة ١٤ يوماً قبل النشر العام.
 - [ ] نموذج «أمان البيانات» في Google Play و«خصوصية التطبيق» في App Store: لا جمع لأي بيانات.
 - [ ] Google Play: تصريح «المنبّهات الدقيقة» (SCHEDULE_EXACT_ALARM) بأن التطبيق تقويم/منبّه لأوقات الصلاة.
-- [ ] لقطات الشاشة، والوصف، والتصنيف العمري.
+- [ ] رفع النصوص ولقطات الشاشة من `store/` (جاهزة)، وملء ما بقي فيها: رابط سياسة الخصوصية وبريد الدعم وحقوق النشر.
 - [ ] تجربة التنبيهات على هاتف حقيقي (أندرويد وآيفون).
 - [ ] تجربة الأداة على الشاشة الرئيسية وشاشة القفل، والبوصلة مقابل اتجاه معروف، على هاتفين حقيقيين.
 - [ ] تجربة استيراد جدول مسجدك الفعلي (صورة وPDF).

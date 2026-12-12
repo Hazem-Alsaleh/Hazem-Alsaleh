@@ -327,10 +327,12 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var
       <label class="f"><span>أو الصق نص النسخة</span><textarea id="impt" spellcheck="false"></textarea></label>
       <div class="acts"><button id="impb" class="btn ghost" type="button">استعادة من النص</button></div>
     </div>
+    <div id="instsec">
     <h2>التثبيت</h2>
     <div class="form">
       <p class="muted">آيفون: من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة Chrome اختر «تثبيت التطبيق». يعمل بعدها بلا إنترنت.</p>
       <div class="acts"><button id="inst" class="btn" type="button" hidden>ثبّت التطبيق الآن</button></div>
+    </div>
     </div>
     <h2>مسح السجلات</h2>
     <div class="form">
@@ -1053,7 +1055,19 @@ $('#setll').addEventListener('click', () => {
   setLoc({name:'إحداثيات يدوية', lat, lng, tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''});
 });
 $('#exp').addEventListener('click', async () => {
-  const name = `salati-${todayKey()}.json`, blob = new Blob([backup()], {type:'application/json'});
+  const name = `salati-${todayKey()}.json`;
+  if (inViewer) {
+    if (!dl) return toast('الحفظ كملف غير متاح هنا، استخدم «نسخ النسخة كنص»', false);
+    try { await dl.save({filename:name, data:backup()}); toast('حُفظت النسخة', false); }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return;
+      if (c !== 'rate_limited') { dl = null; $('#exp').hidden = true; }
+      toast('تعذّر الحفظ هنا، استخدم «نسخ النسخة كنص»', false);
+    }
+    return;
+  }
+  const blob = new Blob([backup()], {type:'application/json'});
   try {
     const file = new File([blob], name, {type:'application/json'});
     if (navigator.canShare?.({files:[file]})) { await navigator.share({files:[file], title:'نسخة صلاتي'}); return; }
@@ -1081,6 +1095,13 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 $('#inst').addEventListener('click', async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; $('#inst').hidden = true; });
 
 /* ---------- start ---------- */
+// Inside the Claude artifact viewer: files go through its downloads capability; location and install don't apply.
+const inViewer = !!(window.claude && typeof window.claude.use === 'function');
+let dl = null;
+if (inViewer) {
+  $('#exp').hidden = true; $('#geo').hidden = true; $('#instsec').hidden = true;
+  Promise.resolve(window.claude.use('downloads')).then(d => { dl = d; $('#exp').hidden = !d; }).catch(() => {});
+}
 { const tk = todayKey(); $('#rto').value = tk; $('#rto').max = tk; $('#rfrom').max = tk; }
 $('#nostore').hidden = storeOK;
 route();

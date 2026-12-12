@@ -894,7 +894,7 @@ async function ttRead(getLines, label){
     const lines = await getLines(p => { if (typeof p === 'number') $('#ttstat').textContent = t('ttReadingPct', num(Math.round(p * 100))); });
     ttShow(lines);
   } catch (e) {
-    $('#ttstat').textContent = e && e.message === 'nosimd' ? t('ttNoSimd') : t('ttFailed');
+    $('#ttstat').textContent = e && e.message === 'nosimd' ? t('ttNoSimd') : e && e.message === 'noocr' ? t('ttNoOcr') : t('ttFailed');
   } finally { ttBusy = false; }
 }
 // a photo taken now (#ttcam opens the camera on phones) or a chosen photo, PDF or CSV (#ttfile)
@@ -1402,6 +1402,10 @@ const inViewer = !!(window.claude && typeof window.claude.use === 'function');
 let dl = null;
 if (inViewer) {
   $('#exp').hidden = true; $('#geo').hidden = true; $('#instsec').hidden = true;
+  // the preview ships without the text-recognition engine, so photos are left to the app
+  $('label[for=ttcam]').hidden = true; $('label[for=ttfile]').classList.remove('ghost');
+  $('#ttfile').accept = 'application/pdf,.pdf,.csv,.tsv,.txt,text/plain,text/csv';
+  for (const [a, b] of [['ttFile', 'ttFileDoc'], ['ttPick', 'ttPickDoc'], ['ttTip', 'ttViewerTip']]) $('[data-t="' + a + '"]').dataset.t = b;
   Promise.resolve(window.claude.use('downloads')).then(d => { dl = d; $('#exp').hidden = !d; }).catch(() => {});
 }
 applyLang();

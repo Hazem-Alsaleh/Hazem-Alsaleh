@@ -45,7 +45,7 @@ ar: {
   // timetable
   ttH: 'جدول المسجد الشهري',
   ttIntro: 'استورد جدول أوقات الصلاة من مسجدك: صورة أو ملف PDF أو جدول نصي. يقرأ التطبيق الأوقات على هاتفك، وتراجعها قبل الحفظ، ثم تُستخدم بدل الحساب في تلك الأيام وفي التنبيهات.',
-  ttUse: 'استخدم أوقات جدول المسجد حيث توجد', ttFile: 'صورة الجدول، أو ملف PDF أو CSV', ttCamera: 'صوّر الجدول', ttPick: 'اختر صورة أو ملفاً', ttPaste: 'أو الصق نص الجدول', ttRead: 'اقرأ النص',
+  ttUse: 'استخدم أوقات جدول المسجد حيث توجد', ttFile: 'صورة الجدول، أو ملف PDF أو CSV', ttCamera: 'صوّر الجدول', ttPick: 'اختر صورة أو ملفاً', ttFileDoc: 'ملف PDF أو CSV للجدول', ttPickDoc: 'اختر ملفاً', ttViewerTip: 'في هذه المعاينة تُقرأ ملفات PDF والنصوص فقط؛ تصوير الجدول وقراءة صوره متاحان في التطبيق.', ttNoOcr: 'قارئ الصور غير متوفر هنا؛ استخدم ملف PDF أو الصق النص.', ttPaste: 'أو الصق نص الجدول', ttRead: 'اقرأ النص',
   ttTip: 'للصور: صوّر الجدول كاملاً ومستقيماً وفي ضوء جيد. الأرقام العربية المشرقية (٥:١٢) تُقرأ من ملفات PDF والنصوص، أما في الصور فالأرقام 0–9 فقط.',
   ttNone: 'لم يُستورد جدول بعد.', ttMonths: 'الأشهر المستوردة:', ttDays: (f, n) => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${f(n)} أيام` : `${f(n)} يوماً`,
   ttDelete: 'احذف', ttDelAsk: 'حذف جدول {0}؟', ttDelSub: 'تعود أوقات هذه الأيام إلى الحساب الفلكي.', ttDeleted: 'حُذف جدول {0}',
@@ -171,7 +171,7 @@ en: {
   adjH: 'Adjust times by minutes to match your mosque', locGps: 'My current location', locManual: 'Manual coordinates', place: 'Location',
   ttH: 'Mosque monthly timetable',
   ttIntro: 'Import your mosque\'s prayer timetable: a photo, a PDF or a text table. The app reads the times on your phone, you check them before saving, and they replace the calculated times on those days and in notifications.',
-  ttUse: 'Use the mosque timetable where available', ttFile: 'A photo of the timetable, or a PDF or CSV file', ttCamera: 'Take a photo', ttPick: 'Choose a photo or file', ttPaste: 'Or paste the timetable text', ttRead: 'Read the text',
+  ttUse: 'Use the mosque timetable where available', ttFile: 'A photo of the timetable, or a PDF or CSV file', ttCamera: 'Take a photo', ttPick: 'Choose a photo or file', ttFileDoc: 'A PDF or CSV of the timetable', ttPickDoc: 'Choose a file', ttViewerTip: 'In this preview only PDFs and text can be read; taking and reading photos of a timetable works in the app.', ttNoOcr: 'Photo reading isn\'t available here; use a PDF or paste the text.', ttPaste: 'Or paste the timetable text', ttRead: 'Read the text',
   ttTip: 'For photos: photograph the whole table, straight on and in good light. Eastern Arabic digits (٥:١٢) are read from PDFs and text; photos need the digits 0–9.',
   ttNone: 'No timetable imported yet.', ttMonths: 'Imported months:', ttDays: (f, n) => `${f(n)} ${n === 1 ? 'day' : 'days'}`,
   ttDelete: 'Delete', ttDelAsk: 'Delete the timetable for {0}?', ttDelSub: 'Those days go back to the calculated times.', ttDeleted: 'Deleted the timetable for {0}',

@@ -422,7 +422,7 @@ function clean(c){
 let ocrWorker = null, ocrLang = '';
 async function ocr(canvas, lang, progress, psm, white){
   if (!SIMD) throw new Error('nosimd');
-  await loadScript(here('vendor/ocr/tesseract.min.js'));
+  try { await loadScript(here('vendor/ocr/tesseract.min.js')); } catch (e) { throw new Error('noocr'); }
   if (!ocrWorker || ocrLang !== lang) {
     if (ocrWorker) { try { await ocrWorker.terminate(); } catch (e) {} }
     const base = here('vendor/ocr/');

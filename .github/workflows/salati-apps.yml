@@ -35,6 +35,19 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npx cap sync android
+      # Maven Central often answers GitHub's runners with 429 Too Many Requests. Google's mirror of it
+      # is asked first; Maven Central stays as the fallback. This applies only to CI builds.
+      - name: Use a Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { s -> s.pluginManagement.repositories { maven { url = mirror } } }
+          allprojects {
+            buildscript.repositories { maven { url = mirror } }
+            repositories { maven { url = mirror } }
+          }
+          EOF
       - name: Upload key from secrets (skipped when not set)
         env:
           KEYSTORE_BASE64: ${{ secrets.SALATI_KEYSTORE_BASE64 }}

@@ -31,6 +31,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # reuse Gradle's downloads between runs; Maven Central sometimes answers 429 Too Many Requests
+          cache: gradle
       - run: npm ci
       - run: npx cap sync android
       - name: Upload key from secrets (skipped when not set)

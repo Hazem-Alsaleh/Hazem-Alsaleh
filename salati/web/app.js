@@ -1291,6 +1291,9 @@ const inViewer = !!(window.claude && typeof window.claude.use === 'function');
 let dl = null;
 if (inViewer) {
   $('#exp').hidden = true; $('#geo').hidden = true; $('#instsec').hidden = true;
+  // the viewer can't serve the text-recognition model, so photos are left to the app
+  $('#ttfile').accept = 'application/pdf,.pdf,.csv,.tsv,.txt,text/plain,text/csv';
+  $('[data-t="ttTip"]').dataset.t = 'ttViewerTip';
   Promise.resolve(window.claude.use('downloads')).then(d => { dl = d; $('#exp').hidden = !d; }).catch(() => {});
 }
 applyLang();

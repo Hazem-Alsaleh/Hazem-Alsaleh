@@ -48,17 +48,31 @@ const ST = {jamaah:{c:'var(--jam)'}, ontime:{c:'var(--ok)'}, late:{c:'var(--late
 const KEPT = new Set(['jamaah','ontime','late','excused']);
 const FS = {fast:{c:'var(--ok)'}, missed:{c:'var(--miss)'}, sunnah:{c:'var(--ok)'}, qada:{c:'var(--qada)'}, other:{c:'var(--late)'}};
 const FASTED = new Set(['fast','sunnah','qada','other']);
-const METHODS = {MWL:{f:18,i:17}, Egypt:{f:19.5,i:17.5}, Makkah:{f:18.5,i:'90'}, Karachi:{f:18,i:18}, Turkey:{f:18,i:17}, Gulf:{f:19.5,i:'90'}, ISNA:{f:15,i:15}};
+// f, i: the sun's depth below the horizon at Fajr and Isha (i in quotes: minutes after Maghrib); m: Maghrib's depth, where not sunset
+const METHODS = {MWL:{f:18,i:17}, Makkah:{f:18.5,i:'90'}, Egypt:{f:19.5,i:17.5}, Karachi:{f:18,i:18}, ISNA:{f:15,i:15}, Turkey:{f:18,i:17},
+  Gulf:{f:19.5,i:'90'}, Dubai:{f:18.2,i:18.2}, Kuwait:{f:18,i:17.5}, Qatar:{f:18,i:'90'}, Jordan:{f:18,i:18}, SEA:{f:20,i:18},
+  Morocco:{f:19,i:17}, Algeria:{f:18,i:17}, Tunisia:{f:18,i:18}, France:{f:12,i:12}, Russia:{f:16,i:15}, Tehran:{f:17.7,i:14,m:4.5}, Jafari:{f:16,i:14,m:4}};
+// the authority most used in each country, chosen with a place there; elsewhere the Muslim World League
+const CC_METHOD = {SA:'Makkah', YE:'Makkah', AE:'Dubai', KW:'Kuwait', QA:'Qatar', BH:'Gulf', OM:'Gulf', EG:'Egypt', SD:'Egypt', LY:'Egypt', SY:'Egypt',
+  LB:'Egypt', IQ:'Egypt', PS:'Egypt', IL:'Egypt', JO:'Jordan', TR:'Turkey', PK:'Karachi', IN:'Karachi', BD:'Karachi', AF:'Karachi', NP:'Karachi', LK:'Karachi',
+  IR:'Tehran', MY:'SEA', SG:'SEA', ID:'SEA', BN:'SEA', MA:'Morocco', DZ:'Algeria', TN:'Tunisia', RU:'Russia', US:'ISNA', CA:'ISNA'};
+const methodFor = cc => CC_METHOD[cc] || 'MWL';
+const Places = window.SalatiPlaces || null;
+const TZ_CC = {'Asia/Damascus':'SY', 'Asia/Beirut':'LB', 'Asia/Amman':'JO', 'Asia/Jerusalem':'PS', 'Asia/Baghdad':'IQ', 'Africa/Cairo':'EG', 'Asia/Riyadh':'SA',
+  'Asia/Dubai':'AE', 'Asia/Qatar':'QA', 'Asia/Kuwait':'KW', 'Europe/Istanbul':'TR', 'Europe/Berlin':'DE', 'Europe/Vienna':'AT', 'Europe/Amsterdam':'NL',
+  'Europe/Brussels':'BE', 'Europe/Paris':'FR', 'Europe/London':'GB', 'Europe/Copenhagen':'DK', 'Europe/Stockholm':'SE', 'Europe/Oslo':'NO',
+  'Europe/Helsinki':'FI', 'America/Toronto':'CA'};
+// a short built-in list, for when the world list (data/places.txt) can't be read
 const CITIES = [
   ['دمشق','Damascus',33.5138,36.2765,'Asia/Damascus'],['حلب','Aleppo',36.2021,37.1343,'Asia/Damascus'],['حمص','Homs',34.7324,36.7137,'Asia/Damascus'],
   ['حماة','Hama',35.1318,36.7578,'Asia/Damascus'],['اللاذقية','Latakia',35.5317,35.7915,'Asia/Damascus'],['طرطوس','Tartus',34.889,35.8866,'Asia/Damascus'],
   ['إدلب','Idlib',35.9306,36.6339,'Asia/Damascus'],['دير الزور','Deir ez-Zor',35.3359,40.1408,'Asia/Damascus'],['الرقة','Raqqa',35.9594,39.0079,'Asia/Damascus'],
   ['درعا','Daraa',32.6189,36.1021,'Asia/Damascus'],['السويداء','As-Suwayda',32.709,36.5695,'Asia/Damascus'],['الحسكة','Al-Hasakah',36.5024,40.7477,'Asia/Damascus'],
   ['القامشلي','Qamishli',37.0522,41.232,'Asia/Damascus'],['بيروت','Beirut',33.8938,35.5018,'Asia/Beirut'],['عمّان','Amman',31.9539,35.9106,'Asia/Amman'],
-  ['القدس','Jerusalem',31.7683,35.2137,'Asia/Jerusalem'],['بغداد','Baghdad',33.3152,44.3661,'Asia/Baghdad'],['القاهرة','Cairo',30.0444,31.2357,'Africa/Cairo','Egypt'],
-  ['مكة المكرمة','Makkah',21.4225,39.8262,'Asia/Riyadh','Makkah'],['المدينة المنورة','Madinah',24.4672,39.6111,'Asia/Riyadh','Makkah'],['الرياض','Riyadh',24.7136,46.6753,'Asia/Riyadh','Makkah'],
-  ['دبي','Dubai',25.2048,55.2708,'Asia/Dubai','Gulf'],['الدوحة','Doha',25.2854,51.531,'Asia/Qatar','Gulf'],['الكويت','Kuwait City',29.3759,47.9774,'Asia/Kuwait','Gulf'],
-  ['إسطنبول','Istanbul',41.0082,28.9784,'Europe/Istanbul','Turkey'],['غازي عنتاب','Gaziantep',37.0662,37.3833,'Europe/Istanbul','Turkey'],['أنقرة','Ankara',39.9334,32.8597,'Europe/Istanbul','Turkey'],
+  ['القدس','Jerusalem',31.7683,35.2137,'Asia/Jerusalem'],['بغداد','Baghdad',33.3152,44.3661,'Asia/Baghdad'],['القاهرة','Cairo',30.0444,31.2357,'Africa/Cairo'],
+  ['مكة المكرمة','Makkah',21.4225,39.8262,'Asia/Riyadh'],['المدينة المنورة','Madinah',24.4672,39.6111,'Asia/Riyadh'],['الرياض','Riyadh',24.7136,46.6753,'Asia/Riyadh'],
+  ['دبي','Dubai',25.2048,55.2708,'Asia/Dubai'],['الدوحة','Doha',25.2854,51.531,'Asia/Qatar'],['الكويت','Kuwait City',29.3759,47.9774,'Asia/Kuwait'],
+  ['إسطنبول','Istanbul',41.0082,28.9784,'Europe/Istanbul'],['غازي عنتاب','Gaziantep',37.0662,37.3833,'Europe/Istanbul'],['أنقرة','Ankara',39.9334,32.8597,'Europe/Istanbul'],
   ['برلين','Berlin',52.52,13.405,'Europe/Berlin'],['هامبورغ','Hamburg',53.5511,9.9937,'Europe/Berlin'],['ميونخ','Munich',48.1351,11.582,'Europe/Berlin'],
   ['فيينا','Vienna',48.2082,16.3738,'Europe/Vienna'],['أمستردام','Amsterdam',52.3676,4.9041,'Europe/Amsterdam'],['بروكسل','Brussels',50.8503,4.3517,'Europe/Brussels'],
   ['باريس','Paris',48.8566,2.3522,'Europe/Paris'],['لندن','London',51.5074,-0.1278,'Europe/London'],['كوبنهاغن','Copenhagen',55.6761,12.5683,'Europe/Copenhagen'],
@@ -66,8 +80,8 @@ const CITIES = [
   ['أوسلو','Oslo',59.9139,10.7522,'Europe/Oslo'],['برغن','Bergen',60.3913,5.3221,'Europe/Oslo'],['تروندهايم','Trondheim',63.4305,10.3951,'Europe/Oslo'],
   ['ستافانغر','Stavanger',58.97,5.7331,'Europe/Oslo'],['درامن','Drammen',59.7439,10.2045,'Europe/Oslo'],['كريستيانساند','Kristiansand',58.1599,8.0182,'Europe/Oslo'],
   ['فريدريكستاد','Fredrikstad',59.2181,10.9298,'Europe/Oslo'],['ترومسو','Tromsø',69.6492,18.9553,'Europe/Oslo'],['هلسنكي','Helsinki',60.1699,24.9384,'Europe/Helsinki'],
-  ['تورونتو','Toronto',43.6532,-79.3832,'America/Toronto','ISNA']
-].map(([ar,en,lat,lng,tz,m]) => ({ar,en,lat,lng,tz,m}));
+  ['تورونتو','Toronto',43.6532,-79.3832,'America/Toronto']
+].map(([ar,en,lat,lng,tz]) => ({ar,en,lat,lng,tz,cc:TZ_CC[tz]}));
 let GM = [], HM = [], HMS = [], WD = [], WDS = [];
 function buildLang(){
   D = I18N[LANG];
@@ -198,15 +212,16 @@ function calcTimes(k){
   const angleT = (a, t, ccw) => { const s = sun(t), v = dacos((-dsin(a) - dsin(s.decl)*dsin(lat)) / (dcos(s.decl)*dcos(lat))) / 15; return mid(t) + (ccw ? -v : v); };
   const asrT = (f, t) => { const dec = sun(t).decl; return angleT(-dacot(f + dtan(Math.abs(lat - dec))), t); };
   const ishaAngle = typeof M.i === 'number';
-  let T = {fajr:5, sunrise:6, dhuhr:12, asr:13, sunset:18, isha:18};
+  let T = {fajr:5, sunrise:6, dhuhr:12, asr:13, sunset:18, maghrib:18, isha:18};
   for (let it = 0; it < 2; it++) {
     const p = x => (isFinite(x) ? x : 12) / 24;
     T = {fajr:angleT(M.f, p(T.fajr), true), sunrise:angleT(0.833, p(T.sunrise), true), dhuhr:mid(p(T.dhuhr)),
-      asr:asrT(S.set.asr === 'hanafi' ? 2 : 1, p(T.asr)), sunset:angleT(0.833, p(T.sunset)), isha:ishaAngle ? angleT(M.i, p(T.isha)) : 18};
+      asr:asrT(S.set.asr === 'hanafi' ? 2 : 1, p(T.asr)), sunset:angleT(0.833, p(T.sunset)), maghrib:M.m ? angleT(M.m, p(T.maghrib)) : 18,
+      isha:ishaAngle ? angleT(M.i, p(T.isha)) : 18};
   }
   const off = tzOffset(L.tz, y, m, d) - lng/15;
   for (const x in T) T[x] += off;
-  T.maghrib = T.sunset;
+  if (!M.m || !isFinite(T.maghrib)) T.maghrib = T.sunset;
   if (!ishaAngle) T.isha = T.maghrib + (+M.i)/60;
   if (S.set.hl !== 'None' && isFinite(T.sunrise) && isFinite(T.sunset)) {
     const night = fixH(T.sunrise - T.sunset);
@@ -240,10 +255,19 @@ const cityOf = c => CITIES.find(x => x.en === c);
 function locName(L){
   if (!L) return '';
   if (L.c) { const c = cityOf(L.c); if (c) return LANG === 'ar' ? c.ar : c.en; }
-  if (L.k === 'gps') return t('locGps');
-  if (L.k === 'manual') return t('locManual');
-  return L.name || t('place');
+  const nm = LANG === 'ar' && L.ar ? L.ar : L.name;
+  if (L.k === 'gps' || L.k === 'manual') return nm ? t('locNear', nm) : t(L.k === 'gps' ? 'locGps' : 'locManual');
+  return nm || t('place');
 }
+// ["Vestland", "Norway"]: the region and the country, to tell places of one name apart. Places GeoNames files under
+// Israel or Palestine are shown by their region alone.
+function placeWhere(p){
+  const a = [];
+  if (p.r && p.r !== p.name) a.push(p.r);
+  if (p.cc && p.cc !== 'IL' && p.cc !== 'PS') a.push(Places ? Places.countryName(p.cc, LANG) : p.cc);
+  return a;
+}
+const listSep = () => LANG === 'ar' ? '، ' : ', ';
 const placeName = T => T && T.tt && S.tt.name ? S.tt.name : locName(S.set.loc);
 
 /* ---------- storage ---------- */
@@ -283,12 +307,19 @@ function clean(d){
   const s = d.set && typeof d.set === 'object' ? d.set : {}, t = o.set;
   if (['auto','ar','en'].includes(s.lang)) t.lang = s.lang;
   if (s.loc && isFinite(s.loc.lat) && isFinite(s.loc.lng) && Math.abs(s.loc.lat) <= 90 && Math.abs(s.loc.lng) <= 180) {
-    const name = String(s.loc.name || '').slice(0, 60);
-    t.loc = {name, lat:+s.loc.lat, lng:+s.loc.lng, tz:typeof s.loc.tz === 'string' ? s.loc.tz.slice(0, 60) : ''};
-    const c = cityOf(s.loc.c) || CITIES.find(x => x.ar === name || x.en === name);
-    if (c) t.loc.c = c.en;
-    else if (s.loc.k === 'gps' || name === 'موقعي الحالي' || name === 'My current location') t.loc.k = 'gps';
-    else if (s.loc.k === 'manual' || name === 'إحداثيات يدوية' || name === 'Manual coordinates') t.loc.k = 'manual';
+    const str = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60) : '';
+    const name = str(s.loc.name);
+    t.loc = {name, lat:+s.loc.lat, lng:+s.loc.lng, tz:str(s.loc.tz)};
+    if (str(s.loc.ar)) t.loc.ar = str(s.loc.ar);
+    if (str(s.loc.r)) t.loc.r = str(s.loc.r);
+    if (/^[A-Z]{2}$/.test(s.loc.cc)) t.loc.cc = s.loc.cc;
+    if (['gps', 'manual', 'place'].includes(s.loc.k)) t.loc.k = s.loc.k;
+    else {
+      const c = cityOf(s.loc.c) || CITIES.find(x => x.ar === name || x.en === name);
+      if (c) { t.loc.c = c.en; if (c.cc) t.loc.cc = c.cc; }
+      else if (name === 'موقعي الحالي' || name === 'My current location') { t.loc.k = 'gps'; t.loc.name = ''; }
+      else if (name === 'إحداثيات يدوية' || name === 'Manual coordinates') { t.loc.k = 'manual'; t.loc.name = ''; }
+    }
   }
   if (METHODS[s.method]) t.method = s.method;
   if (['std','hanafi'].includes(s.asr)) t.asr = s.asr;
@@ -697,7 +728,10 @@ function rangePreview(){
 }
 function renderPrefsInfo(){
   const L = S.set.loc, tk = todayKey();
-  $('#locnow').textContent = L ? `${locName(L)} · ${num(L.lat.toFixed(3))}، ${num(L.lng.toFixed(3))}`.replace('،', LANG === 'ar' ? '،' : ',') : t('noLoc');
+  if (L) {
+    const kind = L.k === 'gps' || L.k === 'manual' ? (L.name ? t(L.k === 'gps' ? 'locGps' : 'locManual') + ' · ' : '') : '', where = placeWhere(L).join(listSep());
+    $('#locnow').textContent = `${kind}${locName(L)}${where ? ' · ' + where : ''} · ${num(L.lat.toFixed(3))}${LANG === 'ar' ? '، ' : ', '}${num(L.lng.toFixed(3))}`;
+  } else $('#locnow').textContent = t('noLoc');
   const T = prayerTimes(tk);
   $('#tprev').innerHTML = T ? NKEYS.map(x => `<span><small>${TN[x]}</small><b>${fmtT(T[x])}</b></span>`).join('') : '';
   $('#tprev').hidden = !T;
@@ -706,7 +740,7 @@ function renderPrefsInfo(){
 function fillPrefs(){
   const s = S.set;
   $('#lang').value = s.lang;
-  $('#city').innerHTML = `<option value="">${t('chooseList')}</option>` + CITIES.map((c, i) => `<option value="${i}" ${s.loc && s.loc.c === c.en ? 'selected' : ''}>${LANG === 'ar' ? c.ar : c.en}</option>`).join('');
+  $('#pq').value = ''; showPlaces(null);
   $('#lat').value = s.loc ? s.loc.lat : '';
   $('#lng').value = s.loc ? s.loc.lng : '';
   $('#method').innerHTML = Object.entries(METHODS).map(([id, m]) => `<option value="${id}">${m.n}</option>`).join('');
@@ -749,11 +783,136 @@ function route(){
 }
 function go(v){ if (location.hash !== '#' + v) location.hash = v; else route(); }
 function moveDay(n){ const k = addDays(cur, n); if (k > todayKey()) return; cur = k; render(); }
-function setLoc(loc, m){
+function setLoc(loc){
+  const was = S.set.loc, m = loc.cc && (!was || was.cc !== loc.cc) ? methodFor(loc.cc) : '';
   S.set.loc = loc;
-  if (m && METHODS[m]) S.set.method = m;
+  if (m) S.set.method = m;
   save(); fillPrefs(); reschedule();
-  toast(t('locSet', locName(loc)), false);
+  toast(m ? t('locSetM', locName(loc), METHODS[m].n) : t('locSet', locName(loc)), false);
+}
+
+/* ---------- finding a place ---------- */
+// The world list (about 70,000 places, data/places.txt) is read on the first search and kept. Where it can't be read
+// (the Claude preview ships without it), the built-in cities are searched, and Claude can look up any other place.
+let pHits = [], pTimer = 0, pFailed = !Places, pCtl = null;
+const asLoc = p => {
+  const o = {k:'place', name:p.name, lat:p.lat, lng:p.lng, tz:p.tz};
+  if (p.ar) o.ar = p.ar;
+  if (p.cc) o.cc = p.cc;
+  if (p.region || p.r) o.r = p.region || p.r;
+  return o;
+};
+function cityHits(q){
+  const N = Places ? Places._norm : {latin:x => x.toLowerCase().trim(), arabic:x => x.trim()};
+  const ar = /[؀-ۿ]/.test(q), k = ar ? N.arabic(q) : N.latin(q);
+  if (!k) return [];
+  return CITIES.filter(c => (' ' + (ar ? N.arabic(c.ar) : N.latin(c.en))).includes(' ' + k)).slice(0, 8)
+    .map(c => ({k:'place', name:c.en, ar:c.ar, cc:c.cc, lat:c.lat, lng:c.lng, tz:c.tz}));
+}
+function showPlaces(list, note = '', ask = false){
+  pHits = list || [];
+  let html = pHits.map((p, i) => {
+    // in Arabic the name GeoNames gives in Latin letters goes under it, to check against
+    const nm = LANG === 'ar' && p.ar ? p.ar : p.name, alt = LANG === 'ar' && p.ar && p.ar !== p.name ? p.name : '';
+    const sub = [alt ? `<bdi>${esc(alt)}</bdi>` : '', placeWhere(p).map(x => `<bdi>${esc(x)}</bdi>`).join(listSep())].filter(Boolean).join(' · ');
+    return `<li><button type="button" data-pi="${i}"><b>${esc(nm)}</b>${sub ? `<small>${sub}</small>` : ''}</button></li>`;
+  }).join('');
+  if (ask) html += `<li><button type="button" class="pask" data-ask="1">${esc(t('placesAsk'))}</button></li>`;
+  $('#pres').innerHTML = html;
+  $('#pres').hidden = !html;
+  $('#pnote').textContent = note;
+}
+function findPlaces(raw){
+  const q = String(raw || '').trim();
+  if (pCtl) { pCtl.abort(); pCtl = null; }
+  if (!q) return showPlaces(null);
+  if (Places && Places.loaded()) { const r = Places.search(q, 8).map(asLoc); return showPlaces(r, r.length ? '' : t('placesNone')); }
+  if (pFailed) {
+    const r = cityHits(q.split(/[,،]/)[0]), ask = !!smp && q.length >= 2;
+    return showPlaces(r, ask ? t('placesShortAsk') : r.length ? t('placesShort') : t('placesNone'), ask);
+  }
+  $('#pnote').textContent = t('placesLoading');
+  Places.load().catch(() => { pFailed = true; }).then(() => { if ($('#pq').value.trim() === q) findPlaces(q); });
+}
+// the search key or button: search now and step into the results; in the preview, with no built-in match, ask Claude
+function placeGo(){
+  clearTimeout(pTimer);
+  const q = $('#pq').value.trim();
+  if (!q) return;
+  findPlaces(q);
+  if (pFailed && smp && !pHits.length) return askPlaces(q);
+  const b = $('#pres button');
+  if (b) b.focus();
+}
+const okTz = z => { try { new Intl.DateTimeFormat('en-US', {timeZone:z}).format(0); return true; } catch (e) { return false; } };
+const placePrompt = q => `A prayer-times app needs the position of the place a user typed: ${JSON.stringify(q.slice(0, 80))}
+Reply with only a JSON array of up to 5 real cities, towns or villages that match it, the most likely first, each as
+{"name": English name, "ar": Arabic name or "", "cc": ISO 3166-1 alpha-2 country code, "region": state, province or county, "lat": number, "lng": number, "tz": IANA time zone}
+for example [{"name":"Bergen","ar":"برغن","cc":"NO","region":"Vestland","lat":60.3913,"lng":5.3242,"tz":"Europe/Oslo"}].
+lat and lng are the centre of the place in decimal degrees, to 4 decimals. If nothing matches, reply [].`;
+// Claude's answer is data: every field is checked, and only text is shown
+function fromClaude(a){
+  if (!Array.isArray(a)) return [];
+  const str = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 60) : '';
+  const deg = v => typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? +v : NaN;
+  return a.slice(0, 5).map(x => x && typeof x === 'object' ? {k:'place', name:str(x.name), ar:/[؀-ۿ]/.test(str(x.ar)) ? str(x.ar) : '',
+      cc:/^[A-Z]{2}$/.test(x.cc) ? x.cc : '', r:str(x.region), lat:Math.round(deg(x.lat)*1e4)/1e4, lng:Math.round(deg(x.lng)*1e4)/1e4, tz:str(x.tz)} : null)
+    .filter(p => p && p.name && isFinite(p.lat) && isFinite(p.lng) && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180
+      && /^[A-Za-z]+(\/[A-Za-z0-9_+-]+){1,2}$/.test(p.tz) && okTz(p.tz))
+    .map(p => { if (!p.ar) delete p.ar; if (!p.cc) delete p.cc; if (!p.r) delete p.r; return p; });
+}
+const CLAUDE_GONE = new Set(['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed']);
+async function askPlaces(q){
+  if (!smp || !q) return;
+  if (pCtl) pCtl.abort();
+  const ctl = pCtl = new AbortController();
+  showPlaces([], t('placesAsking'));
+  try {
+    const r = fromClaude(await smp.json(placePrompt(q), {modelTier:'quick', signal:ctl.signal}));
+    if (ctl === pCtl) showPlaces(r, r.length ? t('placesByClaude') : t('placesNone'));
+  } catch (e) {
+    if (ctl !== pCtl || (e && e.code) === 'cancelled') return;
+    const c = e && e.code;
+    if (CLAUDE_GONE.has(c)) claudeGone();
+    showPlaces(cityHits(q.split(/[,،]/)[0]), c === 'rate_limited' ? t('claudeBusy') : CLAUDE_GONE.has(c) ? t('claudeOff') : t('claudeFail'), !!smp);
+  } finally { if (ctl === pCtl) pCtl = null; }
+}
+$('#pq').addEventListener('focus', () => { if (Places && !pFailed) Places.load().catch(() => { pFailed = true; }); }, {once:true});
+$('#pq').addEventListener('input', e => { clearTimeout(pTimer); pTimer = setTimeout(() => findPlaces(e.target.value), Places && Places.loaded() ? 80 : 250); });
+$('#pq').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); placeGo(); }
+  else if (e.key === 'ArrowDown') { const b = $('#pres button'); if (b) { e.preventDefault(); b.focus(); } }
+  else if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; findPlaces(''); }
+});
+$('#pgo').addEventListener('click', placeGo);
+$('#pres').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const bs = [...$$('#pres button')], i = bs.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const j = i + (e.key === 'ArrowDown' ? 1 : -1);
+  (j < 0 ? $('#pq') : bs[Math.min(j, bs.length - 1)]).focus();
+});
+$('#pres').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.ask) return askPlaces($('#pq').value.trim());
+  const p = pHits[+b.dataset.pi];
+  if (p) setLoc(asLoc(p));
+});
+// A GPS fix or typed coordinates: the nearest listed place names it ("near Oslo") and gives the country, for the method.
+// Typed coordinates take that place's time zone too; a GPS fix keeps the phone's, which is where the phone is.
+async function setPoint(k, lat, lng){
+  lat = Math.round(lat * 1e4) / 1e4; lng = Math.round(lng * 1e4) / 1e4;
+  let p = null;
+  if (Places && !pFailed) { try { await Places.load(); p = Places.nearest(lat, lng); } catch (e) { pFailed = true; } }
+  const near = p && p.km <= 300 ? p : null, named = near && near.km <= 60;
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const loc = {name:named ? near.name : '', k, lat, lng, tz:(k === 'manual' || !tz) && near ? near.tz : tz};
+  if (named && near.ar) loc.ar = near.ar;
+  if (named && near.region) loc.r = near.region;
+  if (near) loc.cc = near.cc;
+  setLoc(loc);
 }
 
 /* ---------- language switch: static text and generated options ---------- */
@@ -974,19 +1133,69 @@ async function ttRead(getLines, label){
   $('#ttstat').textContent = t('ttReading', label);
   $('#ttprev').hidden = true;
   try {
-    const lines = await getLines(p => { if (typeof p === 'number') $('#ttstat').textContent = t('ttReadingPct', num(Math.round(p * 100))); });
+    const lines = await getLines(p => {
+      if (typeof p === 'number') $('#ttstat').textContent = t('ttReadingPct', num(Math.round(p * 100)));
+      else if (p === 'claude') $('#ttstat').textContent = t('ttClaudeReading');
+    });
     ttShow(lines);
   } catch (e) {
-    $('#ttstat').textContent = e && e.message === 'nosimd' ? t('ttNoSimd') : e && e.message === 'noocr' ? t('ttNoOcr') : t('ttFailed');
+    const m = e && e.message;
+    $('#ttstat').textContent = t({nosimd:'ttNoSimd', noocr:'ttNoOcr', 'claude-busy':'claudeBusy', 'claude-off':'claudeOff', 'claude-img':'ttImgBad', claude:'claudeFail'}[m] || 'ttFailed');
   } finally { ttBusy = false; }
 }
 // a photo taken now (#ttcam opens the camera on phones) or a chosen photo, PDF or CSV (#ttfile)
 for (const id of ['#ttfile', '#ttcam']) $(id).addEventListener('change', e => {
   const f = e.target.files?.[0];
   if (!f) return;
-  ttRead(prog => TT.readFile(f, (status, p) => { if (/recogniz/i.test(status || '')) prog(p); }).then(r => r.lines), f.name || '');
+  const photo = /^image\//.test(f.type || '') || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(f.name || '');
+  if (inViewer && photo && smpImg) ttRead(prog => claudeLines(f, prog), f.name || '');
+  else ttRead(prog => TT.readFile(f, (status, p) => { if (/recogniz/i.test(status || '')) prog(p); }).then(r => r.lines), f.name || '');
   e.target.value = '';
 });
+// In the Claude preview, which ships without the text-recognition engine, Claude reads the photo. A big upright photo
+// goes as the whole page plus its two halves, larger, so the small print survives the platform's downsizing.
+async function photoParts(file, max){
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); } catch (e) { return [file]; }
+  const W = bmp.width, H = bmp.height;
+  const jpeg = (y, h) => {
+    const k = Math.min(1, 2400 / Math.max(W, h)), c = document.createElement('canvas');
+    c.width = Math.round(W * k); c.height = Math.round(h * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, y, W, h, 0, 0, c.width, c.height);
+    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('claude-img')), 'image/jpeg', 0.9));
+  };
+  try {
+    const out = [await jpeg(0, H)];
+    if (max >= 3 && W * H > 2.4e6 && H >= W * 0.9) { const h = Math.round(H * 0.55); out.push(await jpeg(0, h), await jpeg(H - h, h)); }
+    return out;
+  } finally { if (bmp.close) bmp.close(); }
+}
+const ttPrompt = n => `${n > 1 ? 'Image 1 shows a whole page; images 2 and 3 show its top and bottom halves larger (they overlap a little), for reading the small print.' : 'The image shows a page.'}
+The page should be a mosque's prayer timetable for one month: a row for each day with the times of Fajr, sunrise, Dhuhr, Asr, Maghrib and Isha, perhaps with dates, Hijri dates, iqama times or other columns.
+Copy the table as plain text for a program to read:
+- first any title lines above the table (mosque, month, year), as printed;
+- then the header row, then each day's row, top to bottom, one row per line;
+- separate the cells with a tab, and keep the columns in the left-to-right order they are printed in, in the header and in every row alike;
+- copy each cell as printed, but write every digit as 0-9 (٠١٢٣٤٥٦٧٨٩ and ۰۱۲۳۴۵۶۷۸۹ become 0123456789); keep the times as printed, such as 5:12, 17:45 or 5.12;
+- write -- for a cell you can't read; never guess, work out or add a time;
+- give each day once, also where the images overlap.
+If there is no prayer timetable in the image, reply with only NONE.
+No other words, no Markdown, no code fence.`;
+async function claudeLines(file, prog){
+  prog('claude');
+  const imgs = await photoParts(file, smpImg.maxCount || 1);
+  let text;
+  try { ({text} = await smp(ttPrompt(imgs.length), {images:imgs})); }
+  catch (e) {
+    const c = e && e.code;
+    if (CLAUDE_GONE.has(c) || c === 'images_unavailable') { if (c === 'images_unavailable') { smpImg = null; photoMode(false); } else claudeGone(); throw new Error('claude-off'); }
+    throw new Error(c === 'rate_limited' ? 'claude-busy' : c === 'image_rejected' ? 'claude-img' : 'claude');
+  }
+  if (/^\s*NONE\s*$/.test(text)) return [];
+  return text.replace(/^```\w*$/gm, '').split(/\r?\n/);
+}
 $('#ttread').addEventListener('click', () => {
   const v = $('#tttext').value.trim();
   if (!v) return;
@@ -1188,9 +1397,8 @@ $('#dreset').addEventListener('click', async () => {
 
 $('#v-prefs').addEventListener('change', e => {
   const el = e.target, s = S.set, id = el.id;
-  if (el.closest('#ttprev') || id === 'ttfile' || id === 'ttcam' || id === 'tttext' || id === 'impf' || id === 'impt') return;
+  if (el.closest('#ttprev') || id === 'ttfile' || id === 'ttcam' || id === 'tttext' || id === 'impf' || id === 'impt' || id === 'pq') return;
   if (id === 'lang') { s.lang = el.value; save(); applyLang(); fillPrefs(); render(); reschedule(); notifSetup(); toast(t('saved'), false); return; }
-  if (id === 'city') { const c = CITIES[+el.value]; if (el.value !== '' && c) setLoc({name:c.en, c:c.en, lat:c.lat, lng:c.lng, tz:c.tz}, c.m); return; }
   if (id === 'method') s.method = el.value;
   else if (id === 'asr') s.asr = el.value;
   else if (id === 'hl') s.hl = el.value;
@@ -1220,14 +1428,14 @@ $('#geo').addEventListener('click', () => {
   if (!navigator.geolocation) return toast(t('geoNA'), false);
   toast(t('geoWait'), false);
   navigator.geolocation.getCurrentPosition(
-    pos => setLoc({name:'', k:'gps', lat:+pos.coords.latitude.toFixed(4), lng:+pos.coords.longitude.toFixed(4), tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''}),
+    pos => { setPoint('gps', pos.coords.latitude, pos.coords.longitude).catch(() => toast(t('geoFail'), false)); },
     () => toast(t('geoFail'), false),
     {timeout:15000, maximumAge:600000});
 });
 $('#setll').addEventListener('click', () => {
   const lat = parseFloat($('#lat').value), lng = parseFloat($('#lng').value);
   if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return toast(t('llBad'), false);
-  setLoc({name:'', k:'manual', lat, lng, tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''});
+  setPoint('manual', lat, lng);
 });
 $('#exp').addEventListener('click', async () => {
   const name = `salati-${todayKey()}.json`;
@@ -1334,7 +1542,7 @@ async function nativeGeo(){
     if (!ok(st)) return toast(t('geoDenied'), false);
     toast(t('geoWait'), false);
     const pos = await G.getCurrentPosition({enableHighAccuracy:false, timeout:20000, maximumAge:600000});
-    setLoc({name:'', k:'gps', lat:+pos.coords.latitude.toFixed(4), lng:+pos.coords.longitude.toFixed(4), tz:Intl.DateTimeFormat().resolvedOptions().timeZone || ''});
+    await setPoint('gps', pos.coords.latitude, pos.coords.longitude);
   } catch (e) { toast(t('geoFail'), false); }
 }
 
@@ -1488,14 +1696,27 @@ async function pushWidget(){
 /* ---------- start ---------- */
 // Inside the Claude artifact viewer: files go through its downloads capability; location and install don't apply.
 const inViewer = !!(window.claude && typeof window.claude.use === 'function');
-let dl = null;
+let dl = null, smp = null, smpImg = null;
+// photo buttons: in the preview, only while Claude can read photos; otherwise PDFs and text only
+const TTL = {file:$('[data-t="ttFile"]'), pick:$('[data-t="ttPick"]'), tip:$('[data-t="ttTip"]')};
+function photoMode(on){
+  $('label[for=ttcam]').hidden = !on;
+  $('label[for=ttfile]').classList.toggle('ghost', on);
+  $('#ttfile').accept = (on ? 'image/*,' : '') + 'application/pdf,.pdf,.csv,.tsv,.txt,text/plain,text/csv';
+  for (const [el, a, b] of [[TTL.file, 'ttFile', 'ttFileDoc'], [TTL.pick, 'ttPick', 'ttPickDoc'], [TTL.tip, 'ttClaudeTip', 'ttViewerTip']]) { el.dataset.t = on ? a : b; el.textContent = t(el.dataset.t); }
+}
+// the viewer said no to Claude, or can't use it: back to the built-in cities and to PDFs
+function claudeGone(){ smp = null; smpImg = null; photoMode(false); }
 if (inViewer) {
   $('#exp').hidden = true; $('#geo').hidden = true; $('#instsec').hidden = true;
-  // the preview ships without the text-recognition engine, so photos are left to the app
-  $('label[for=ttcam]').hidden = true; $('label[for=ttfile]').classList.remove('ghost');
-  $('#ttfile').accept = 'application/pdf,.pdf,.csv,.tsv,.txt,text/plain,text/csv';
-  for (const [a, b] of [['ttFile', 'ttFileDoc'], ['ttPick', 'ttPickDoc'], ['ttTip', 'ttViewerTip']]) $('[data-t="' + a + '"]').dataset.t = b;
+  photoMode(false);
   Promise.resolve(window.claude.use('downloads')).then(d => { dl = d; $('#exp').hidden = !d; }).catch(() => {});
+  Promise.resolve(window.claude.use('sample')).then(async s => {
+    if (!s) return;
+    smp = s;
+    const lim = await s.limits().catch(() => null);
+    if (smp && lim && lim.images) { smpImg = lim.images; photoMode(true); }
+  }).catch(() => {});
 }
 if (Sky) Sky.mount($('#v-today .band'), $('#sky'), $('#arc'));
 applyLang();

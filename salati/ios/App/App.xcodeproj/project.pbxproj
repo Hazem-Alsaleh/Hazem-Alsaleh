@@ -22,6 +22,8 @@
 		922FF33D8989D5C3003EBA17 /* SalatiWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 092F5F913312550959978AE9 /* SalatiWidgetPlugin.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		AD880BA72D5C0AC965E439F6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A95C28E03A1D117BA76E07D7 /* InfoPlist.strings */; };
+		9DB748494E914FBFAD2F6E99 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 05074130410914C87BB9F8BF /* PrivacyInfo.xcprivacy */; };
+		3EA6B6D0B26110CDE9C2778E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2B28BBD18FB920A6F26CE9BB /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -71,6 +73,8 @@
 		9B33C8DC34FA934461D12AAE /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		EAE2AE87AB1B464047E4102B /* MainViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		F081952179DFAAD53C0B7235 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		05074130410914C87BB9F8BF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		2B28BBD18FB920A6F26CE9BB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -127,6 +131,7 @@
 				EAE2AE87AB1B464047E4102B /* MainViewController.swift */,
 				85719C96D369C09ECE8635C5 /* App.entitlements */,
 				A95C28E03A1D117BA76E07D7 /* InfoPlist.strings */,
+				05074130410914C87BB9F8BF /* PrivacyInfo.xcprivacy */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -138,6 +143,7 @@
 				9B33C8DC34FA934461D12AAE /* Info.plist */,
 				63762B89B7885EC9F98EE973 /* SalatiWidget.entitlements */,
 				7A7E53B141B486988E00FEF4 /* Localizable.strings */,
+				2B28BBD18FB920A6F26CE9BB /* PrivacyInfo.xcprivacy */,
 			);
 			name = SalatiWidget;
 			path = SalatiWidget;
@@ -236,6 +242,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				AD880BA72D5C0AC965E439F6 /* InfoPlist.strings in Resources */,
+				9DB748494E914FBFAD2F6E99 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -244,6 +251,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8B2CC41C58738EC0583B4CA9 /* Localizable.strings in Resources */,
+				3EA6B6D0B26110CDE9C2778E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

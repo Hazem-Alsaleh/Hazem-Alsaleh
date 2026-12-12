@@ -66,6 +66,8 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used only when you photograph your mosque's prayer timetable. The photo is read on the device and is not kept.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your approximate location is used on the device only to calculate prayer times.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

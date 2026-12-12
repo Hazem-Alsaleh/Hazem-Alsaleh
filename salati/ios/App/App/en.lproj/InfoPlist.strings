@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Salati";
 "NSLocationWhenInUseUsageDescription" = "Your approximate location is used on the device only to calculate prayer times.";
+"NSCameraUsageDescription" = "The camera is used only when you photograph your mosque's prayer timetable. The photo is read on the device and is not kept.";

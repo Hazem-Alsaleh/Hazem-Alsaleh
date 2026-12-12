@@ -1,5 +1,5 @@
 // صلاتي: يحفظ ملفات التطبيق ليعمل بلا إنترنت. بياناتك نفسها في localStorage على الجهاز.
-const V = 'salati-v3';
+const V = 'salati-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './capacitor.js', './privacy.html',
   './i18n.js', './qibla.js', './tt.js', './app.js',
   './fonts/plex-arabic-400.woff2', './fonts/plex-arabic-500.woff2', './fonts/plex-arabic-700.woff2',

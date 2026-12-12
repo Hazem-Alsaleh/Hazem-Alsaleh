@@ -427,7 +427,7 @@ async function ocr(canvas, lang, progress, psm, white){
     if (ocrWorker) { try { await ocrWorker.terminate(); } catch (e) {} }
     const base = here('vendor/ocr/');
     ocrWorker = await window.Tesseract.createWorker(lang, 1, {
-      workerPath:base + 'worker.min.js', corePath:base + 'tesseract-core-simd-lstm.js', langPath:base + 'lang',
+      workerPath:base + 'ocr-worker.js', corePath:base + 'tesseract-core-simd-lstm.js', langPath:base + 'lang',
       gzip:true, cacheMethod:'none', workerBlobURL:false,
       logger:m => { if (progress && m && typeof m.progress === 'number') progress(m.status, m.progress); }
     });

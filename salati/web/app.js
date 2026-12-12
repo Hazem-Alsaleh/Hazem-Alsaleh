@@ -644,9 +644,11 @@ function render(){
   else if (view === 'month') renderMonth();
   else if (view === 'qada') renderQada();
   else if (view === 'qibla') renderQibla();
+  else if (view === 'stats') renderStats();
   else renderPrefsInfo();
 }
-const VIEWS = ['today','month','qada','prefs','qibla'];
+const VIEWS = ['today','month','stats','qada','prefs','qibla'];
+let pendingSec = '';
 function route(){
   const h = location.hash.slice(1);
   view = VIEWS.includes(h) ? h : 'today';
@@ -655,9 +657,12 @@ function route(){
   if (view === 'month') { const d = dateOf(cur); mon = {y:d.getFullYear(), m:d.getMonth()}; }
   if (view === 'prefs') fillPrefs();
   if (view !== 'qibla') stopCompass();
-  closeSheet();
+  closeSheet(); closeMenu(false);
   render();
-  window.scrollTo(0, 0);
+  const sec = view === 'prefs' && pendingSec ? document.getElementById(pendingSec) : null;
+  pendingSec = '';
+  if (sec) requestAnimationFrame(() => sec.scrollIntoView({block:'start'}));
+  else window.scrollTo(0, 0);
 }
 function go(v){ if (location.hash !== '#' + v) location.hash = v; else route(); }
 function moveDay(n){ const k = addDays(cur, n); if (k > todayKey()) return; cur = k; render(); }
@@ -679,6 +684,7 @@ function applyLang(){
   for (const el of $$('[data-th]')) el.innerHTML = t(el.dataset.th);
   for (const el of $$('[data-ta]')) for (const pair of el.dataset.ta.split(';')) { const [a, k] = pair.split(':'); el.setAttribute(a, t(k)); }
   $('#digitsw').hidden = LANG !== 'ar';
+  addMenuButtons();
   $('#week').innerHTML = [6, 0, 1].map(v => `<option value="${v}">${WD[v]}</option>`).join('');
   $('#tdef').innerHTML = [8, 20].map(v => `<option value="${v}">${rakat(v)}</option>`).join('');
   $('#ntf-off').innerHTML = [0, 5, 10, 15, 20, 30].map(v => `<option value="${v}">${v ? t('ntfBefore', t('mins', v)) : t('ntfAt0')}</option>`).join('');
@@ -686,6 +692,107 @@ function applyLang(){
   const was = {}; for (const p of PR) { const el = $('#rp-' + p.id); was[p.id] = el ? el.checked : true; }
   $('#rps').innerHTML = PR.map(p => `<label><input id="rp-${p.id}" type="checkbox" ${was[p.id] ? 'checked' : ''}>${p.n}</label>`).join('');
 }
+
+/* ---------- summary page ---------- */
+let statP = 'month';
+const dayMon = k => { const d = dateOf(k); return t('dayMon', num(d.getDate()), GM[d.getMonth()]); };
+function statRange(){
+  const tk = todayKey(), d = dateOf(tk);
+  if (statP === 'week') return [addDays(tk, -((d.getDay() - S.set.week + 7) % 7)), tk];
+  if (statP === 'month') return [keyOf(new Date(d.getFullYear(), d.getMonth(), 1, 12)), tk];
+  if (statP === 'year') return [keyOf(new Date(d.getFullYear(), 0, 1, 12)), tk];
+  const first = Object.keys(S.days).sort()[0];
+  return [first && first < tk ? first : tk, tk];
+}
+function meter(name, val, max, aria){
+  const pct = max > 0 ? Math.min(100, 100 * val / max) : 0;
+  return `<li class="mt"><span>${name}</span><b class="mv">${num(val)}</b><span class="mb" role="img" aria-label="${esc(aria)}"><i style="width:${pct.toFixed(1)}%"></i></span></li>`;
+}
+function renderStats(){
+  for (const b of $$('#speriod button')) b.setAttribute('aria-pressed', String(b.dataset.per === statP));
+  const [from, to] = statRange();
+  let days = 0, any = false, tarN = 0, tarR = 0;
+  const c = {jamaah:0, ontime:0, late:0, qada:0, excused:0, missed:0, none:0}, per = {}, sn = {}, f = {fast:0, sunnah:0, qada:0, other:0, missed:0};
+  for (const p of PR) per[p.id] = 0;
+  for (const k of SKEYS) sn[k] = 0;
+  for (let k = from, g = 0; k <= to && g < 50000; k = addDays(k, 1), g++) {
+    days++;
+    const Dd = S.days[k];
+    if (Dd) any = true;
+    for (const p of PR) { const st = Dd?.p?.[p.id] || 'none'; c[st]++; if (st === 'jamaah' || st === 'ontime' || st === 'late') per[p.id]++; }
+    if (Dd?.s) for (const k2 in Dd.s) if (k2 in sn) sn[k2]++;
+    if (Dd?.t) { tarN++; tarR += Dd.t; }
+    if (Dd?.f && Dd.f in f) f[Dd.f]++;
+  }
+  const y1 = from.slice(0, 4), y2 = to.slice(0, 4);
+  $('#srange').textContent = (from === to ? `${dayMon(to)} ${num(y2)}` : t('rangeLbl', dayMon(from) + (y1 !== y2 ? ' ' + num(y1) : ''), `${dayMon(to)} ${num(y2)}`)) + ' · ' + t('ttDays', days);
+  $('#sempty').hidden = any;
+  const prayed = c.jamaah + c.ontime + c.late;
+  const other = SKEYS.reduce((a, k) => a + sn[k], 0) + tarN;
+  const fasted = f.fast + f.sunnah + f.qada + f.other;
+  $('#skpi').innerHTML = `<div class="kpi"><small>${t('kFard')}</small><b>${numG(prayed)}</b><span>${t('ofN', numG(days * 5))}</span></div>`
+    + `<div class="kpi"><small>${t('kOther')}</small><b>${numG(other)}</b><span>${t('sOtherSub')}</span></div>`
+    + `<div class="kpi"><small>${t('kFast')}</small><b>${numG(fasted)}</b><span>${f.missed ? t('sOwed', numG(f.missed)) : '&nbsp;'}</span></div>`;
+  // obligatory prayers: how every prayer in the period was logged
+  const order = ['jamaah','ontime','late','qada','excused','missed','none'], tot = days * 5;
+  $('#sbar').innerHTML = tot ? order.filter(x => c[x]).map(x => `<i style="width:${(100*c[x]/tot).toFixed(2)}%;background:${x === 'none' ? 'transparent' : ST[x].c}" title="${x === 'none' ? t('notLogged') : ST[x].n}: ${num(c[x])}"></i>`).join('') : '';
+  $('#sfard').innerHTML = order.map(x => `<li><span class="d" style="--c:${x === 'none' ? 'var(--line)' : ST[x].c}"></span>${x === 'none' ? t('notLogged') : ST[x].n}<b>${numG(c[x])}</b></li>`).join('');
+  $('#sbyph').textContent = t('sByPrayer', t('ttDays', days));
+  $('#sbyp').innerHTML = PR.map(p => meter(p.n, per[p.id], days, `${p.n}: ${num(per[p.id])} / ${num(days)}`)).join('');
+  // sunnah and other prayers: the ones shown on the Today page, plus any logged in the period
+  const rows = SKEYS.filter(k => S.set.sunan[k] || sn[k]).map(k => meter(SNAMES[k], sn[k], days, `${SNAMES[k]}: ${num(sn[k])} / ${num(days)}`));
+  if (tarN || dayInfo(to).ramadan || dayInfo(from).ramadan) rows.push(meter(t('tarawih'), tarN, days, `${t('tarawih')}: ${num(tarN)} / ${num(days)}`));
+  $('#sother').innerHTML = rows.join('');
+  let rak = 0;
+  for (const p in SUN) for (const x of SUN[p]) rak += sn[x.id] * x.r;
+  $('#srak').textContent = t('sRawatib', numG(rak)) + (tarR ? ' · ' + t('sTarRak', numG(tarR)) : '');
+  // fasting
+  const fr = [['fast','fRam'], ['sunnah','fSun'], ['qada','fQada'], ['other','fOther'], ['missed','fMiss']];
+  $('#sfast').innerHTML = fr.map(([k, key]) => `<li><span class="d" style="--c:${k === 'fast' ? 'var(--fastb)' : FS[k].c}"></span>${t(key)}<b>${numG(f[k])}</b></li>`).join('');
+}
+$('#speriod').addEventListener('click', e => { const b = e.target.closest('[data-per]'); if (b) { statP = b.dataset.per; renderStats(); } });
+
+/* ---------- side menu (the ☰ button in every header) ---------- */
+let menuBack = null;
+function openMenu(btn){
+  menuBack = btn || document.activeElement;
+  for (const b of $$('#menu [data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
+  $('#mntf').hidden = !NATIVE;
+  $('#scrim').hidden = false; $('#menu').hidden = false;
+  for (const b of $$('.mbtn')) b.setAttribute('aria-expanded', 'true');
+  ($('#menu [data-lang][aria-pressed=true]') || $('#menuclose')).focus();
+}
+function closeMenu(refocus){
+  if ($('#menu').hidden) return;
+  $('#menu').hidden = true;
+  if ($('#sheet').hidden) $('#scrim').hidden = true;
+  for (const b of $$('.mbtn')) b.setAttribute('aria-expanded', 'false');
+  if (refocus !== false && menuBack && document.contains(menuBack)) { try { menuBack.focus({preventScroll:true}); } catch (e) {} }
+}
+function addMenuButtons(){
+  for (const br of $$('.band .brand')) {
+    if (br.querySelector('.mbtn')) continue;
+    br.insertAdjacentHTML('afterbegin', '<button type="button" class="mbtn" data-act="menu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>');
+  }
+  for (const b of $$('.mbtn')) b.setAttribute('aria-label', t('menu'));
+}
+$('#menuclose').addEventListener('click', () => closeMenu());
+$('#menu').addEventListener('click', e => {
+  const lb = e.target.closest('[data-lang]');
+  if (lb) {
+    if (S.set.lang !== lb.dataset.lang) { S.set.lang = lb.dataset.lang; save(); applyLang(); if (view === 'prefs') fillPrefs(); render(); reschedule(); notifSetup(); }
+    for (const b of $$('#menu [data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
+    return;
+  }
+  const a = e.target.closest('a');
+  if (!a) return;
+  if (a.dataset.sec !== undefined) {
+    e.preventDefault();
+    pendingSec = a.dataset.sec;
+    closeMenu(false);
+    if (view === 'prefs') route(); else go('prefs');
+  } else if (a.getAttribute('href').startsWith('#')) closeMenu(false);
+});
 
 /* ---------- backup ---------- */
 const backup = () => JSON.stringify(Object.assign({app:'salati', saved:todayKey()}, S));
@@ -790,7 +897,8 @@ async function ttRead(getLines, label){
     $('#ttstat').textContent = e && e.message === 'nosimd' ? t('ttNoSimd') : t('ttFailed');
   } finally { ttBusy = false; }
 }
-$('#ttfile').addEventListener('change', e => {
+// a photo taken now (#ttcam opens the camera on phones) or a chosen photo, PDF or CSV (#ttfile)
+for (const id of ['#ttfile', '#ttcam']) $(id).addEventListener('change', e => {
   const f = e.target.files?.[0];
   if (!f) return;
   ttRead(prog => TT.readFile(f, (status, p) => { if (/recogniz/i.test(status || '')) prog(p); }).then(r => r.lines), f.name || '');
@@ -928,6 +1036,7 @@ document.addEventListener('click', e => {
   else if (a === 'fastq') fastToday();
   else if (a === 'more') { qlimit += 30; renderQada(); }
   else if (a === 'ttdel') ttDelete(el.dataset.m);
+  else if (a === 'menu') openMenu(el);
 });
 $('#arc').addEventListener('keydown', e => { const g = e.target.closest('.mk'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPrayer(g.dataset.p); } });
 $('#dprev').addEventListener('click', () => moveDay(-1));
@@ -950,6 +1059,7 @@ $('#v-today').addEventListener('touchend', e => {
   if (Math.abs(dx) > 70 && Math.abs(dy) < 45) moveDay((dx < 0) === (D.dir === 'rtl') ? -1 : 1);
 }, {passive:true});
 document.addEventListener('keydown', e => {
+  if (!$('#menu').hidden) { if (e.key === 'Escape') closeMenu(); return; }
   if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
   if (view !== 'today' || e.target.closest('input,select,textarea')) return;
   const back = D.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft', fwd = D.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
@@ -963,7 +1073,7 @@ $('#sheet').addEventListener('click', e => {
   if (fn) fn(b.dataset.pick);
 });
 $('#shclose').addEventListener('click', closeSheet);
-$('#scrim').addEventListener('click', closeSheet);
+$('#scrim').addEventListener('click', () => { closeSheet(); closeMenu(); });
 $('#tundo').addEventListener('click', () => { $('#toast').hidden = true; undo(); });
 window.addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); else stopCompass(); });
@@ -989,7 +1099,7 @@ $('#dreset').addEventListener('click', async () => {
 
 $('#v-prefs').addEventListener('change', e => {
   const el = e.target, s = S.set, id = el.id;
-  if (el.closest('#ttprev') || id === 'ttfile' || id === 'tttext' || id === 'impf' || id === 'impt') return;
+  if (el.closest('#ttprev') || id === 'ttfile' || id === 'ttcam' || id === 'tttext' || id === 'impf' || id === 'impt') return;
   if (id === 'lang') { s.lang = el.value; save(); applyLang(); fillPrefs(); render(); reschedule(); notifSetup(); toast(t('saved'), false); return; }
   if (id === 'city') { const c = CITIES[+el.value]; if (el.value !== '' && c) setLoc({name:c.en, c:c.en, lat:c.lat, lng:c.lng, tz:c.tz}, c.m); return; }
   if (id === 'method') s.method = el.value;
@@ -1117,6 +1227,7 @@ async function nativeBoot(){
   } else if (S.ts) flushFile();
   const App = plug('App');
   App.addListener('backButton', () => {
+    if (!$('#menu').hidden) return closeMenu();
     if (!$('#sheet').hidden) return closeSheet();
     if (view !== 'today') return go('today');
     if (cur !== todayKey()) { cur = todayKey(); return render(); }
@@ -1291,9 +1402,6 @@ const inViewer = !!(window.claude && typeof window.claude.use === 'function');
 let dl = null;
 if (inViewer) {
   $('#exp').hidden = true; $('#geo').hidden = true; $('#instsec').hidden = true;
-  // the viewer can't serve the text-recognition model, so photos are left to the app
-  $('#ttfile').accept = 'application/pdf,.pdf,.csv,.tsv,.txt,text/plain,text/csv';
-  $('[data-t="ttTip"]').dataset.t = 'ttViewerTip';
   Promise.resolve(window.claude.use('downloads')).then(d => { dl = d; $('#exp').hidden = !d; }).catch(() => {});
 }
 applyLang();

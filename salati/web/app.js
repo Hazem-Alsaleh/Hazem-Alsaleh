@@ -485,13 +485,92 @@ function sunFrac(T, now){
   for (let i = 0; i < 5; i++) if (n <= v[i+1]) { const a = FR[NKEYS[i]], b = FR[NKEYS[i+1]]; return a + (b - a)*(n - v[i])/((v[i+1] - v[i]) || 1); }
   return null;
 }
+/* ---------- the living sky ---------- */
+const Sky = window.SalatiSky || null;
+// Today's times for the sky. With no place chosen yet, borrow a listed city in the phone's own time zone,
+// or failing that a plain six-to-six day, so the sky still follows day and night.
+function skyTimes(k){
+  const ok = T => T && NKEYS.every(x => isFinite(T[x]));
+  let T = prayerTimes(k);
+  if (ok(T) || (S.set.loc && T && isFinite(T.dhuhr))) return T;
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  const c = !S.set.loc && CITIES.find(x => x.tz === tz);
+  if (c) { const keep = S.set.loc; S.set.loc = {lat:c.lat, lng:c.lng, tz:c.tz}; try { T = calcTimes(k); } finally { S.set.loc = keep; } if (ok(T)) return T; }
+  return {fajr:4.9, sunrise:6.2, dhuhr:12.2, asr:15.4, maghrib:18.1, isha:19.4};
+}
+// How high the sun is, roughly: 1 at noon, 0 at sunrise and sunset, -.5 at Fajr and Isha, -1 deep in the night.
+function sunHeight(T, now){
+  const noon = isFinite(T.dhuhr) ? fixH(T.dhuhr) : 12;
+  if (!isFinite(T.sunrise) || !isFinite(T.maghrib)) {   // polar night or midnight sun
+    const L = S.set.loc, m = new Date().getMonth(), winter = (m >= 9 || m <= 2) === !(L && L.lat < 0), c = Math.cos(2*Math.PI*(now - noon)/24);
+    return {e:winter ? -.45 + .3*c : .35 + .25*c, morning:fixH(now - noon) > 12};
+  }
+  const sr = fixH(T.sunrise), ss = fixH(T.maghrib), day = fixH(ss - sr) || 12;
+  const tw1 = (isFinite(T.fajr) && fixH(sr - fixH(T.fajr))) || 1.3, tw2 = (isFinite(T.isha) && fixH(fixH(T.isha) - ss)) || 1.3;
+  const a = fixH(now - sr);
+  if (a <= day) return {e:Math.sin(Math.PI*a/day), morning:a < day/2};
+  const after = fixH(now - ss), before = fixH(sr - now);
+  const dip = (x, tw) => -.5*Math.min(x/tw, 1) - .5*clamp((x - tw)/2, 0, 1);
+  return after <= before ? {e:dip(after, tw2), morning:false} : {e:dip(before, tw1), morning:true};
+}
+// The moon and, for turning its lit side, the sun on a simple dome over the arc (rising on the Fajr side).
+function domeSpot(hours, period){
+  const d = ((hours % period) + period*1.5) % period - period/2;
+  const h = 2*Math.PI*d/period, c = Math.cos(h), dir = D.dir === 'rtl' ? -1 : 1;
+  return {x:200 + dir*172*Math.sin(h), y:118 - 84*c, up:c > -.08};
+}
+const MOONS = [[.03, 'mNew'], [.22, 'mWaxC'], [.28, 'mFirstQ'], [.47, 'mWaxG'], [.53, 'mFull'], [.72, 'mWanG'], [.78, 'mLastQ'], [.97, 'mWanC'], [1.01, 'mNew']];
+const moonName = ph => t(MOONS.find(m => ph < m[0])[1]);
+const moonText = m => t('moonNow', moonName(m.ph), num(Math.round(m.lit*100)));
+function moonIcon(ph){
+  if (!Sky) return '';
+  const flip = (ph > .5) !== !!(S.set.loc && S.set.loc.lat < 0);   // waxing lit on the right in the north
+  return `<svg class="mph" viewBox="-11 -11 22 22" role="img" aria-label="${moonName(ph)}"><circle r="10"/><path d="${Sky.moonPath(10, ph)}"${flip ? ' transform="scale(-1 1)"' : ''}/></svg>`;
+}
+let skyNow = null;
+function updateSky(){
+  if (!Sky) return null;
+  const T = skyTimes(todayKey()), now = nowHours(curTz()), sh = sunHeight(T, now), f = sunFrac(T, now);
+  skyNow = {T, now, e:sh.e, moon:Sky.moon(Date.now())};
+  Sky.set({e:sh.e, morning:sh.morning, sx:f == null ? null : arcX(f)});
+  return skyNow;
+}
+const SUNC = [[0, [255, 213, 106]], [.45, [255, 190, 88]], [1, [255, 140, 72]]];
+function sunColour(low){
+  let i = 0; while (i < SUNC.length - 2 && low > SUNC[i + 1][0]) i++;
+  const [a, ca] = SUNC[i], [b, cb] = SUNC[i + 1], f = clamp((low - a)/(b - a), 0, 1);
+  return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v)*f)).join(',')})`;
+}
+function skyMarks(sk){
+  let out = '';
+  const f = sunFrac(sk.T, sk.now);
+  if (f != null) {
+    const x = arcX(f), y = arcY(f), low = clamp((y - 50)/68, 0, 1), o = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+    const rays = Array.from({length:8}, (_, i) => { const a = i*Math.PI/4, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(x + 12.5*c).toFixed(1)}" y1="${(y + 12.5*s).toFixed(1)}" x2="${(x + 17*c).toFixed(1)}" y2="${(y + 17*s).toFixed(1)}"/>`; }).join('');
+    out += `<g class="sun"><circle class="sglow" cx="${x}" cy="${y}" r="26" style="transform-origin:${o}"/>`
+      + `<g clip-path="url(#up)">${low < .8 ? `<g class="rays" style="transform-origin:${o};opacity:${(1 - low/.8).toFixed(2)}">${rays}</g>` : ''}<circle class="sunc" cx="${x}" cy="${y}" r="8.5" style="fill:${sunColour(low)}"/></g></g>`;
+  }
+  const m = sk.moon, noon = isFinite(sk.T.dhuhr) ? sk.T.dhuhr : 12, ms = domeSpot(sk.now - (noon + m.ph*24), 24.84);
+  if (ms.up && m.lit > .015) {
+    // the lit side faces the sun: where it is on the arc, or below the horizon on the dome at night
+    const sp = f != null ? {x:arcX(f), y:arcY(f)} : domeSpot(sk.now - noon, 24), ang = Math.atan2(sp.y - ms.y, sp.x - ms.x)*180/Math.PI;
+    const night = clamp(-sk.e/.4 + .35, .45, 1), x = ms.x.toFixed(1), y = ms.y.toFixed(1);
+    out += `<g class="moon" data-act="moon" role="button" tabindex="0" aria-label="${moonText(m)}">`
+      + `<circle class="mglow" cx="${x}" cy="${y}" r="24" style="transform-origin:${x}px ${y}px;fill-opacity:${((.25 + .75*m.lit)*night*night).toFixed(2)}"/>`
+      + `<circle cx="${x}" cy="${y}" r="20" fill="transparent"/>`
+      + `<g clip-path="url(#up)" style="opacity:${night.toFixed(2)}"><g transform="translate(${x} ${y}) rotate(${ang.toFixed(1)})"><circle class="mdk" r="10"/><path class="mlit" d="${Sky.moonPath(10, m.ph)}"/></g></g></g>`;
+  }
+  return out;
+}
 function drawArc(T, P, isToday){
   let path = '';
   for (let i = 0; i <= 64; i++) { const f = i/64; path += (i ? 'L' : 'M') + arcX(f).toFixed(1) + ' ' + arcY(f).toFixed(1); }
+  const sk = updateSky();
   let sunM = '';
-  if (isToday && T) {
+  if (isToday && sk) sunM = skyMarks(sk);
+  else if (isToday && T) {
     const f = sunFrac(T, nowHours(curTz()));
-    if (f != null) { const x = arcX(f), y = arcY(f); sunM = `<circle class="glow" cx="${x}" cy="${y}" r="17"/><circle class="sunc" cx="${x}" cy="${y}" r="8"/>`; }
+    if (f != null) { const x = arcX(f), y = arcY(f); sunM = `<circle class="sglow" cx="${x}" cy="${y}" r="17"/><circle class="sunc" cx="${x}" cy="${y}" r="8"/>`; }
   }
   const marks = PR.map(p => {
     const f = FR[p.id], x = arcX(f), y = arcY(f), st = P[p.id];
@@ -500,13 +579,16 @@ function drawArc(T, P, isToday){
       ${st ? `<g transform="translate(${x - 10} ${y - 10}) scale(.84)">${svgI(st).replace('class="si"', 'class="si" width="24" height="24"')}</g>` : ''}
       <text x="${x}" y="${y + 36}">${pname(p.id, cur)}</text></g>`;
   }).join('');
-  $('#arc').innerHTML = `<path class="hz" d="M8 118H392"/><path class="ap" d="${path}"/>${sunM}${marks}`;
+  $('#arc').innerHTML = `<defs><radialGradient id="sg"><stop offset="0" stop-color="#ffd76a" stop-opacity=".6"/><stop offset=".45" stop-color="#ffc25a" stop-opacity=".22"/><stop offset="1" stop-color="#ffc25a" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="mg"><stop offset="0" stop-color="#fff6dc" stop-opacity=".5"/><stop offset=".5" stop-color="#fff6dc" stop-opacity=".12"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>`
+    + `<clipPath id="up"><rect x="-40" y="-80" width="480" height="198"/></clipPath></defs>`
+    + `<path class="hz" d="M8 118H392"/><path class="ap" d="${path}"/>${sunM}${marks}`;
 }
 function renderDay(){
   const k = cur, tk = todayKey(), isToday = k === tk, i = dayInfo(k), Dd = S.days[k] || {}, P = Dd.p || {}, T = prayerTimes(k), d = dateOf(k);
   $('#dwd').textContent = isToday ? t('todayTag', WD[d.getDay()]) : WD[d.getDay()];
   $('#dtitle').textContent = t('dayTitle', num(d.getDate()), GM[d.getMonth()], num(d.getFullYear()));
-  $('#dhijri').textContent = hijriLabel(i.h);
+  $('#dhijri').innerHTML = (Sky ? moonIcon(Sky.moon(d.getTime() + 8*36e5).ph) : '') + `<span>${hijriLabel(i.h)}</span>`;
   $('#btoday').hidden = isToday;
   $('#dnext').disabled = k >= tk;
   const rec = PR.filter(p => P[p.id]).length;
@@ -653,6 +735,7 @@ function route(){
   const h = location.hash.slice(1);
   view = VIEWS.includes(h) ? h : 'today';
   for (const s of $$('.view')) s.hidden = s.id !== 'v-' + view;
+  if (Sky) Sky.run(view === 'today');
   for (const a of $$('#nav a')) a.setAttribute('aria-current', a.dataset.v === view ? 'page' : 'false');
   if (view === 'month') { const d = dateOf(cur); mon = {y:d.getFullYear(), m:d.getMonth()}; }
   if (view === 'prefs') fillPrefs();
@@ -1037,8 +1120,14 @@ document.addEventListener('click', e => {
   else if (a === 'more') { qlimit += 30; renderQada(); }
   else if (a === 'ttdel') ttDelete(el.dataset.m);
   else if (a === 'menu') openMenu(el);
+  else if (a === 'moon' && skyNow) toast(moonText(skyNow.moon));
 });
-$('#arc').addEventListener('keydown', e => { const g = e.target.closest('.mk'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPrayer(g.dataset.p); } });
+$('#arc').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const g = e.target.closest('.mk'), m = e.target.closest('.moon');
+  if (g) { e.preventDefault(); openPrayer(g.dataset.p); }
+  else if (m && skyNow) { e.preventDefault(); toast(moonText(skyNow.moon)); }
+});
 $('#dprev').addEventListener('click', () => moveDay(-1));
 $('#dnext').addEventListener('click', () => moveDay(1));
 $('#btoday').addEventListener('click', () => { cur = todayKey(); render(); });
@@ -1408,6 +1497,7 @@ if (inViewer) {
   for (const [a, b] of [['ttFile', 'ttFileDoc'], ['ttPick', 'ttPickDoc'], ['ttTip', 'ttViewerTip']]) $('[data-t="' + a + '"]').dataset.t = b;
   Promise.resolve(window.claude.use('downloads')).then(d => { dl = d; $('#exp').hidden = !d; }).catch(() => {});
 }
+if (Sky) Sky.mount($('#v-today .band'), $('#sky'), $('#arc'));
 applyLang();
 { const tk = todayKey(); $('#rto').value = tk; $('#rto').max = tk; $('#rfrom').max = tk; }
 $('#nostore').hidden = storeOK;

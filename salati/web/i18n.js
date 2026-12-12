@@ -112,6 +112,7 @@ ar: {
   sFard: 'الفرائض', sByPrayer: 'حسب الصلاة · من {0}', sPrayedNote: '«صُلّيت» تعني جماعة أو في وقتها أو متأخرة؛ القضاء معدود وحده.',
   sOther: 'السنن والنوافل', sRawatib: 'ركعات السنن الرواتب: {0}', sTarRak: 'ركعات التراويح: {0}',
   sFast: 'الصيام', fRam: 'صيام رمضان', fSun: 'صيام تطوّع', fQada: 'صيام قضاء', fOther: 'نذر أو كفّارة', fMiss: 'أيام أفطرتها من رمضان',
+  mNew: 'محاق', mWaxC: 'هلال', mFirstQ: 'تربيع أول', mWaxG: 'أحدب متزايد', mFull: 'بدر', mWanG: 'أحدب متناقص', mLastQ: 'تربيع أخير', mWanC: 'هلال متناقص', moonNow: 'القمر الآن: {0} · مضاء {1}٪',
   sEmpty: 'لا سجلات في هذه الفترة بعد.', menu: 'القائمة', moreH: 'المزيد', wIn: 'بعد %s', wOpen: 'افتح صلاتي لتحديث الأوقات',
   // names
   pn: {fajr:'الفجر', sunrise:'الشروق', dhuhr:'الظهر', asr:'العصر', maghrib:'المغرب', isha:'العشاء', jumuah:'الجمعة'},
@@ -230,6 +231,7 @@ en: {
   sFard: 'Obligatory prayers', sByPrayer: 'By prayer · out of {0}', sPrayedNote: '“Prayed” means in congregation, on time or late; make-ups are counted on their own.',
   sOther: 'Sunnah and other prayers', sRawatib: 'Sunnah rak\'ahs before and after the obligatory prayers: {0}', sTarRak: 'Taraweeh rak\'ahs: {0}',
   sFast: 'Fasting', fRam: 'Ramadan fasts', fSun: 'Voluntary fasts', fQada: 'Make-up fasts', fOther: 'Vow or expiation', fMiss: 'Ramadan days missed',
+  mNew: 'New moon', mWaxC: 'Waxing crescent', mFirstQ: 'First quarter', mWaxG: 'Waxing gibbous', mFull: 'Full moon', mWanG: 'Waning gibbous', mLastQ: 'Last quarter', mWanC: 'Waning crescent', moonNow: 'The moon now: {0}, {1}% lit',
   sEmpty: 'Nothing logged in this period yet.', menu: 'Menu', moreH: 'More', wIn: 'in %s', wOpen: 'Open Salati to update the times',
   pn: {fajr:'Fajr', sunrise:'Sunrise', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha', jumuah:'Jumu\'ah'},
   sun: {fajr_b:'Sunnah', dhuhr_b:'Before', dhuhr_a:'After', asr_b:'Before', maghrib_b:'Before', maghrib_a:'After', isha_b:'Before', isha_a:'After'},

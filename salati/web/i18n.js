@@ -124,7 +124,7 @@ ar: {
   sOther: 'السنن والنوافل', sRawatib: 'ركعات السنن الرواتب: {0}', sTarRak: 'ركعات التراويح: {0}',
   sFast: 'الصيام', fRam: 'صيام رمضان', fSun: 'صيام تطوّع', fQada: 'صيام قضاء', fOther: 'نذر أو كفّارة', fMiss: 'أيام أفطرتها من رمضان',
   mNew: 'محاق', mWaxC: 'هلال', mFirstQ: 'تربيع أول', mWaxG: 'أحدب متزايد', mFull: 'بدر', mWanG: 'أحدب متناقص', mLastQ: 'تربيع أخير', mWanC: 'هلال متناقص', moonNow: 'القمر الآن: {0} · مضاء {1}٪',
-  sEmpty: 'لا سجلات في هذه الفترة بعد.', menu: 'القائمة', moreH: 'المزيد', wIn: 'بعد %s', wOpen: 'افتح صلاتي لتحديث الأوقات',
+  sEmpty: 'لا سجلات في هذه الفترة بعد.', menu: 'القائمة', moreH: 'المزيد', wIn: 'بعد %s', wOpen: 'افتح صلاتي لتحديث الأوقات', wDone: 'مسجّلة', wTap: 'اضغط لتسجيلها في وقتها', wLogged: 'سُجّلت من الأداة: {0}', wUpdated: 'عُدّلت من الأداة: {0}',
   // names
   pn: {fajr:'الفجر', sunrise:'الشروق', dhuhr:'الظهر', asr:'العصر', maghrib:'المغرب', isha:'العشاء', jumuah:'الجمعة'},
   sun: {fajr_b:'سنة الفجر', dhuhr_b:'القبلية', dhuhr_a:'البعدية', asr_b:'القبلية', maghrib_b:'القبلية', maghrib_a:'البعدية', isha_b:'القبلية', isha_a:'البعدية'},
@@ -256,7 +256,7 @@ en: {
   sOther: 'Sunnah and other prayers', sRawatib: 'Sunnah rak\'ahs before and after the obligatory prayers: {0}', sTarRak: 'Taraweeh rak\'ahs: {0}',
   sFast: 'Fasting', fRam: 'Ramadan fasts', fSun: 'Voluntary fasts', fQada: 'Make-up fasts', fOther: 'Vow or expiation', fMiss: 'Ramadan days missed',
   mNew: 'New moon', mWaxC: 'Waxing crescent', mFirstQ: 'First quarter', mWaxG: 'Waxing gibbous', mFull: 'Full moon', mWanG: 'Waning gibbous', mLastQ: 'Last quarter', mWanC: 'Waning crescent', moonNow: 'The moon now: {0}, {1}% lit',
-  sEmpty: 'Nothing logged in this period yet.', menu: 'Menu', moreH: 'More', wIn: 'in %s', wOpen: 'Open Salati to update the times',
+  sEmpty: 'Nothing logged in this period yet.', menu: 'Menu', moreH: 'More', wIn: 'in %s', wOpen: 'Open Salati to update the times', wDone: 'logged', wTap: 'tap to log as on time', wLogged: 'Logged from the widget: {0}', wUpdated: 'Changed from the widget: {0}',
   pn: {fajr:'Fajr', sunrise:'Sunrise', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha', jumuah:'Jumu\'ah'},
   sun: {fajr_b:'Sunnah', dhuhr_b:'Before', dhuhr_a:'After', asr_b:'Before', maghrib_b:'Before', maghrib_a:'After', isha_b:'Before', isha_a:'After'},
   sn: {fajr_b:'Fajr sunnah', dhuhr_b:'Before Dhuhr', dhuhr_a:'After Dhuhr', asr_b:'Before Asr', maghrib_b:'Before Maghrib', maghrib_a:'After Maghrib', isha_b:'Before Isha', isha_a:'After Isha', duha:'Duha', witr:'Witr', qiyam:'Night prayer'},

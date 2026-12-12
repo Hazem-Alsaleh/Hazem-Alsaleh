@@ -369,7 +369,7 @@ function change(msg, fn){
   if (JSON.stringify(S) === snap) { render(); return; }
   hist.push(snap);
   if (hist.length > 50) hist.shift();
-  save(); render();
+  save(); render(); widgetSoon();
   if (msg) toast(msg, true);
   const N = S.set.ntf;
   if (N.on && (N.log || N.iftar || N.suhoor)) reschedule();
@@ -1567,6 +1567,7 @@ async function nativeBoot(){
       applyLang(); render(); if (view === 'prefs') fillPrefs();
     } else if ((+S.ts || 0) > (+best.d.ts || 0)) flushFile();
   } else if (S.ts) flushFile();
+  await pullWidget();
   const App = plug('App');
   App.addListener('backButton', () => {
     if (!$('#menu').hidden) return closeMenu();
@@ -1576,7 +1577,7 @@ async function nativeBoot(){
     App.minimizeApp().catch(() => {});
   });
   App.addListener('pause', () => { if (fileTimer) flushFile(); stopCompass(); });
-  App.addListener('resume', () => { render(); reschedule(); });
+  App.addListener('resume', async () => { await pullWidget(); render(); reschedule(); });
   await notifBoot();
 }
 async function nativeGeo(){
@@ -1723,19 +1724,43 @@ $('#ntf-test').addEventListener('click', async () => {
     toast(t('testSoon'), false);
   } catch (e) { toast(t('testFail'), false); }
 });
-// Home-screen widget: the next 30 days of times, already formatted in the app's language.
+// Home-screen widget: yesterday (its Isha can be logged until Fajr) and the next 30 days of times, already
+// formatted in the app's language, with each prayer's status so the widget can show and toggle it.
 function widgetData(){
   const tz = curTz(), tk = todayKey(), days = [];
-  for (let i = 0; i < 30; i++) {
+  for (let i = -1; i < 30; i++) {
     const k = addDays(tk, i), T = prayerTimes(k);
     if (!T) continue;
-    days.push({k, d:shortDate(k), items:NKEYS.filter(x => isFinite(T[x])).map(x => ({p:x, n:x === 'sunrise' ? TN.sunrise : pname(x, k), t:atMinute(k, T[x], tz), l:fmtT(T[x])}))});
+    days.push({k, d:shortDate(k), items:NKEYS.filter(x => isFinite(T[x])).map(x => ({p:x, n:x === 'sunrise' ? TN.sunrise : pname(x, k), t:atMinute(k, T[x], tz), l:fmtT(T[x]), s:x === 'sunrise' ? '' : S.days[k]?.p?.[x] || ''}))});
   }
-  return {v:1, lang:LANG, rtl:D.dir === 'rtl', app:t('app'), next:t('wNext'), in:t('wIn'), open:t('wOpen'), place:placeName(prayerTimes(tk)), days};
+  return {v:2, lang:LANG, rtl:D.dir === 'rtl', app:t('app'), next:t('wNext'), in:t('wIn'), open:t('wOpen'), done:t('wDone'), tap:t('wTap'), place:placeName(prayerTimes(tk)), days};
 }
 async function pushWidget(){
   if (!NATIVE) return;
   try { await plug('SalatiWidget').update({data:JSON.stringify(widgetData())}); } catch (e) {}
+}
+let wTimer = 0;
+function widgetSoon(){ if (!NATIVE) return; clearTimeout(wTimer); wTimer = setTimeout(pushWidget, 400); }
+// Prayers logged by tapping them in the home-screen widget wait in a native queue until the app runs.
+// As with the check circle: a tap logs an unlogged prayer on time, and clears one logged on time.
+async function pullWidget(){
+  if (!NATIVE) return;
+  let log;
+  try { log = JSON.parse((await plug('SalatiWidget').takeLog()).log || '[]'); } catch (e) { return; }
+  if (!Array.isArray(log) || !log.length) return;
+  const tk = todayKey(), was = {}, now = {};
+  for (const e of log) {
+    if (!e || !isKey(e.k) || e.k > tk || !PR.some(x => x.id === e.p) || (e.s !== 'ontime' && e.s !== '')) continue;
+    const id = e.k + ' ' + e.p;
+    if (!(id in was)) was[id] = now[id] = S.days[e.k]?.p?.[e.p] || '';
+    if (e.s === 'ontime' && !now[id]) now[id] = 'ontime';
+    else if (!e.s && now[id] === 'ontime') now[id] = '';
+  }
+  const ord = id => { const [k, p] = id.split(' '); return k + PR.findIndex(x => x.id === p); };
+  const ids = Object.keys(now).filter(id => now[id] !== was[id]).sort((a, b) => ord(a) < ord(b) ? -1 : 1);
+  if (!ids.length) return widgetSoon();
+  const names = ids.map(id => { const [k, p] = id.split(' '); return pname(p, k); }).join(listSep());
+  change(t(ids.every(id => now[id]) ? 'wLogged' : 'wUpdated', names), () => { for (const id of ids) { const [k, p] = id.split(' '); setPrayer(k, p, now[id] || null); } });
 }
 
 /* ---------- start ---------- */

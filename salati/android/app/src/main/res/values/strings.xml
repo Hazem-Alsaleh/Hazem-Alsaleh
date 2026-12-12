@@ -4,6 +4,6 @@
     <string name="title_activity_main">Salati</string>
     <string name="package_name">com.hazemalsaleh.salati</string>
     <string name="custom_url_scheme">com.hazemalsaleh.salati</string>
-    <string name="widget_desc">The next prayer and today\'s times</string>
+    <string name="widget_desc">The next prayer and today\'s times. Tap a prayer to log it</string>
     <string name="widget_empty">Open Salati to set up prayer times</string>
 </resources>

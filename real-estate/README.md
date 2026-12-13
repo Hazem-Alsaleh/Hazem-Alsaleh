@@ -74,7 +74,9 @@ Boligene vises som kort i samme stil som Airbnb:
 
 På forsiden, på salg- og leiesidene og under «عقارات مشابهة» står kortene i rader som kan blas sidelengs med pilene i overskriftslinjen. Salg- og leiesidene har også en egen rad for hver provins med minst tre boliger. Søkeresultatene vises i rutenett.
 
-Fargene er skoggrønn (topplinje, knapper, bunn av siden), krem og beige (bakgrunner og toppfelt) og terrakotta (uthevinger og salgsnåler). Alle fargede flater har et svakt mønster av logoen (et «nett» av buer med dør): topplinjen, bunnen av siden, feltet nederst på forsiden, meglerkortene i annonsen og sidemenyen og innloggingen i panelet. Det lyse toppfeltet har samme mønster i mørk strek. Mønsteret ligger i CSS-variablene `--logo-net` og `--logo-net-ink` i `style.css`.
+Firmaet heter **سوريا للعقارات**, på engelsk **Syria Real Estate**, forkortet **SRE**. Logoen er to bånd som er flettet i hverandre (et grønt kvadrat og en terrakotta rombe) rundt en liten rombe i midten. Den står i `BRAND_MARK` i `assets/js/main.js` (og samme kopi i `admin/admin.js`). Fargene styres i CSS (`.brand-mark`): grønt og terrakotta på krem. På grønne flater og i mørk modus står merket på en liten krem brikke. Fane-ikonet er `assets/img/favicon.svg` og app-ikonet `assets/img/apple-touch-icon.png`. Navnet og den engelske linjen under («SRE · Syria Real Estate») kan endres i panelet under الإعدادات.
+
+Fargene er skoggrønn (topplinje, knapper, bunn av siden), krem og beige (bakgrunner og toppfelt) og terrakotta (uthevinger og salgsnåler). Alle fargede flater har et svakt mønster av logoen (et «nett» av omrisset til SRE-merket): topplinjen, bunnen av siden, feltet nederst på forsiden, meglerkortene i annonsen og sidemenyen og innloggingen i panelet. Det lyse toppfeltet har samme mønster i mørk strek. Mønsteret ligger i CSS-variablene `--logo-net` og `--logo-net-ink` i `style.css`.
 
 WhatsApp vises med den offisielle WhatsApp-logoen (fra Simple Icons, CC0) i en rund knapp i stedet for en stor grønn knapp.
 

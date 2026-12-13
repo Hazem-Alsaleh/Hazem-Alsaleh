@@ -245,7 +245,15 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 .header-inner { display: flex; align-items: center; gap: 2rem; min-height: 78px; }
 .brand { display: inline-flex; align-items: center; gap: 0.75rem; color: var(--ink); }
 .brand:hover { text-decoration: none; }
-.brand-mark { width: 40px; height: 40px; flex: none; }
+.brand-mark { width: 40px; height: 40px; flex: none; color: #2d483e; --mark-b: #b07052; --mark-gap: var(--card); }
+/* på grønne flater og i mørk modus står merket på en krem brikke, så det alltid har de lyse fargene */
+.brand-light .brand-mark, .pv-agentbar-brand .brand-mark, .pv-contact-brand .brand-mark {
+  box-sizing: border-box; padding: 3px; border-radius: 22%; background: #f6f6ee; --mark-gap: #f6f6ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark { box-sizing: border-box; padding: 3px; border-radius: 22%; background: #f6f6ee; --mark-gap: #f6f6ee; }
+}
+:root[data-theme="dark"] .brand-mark { box-sizing: border-box; padding: 3px; border-radius: 22%; background: #f6f6ee; --mark-gap: #f6f6ee; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .brand-name { font-family: var(--font-brand); font-weight: 700; font-size: 1.35rem; }
 .brand-tag { font-size: 0.78rem; color: var(--muted); }
@@ -921,7 +929,6 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .head-links .deal-tabs { margin: 0; }
 .brand-light { color: #fff; }
-.brand-light .brand-mark path:nth-child(2) { stroke: var(--mint); }
 
 /* Den kufiske skriften brukes bare i store overskrifter; mindre titler bruker brødtekstskriften */
 .guide h3, .benefit h3, .office h3, .side-card h3, .door h3, .empty-state h3, .empty-state h1 {
@@ -1251,7 +1258,7 @@ main:focus { outline: none; }
 .pv-agentbar-text strong { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pv-agentbar-text bdi { color: #e4e2d3; font-size: 0.95rem; justify-self: start; }
 .pv-agentbar-brand, .pv-contact-brand { display: inline-flex; align-items: center; gap: 0.4rem; color: #fff; }
-.pv-agentbar-brand .brand-mark, .pv-contact-brand .brand-mark { width: 28px; height: 28px; }
+.pv-agentbar-brand .brand-mark, .pv-contact-brand .brand-mark { width: 28px; height: 28px; padding: 2px; }
 .pv-agentbar-brand .brand-name, .pv-contact-brand .brand-name { font-size: 1.05rem; }
 .pv-agentbar-chev { display: grid; }
 @media (max-width: 520px) { .pv-agentbar-brand .brand-name { display: none; } }
@@ -1339,13 +1346,13 @@ main:focus { outline: none; }
   .pv-map { height: 260px; }
 }
 
-/* ---------- logomønster: et svakt «nett» av logoen på alle fargede flater ---------- */
-:root { --logo-net: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%288.0 8.799999999999999%29 scale%280.8%29'%3E%3Cpath d='M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35'/%3E%3Cpath d='M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35'/%3E%3Cpath d='M4 35h32'/%3E%3C/g%3E%3Cg transform='translate%2856.0 56.8%29 scale%280.8%29'%3E%3Cpath d='M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35'/%3E%3Cpath d='M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35'/%3E%3Cpath d='M4 35h32'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+/* ---------- logomønster: et svakt «nett» av SRE-merket (omrisset) på alle fargede flater ---------- */
+:root { --logo-net: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='4.6' stroke-linejoin='round'%3E%3Cg transform='translate%287 7%29 scale%28.34%29'%3E%3Cpath d='M80 30L80 70A10 10 0 0 1 70 80L30 80A10 10 0 0 1 20 70L20 30A10 10 0 0 1 30 20L70 20A10 10 0 0 1 80 30Z'/%3E%3Cpath d='M85.4 57.1L57.1 85.4A10 10 0 0 1 42.9 85.4L14.6 57.1A10 10 0 0 1 14.6 42.9L42.9 14.6A10 10 0 0 1 57.1 14.6L85.4 42.9A10 10 0 0 1 85.4 57.1Z'/%3E%3Cpath d='M50 38L62 50L50 62L38 50Z'/%3E%3C/g%3E%3Cg transform='translate%2855 55%29 scale%28.34%29'%3E%3Cpath d='M80 30L80 70A10 10 0 0 1 70 80L30 80A10 10 0 0 1 20 70L20 30A10 10 0 0 1 30 20L70 20A10 10 0 0 1 80 30Z'/%3E%3Cpath d='M85.4 57.1L57.1 85.4A10 10 0 0 1 42.9 85.4L14.6 57.1A10 10 0 0 1 14.6 42.9L42.9 14.6A10 10 0 0 1 57.1 14.6L85.4 42.9A10 10 0 0 1 85.4 57.1Z'/%3E%3Cpath d='M50 38L62 50L50 62L38 50Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
 .topbar, .hero-copy, .page-head, .site-footer, .closing, .pv-agentbar, .pv-contact, .atlas-peek {
   background-image: var(--logo-net); background-size: 96px 96px;
 }
 /* lyst toppfelt (forsiden og undersidene): samme mønster med svak grønn strek */
-:root { --logo-net-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2324382f' stroke-opacity='.035' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate%288.0 8.799999999999999%29 scale%280.8%29'%3E%3Cpath d='M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35'/%3E%3Cpath d='M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35'/%3E%3Cpath d='M4 35h32'/%3E%3C/g%3E%3Cg transform='translate%2856.0 56.8%29 scale%280.8%29'%3E%3Cpath d='M9 35V17.5C9 10.5 14.2 6 20 3c5.8 3 11 7.5 11 14.5V35'/%3E%3Cpath d='M15.5 35v-9.5a4.5 4.5 0 0 1 9 0V35'/%3E%3Cpath d='M4 35h32'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+:root { --logo-net-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2324382f' stroke-opacity='.035' stroke-width='4.6' stroke-linejoin='round'%3E%3Cg transform='translate%287 7%29 scale%28.34%29'%3E%3Cpath d='M80 30L80 70A10 10 0 0 1 70 80L30 80A10 10 0 0 1 20 70L20 30A10 10 0 0 1 30 20L70 20A10 10 0 0 1 80 30Z'/%3E%3Cpath d='M85.4 57.1L57.1 85.4A10 10 0 0 1 42.9 85.4L14.6 57.1A10 10 0 0 1 14.6 42.9L42.9 14.6A10 10 0 0 1 57.1 14.6L85.4 42.9A10 10 0 0 1 85.4 57.1Z'/%3E%3Cpath d='M50 38L62 50L50 62L38 50Z'/%3E%3C/g%3E%3Cg transform='translate%2855 55%29 scale%28.34%29'%3E%3Cpath d='M80 30L80 70A10 10 0 0 1 70 80L30 80A10 10 0 0 1 20 70L20 30A10 10 0 0 1 30 20L70 20A10 10 0 0 1 80 30Z'/%3E%3Cpath d='M85.4 57.1L57.1 85.4A10 10 0 0 1 42.9 85.4L14.6 57.1A10 10 0 0 1 14.6 42.9L42.9 14.6A10 10 0 0 1 57.1 14.6L85.4 42.9A10 10 0 0 1 85.4 57.1Z'/%3E%3Cpath d='M50 38L62 50L50 62L38 50Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
 .hero-copy, .page-head { background-image: var(--logo-net-ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-copy, :root:not([data-theme="light"]) .page-head { background-image: var(--logo-net); } }
 :root[data-theme="dark"] .hero-copy, :root[data-theme="dark"] .page-head { background-image: var(--logo-net); }

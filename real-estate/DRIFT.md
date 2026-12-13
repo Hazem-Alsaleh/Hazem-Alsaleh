@@ -191,7 +191,7 @@ Etter omstarten henter nettleserne de nye skriptene og stilarkene med en gang. D
 
 Gå gjennom dette i panelet (الإعدادات) og på siden før du deler adressen:
 
-1. **Firmanavn og slagord.** «اسم الشركة» står i alle titler til navnet er satt.
+1. **Firmanavn og slagord.** Nye installasjoner starter med «سوريا للعقارات» og «SRE · Syria Real Estate». En server som allerede har lagrede innstillinger beholder det gamle navnet til du endrer det i panelet.
 2. **Telefon, WhatsApp, e-post, adresse og åpningstider.** Panelets forside viser en liste over det som fortsatt mangler.
 3. **Kontorer («مكاتبنا»).** Delen vises på kontaktsiden bare når minst ett kontor er lagt inn.
 4. **Priser og provisjon.** Kontroller at nivåene er lovlige og riktige før de vises.

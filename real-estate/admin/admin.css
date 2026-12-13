@@ -212,6 +212,7 @@ table.data .c-date { white-space: nowrap; }
 .notice .icon { vertical-align: -0.2em; }
 .notice.ok { background: var(--brand-soft); color: var(--brand-text); }
 .sidebar .brand, .admin-topbar .brand { color: #fff; }
+.sidebar .brand-mark, .admin-topbar .brand-mark { box-sizing: border-box; padding: 3px; border-radius: 22%; background: #f6f6ee; color: #2d483e; --mark-gap: #f6f6ee; }
 .login-card .brand { color: var(--ink); }
 .panel h2, .panel-head h2, .modal-card h2, .login-card h1, .empty h1, .empty h2 { font-family: var(--font-body); font-weight: 600; }
 .login-card h1 { font-size: 1.3rem; }

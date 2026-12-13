@@ -363,8 +363,6 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 .search-bar .field select { min-height: 34px; border: 0; padding: 0 0 0 1.6rem; background-color: transparent; background-position: 2px 55%; font-weight: 600; box-shadow: none; }
 .search-bar .field select:focus { box-shadow: none; }
 .search-bar .btn { border-radius: 0; min-height: 100%; padding-inline: 1.6rem; }
-.quick-links { margin-top: 1rem; font-size: 0.9rem; color: var(--muted); display: flex; gap: 0.3rem 1.2rem; flex-wrap: wrap; }
-.quick-links a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
 @media (max-width: 620px) {
   .search-bar { grid-template-columns: 1fr; }
   .search-bar .field + .field { border-inline-start: 0; border-top: 1px solid var(--line); }
@@ -958,9 +956,8 @@ main:focus { outline: none; }
 .hero .deal-tabs button, .hero .deal-tabs a, .page-head .deal-tabs button, .page-head .deal-tabs a { color: var(--head-muted); }
 .hero .deal-tabs button:hover, .page-head .deal-tabs button:hover, .page-head .deal-tabs a:hover { color: var(--head-ink); }
 .hero .deal-tabs [aria-selected="true"], .page-head .deal-tabs [aria-selected="true"], .page-head .deal-tabs [aria-current="page"] { color: var(--head-ink); border-bottom-color: var(--brand); }
-.hero .quick-links, .page-head .quick-links { color: var(--head-muted); }
-.hero .quick-links a, .page-head .quick-links a, .page-head .text-link { color: var(--head-link); text-decoration-color: var(--head-line); }
-.hero .quick-links a:hover, .page-head .quick-links a:hover, .page-head .text-link:hover { text-decoration-color: var(--head-link); }
+.page-head .text-link { color: var(--head-link); text-decoration-color: var(--head-line); }
+.page-head .text-link:hover { text-decoration-color: var(--head-link); }
 .hero .search-bar, .page-head .search-bar { box-shadow: var(--shadow-sm); }
 .hero :focus-visible, .page-head :focus-visible { outline-color: var(--brand-text); }
 .topbar :focus-visible, .site-footer :focus-visible { outline-color: var(--mint); }

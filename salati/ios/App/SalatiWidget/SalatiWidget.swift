@@ -237,8 +237,8 @@ struct SalatiWidgetView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.data?.app ?? String(localized: "Salati")).font(.headline).foregroundStyle(family == .systemSmall || family == .systemMedium ? gold : .primary)
-                Text(entry.data?.open ?? String(localized: "Open Salati to set up prayer times")).font(.caption).lineLimit(3)
+                Text(entry.data?.app ?? String(localized: "Thabat")).font(.headline).foregroundStyle(family == .systemSmall || family == .systemMedium ? gold : .primary)
+                Text(entry.data?.open ?? String(localized: "Open Thabat to set up prayer times")).font(.caption).lineLimit(3)
             }
             .foregroundStyle(family == .systemSmall || family == .systemMedium ? .white : .primary)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -251,7 +251,7 @@ struct SalatiWidget: Widget {
         StaticConfiguration(kind: "SalatiWidget", provider: Provider()) { entry in
             SalatiWidgetView(entry: entry)
         }
-        .configurationDisplayName("Salati")
+        .configurationDisplayName("Thabat")
         .description("The next prayer and today's times. Tap a prayer to log it")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }

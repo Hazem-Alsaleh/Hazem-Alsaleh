@@ -1,4 +1,4 @@
-# Butikktekster for صلاتي / Salati
+# Butikktekster for ثبات / Thabat
 
 Tekstene er klare til å limes inn i App Store Connect og Google Play Console, på arabisk og engelsk.
 Tegngrensene er sjekket (antall tegn står i parentes). Appen finnes bare på arabisk og engelsk,
@@ -20,9 +20,11 @@ Feltene merket **må fylles inn** kan ikke lages her: de krever din e-post, nett
 
 ## App Store
 
-### Navn (28 / 29 av 30)
-- ar: صلاتي – متتبع الصلاة والصيام
-- en: Salati – Prayer & Fasting Log
+### Navn (27 / 29 av 30)
+Begge skrivemåtene står i navnet i begge språkversjonene. App Store søker bare i de språkversjonene som gjelder i hvert land, så slik treffer søk på «Thabat» og «ثبات» i alle land. Under ikonet på telefonen står bare «ثبات» eller «Thabat», etter språket på telefonen.
+
+- ar: ثبات Thabat: الصلاة والصيام
+- en: Thabat ثبات: Prayer & Fasting
 
 ### Undertittel / Subtitle (28 / 28 av 30)
 - ar: مواقيت الصلاة والقضاء ورمضان
@@ -39,7 +41,7 @@ Log each of the five prayers with one tap, even straight from the home-screen wi
 ```
 
 ### Nøkkelord / Keywords (95 / 98 av 100 byte)
-Ord som allerede står i navnet eller undertittelen, er ikke gjentatt (Apple teller dem uansett).
+Ord som allerede står i navnet eller undertittelen, er ikke gjentatt (Apple teller dem uansett). «thabaat» og «sabat» er andre måter folk kan stave navnet på.
 
 ar:
 ```text
@@ -47,13 +49,13 @@ ar:
 ```
 en:
 ```text
-salah,salat,namaz,qibla,tarawih,suhoor,iftar,hijri,muslim,islam,sunnah,mosque,widget,tracker,habit
+salah,salat,namaz,qibla,tarawih,suhoor,iftar,hijri,muslim,islam,sunnah,tracker,habit,thabaat,sabat
 ```
 
-### Beskrivelse / Description (1832 / 2286 av 4000)
+### Beskrivelse / Description (1833 / 2389 av 4000)
 ar:
 ```text
-صلاتي يساعدك على المحافظة على صلواتك وصيامك: سجّل كل فريضة بضغطة، وتابع السنن والقضاء والصيام، واعرف مواقيت الصلاة والقبلة أينما كنت. كل ذلك بلا حساب ولا إعلانات، ويعمل بلا إنترنت، وبياناتك لا تغادر هاتفك.
+«ثبات» يساعدك على المحافظة على صلواتك وصيامك: سجّل كل فريضة بضغطة، وتابع السنن والقضاء والصيام، واعرف مواقيت الصلاة والقبلة أينما كنت. كل ذلك بلا حساب ولا إعلانات، ويعمل بلا إنترنت، وبياناتك لا تغادر هاتفك.
 
 اليوم
 • الصلوات الخمس بأوقاتها، وعدّ تنازلي للصلاة القادمة، والصلاة الحاضرة مع ما بقي من وقتها.
@@ -92,7 +94,9 @@ ar:
 ```
 en:
 ```text
-Salati helps you keep up your prayers and fasting: log every prayer with a tap, keep track of sunnah prayers, make-up prayers and fasts, and get accurate prayer times and the qibla wherever you are. No account, no ads, works offline, and your data never leaves your phone.
+Thabat helps you keep up your prayers and fasting: log every prayer with a tap, keep track of sunnah prayers, make-up prayers and fasts, and get accurate prayer times and the qibla wherever you are. No account, no ads, works offline, and your data never leaves your phone.
+
+Thabat (ثبات, also written Thabaat) means steadfastness: staying firm in your prayers, day after day.
 
 TODAY
 • The five prayers with their times, a countdown to the next one, and the current prayer with the time left.
@@ -137,7 +141,7 @@ No account, no tracking, no ads. None of your data is sent to any server; everyt
 - **Sign-in**: ingen innlogging, så App Review trenger ingen testkonto.
 - **Notes for App Review** (forslag):
 ```text
-Salati is a prayer and fasting tracker. All data stays on the device; there is no account and no server.
+Thabat is a prayer and fasting tracker. All data stays on the device; there is no account and no server.
 Location (only while the app is in use) is only used on the device to calculate prayer times and the qibla;
 the user can also search for a city instead. The camera is only used to photograph a mosque's monthly
 prayer timetable, which is read on the device. The home-screen widget (medium size) lets the user tap a
@@ -146,16 +150,16 @@ prayer whose time has come to log it.
 
 ## Google Play
 
-### Navn / App name (28 / 29 av 30)
-- ar: صلاتي – متتبع الصلاة والصيام
-- en: Salati – Prayer & Fasting Log
+### Navn / App name (27 / 29 av 30)
+- ar: ثبات Thabat: الصلاة والصيام
+- en: Thabat ثبات: Prayer & Fasting
 
 ### Kort beskrivelse / Short description (74 / 72 av 80)
 - ar: سجّل صلواتك وصيامك وقضاءك، مع مواقيت الصلاة والقبلة وأداة للشاشة الرئيسية.
 - en: Log your prayers, fasts and qada, with prayer times, qibla and a widget.
 
 ### Full beskrivelse / Full description
-Samme tekst som App Store-beskrivelsen over (1832 / 2286 av 4000 tegn).
+Samme tekst som App Store-beskrivelsen over (1833 / 2389 av 4000 tegn).
 
 ### Svar i Play Console (App content)
 - **Data safety**: «No data collected» og «No data shared». Posisjonen behandles bare på telefonen og regnes derfor ikke som innsamlet.

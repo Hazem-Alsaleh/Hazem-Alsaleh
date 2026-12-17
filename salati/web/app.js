@@ -1,4 +1,4 @@
-/* صلاتي · Salati: prayer and fasting tracker. All data stays on the device. */
+/* ثبات · Thabat: prayer and fasting tracker. All data stays on the device. */
 {
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -1483,7 +1483,7 @@ $('#setll').addEventListener('click', () => {
   setPoint('manual', lat, lng);
 });
 $('#exp').addEventListener('click', async () => {
-  const name = `salati-${todayKey()}.json`;
+  const name = `thabat-${todayKey()}.json`;
   if (NATIVE) {
     try {
       const w = await plug('Filesystem').writeFile({path:name, data:backup(), directory:'CACHE', encoding:'utf8'});

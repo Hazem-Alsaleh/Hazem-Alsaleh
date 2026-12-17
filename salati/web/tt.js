@@ -1,4 +1,4 @@
-/* صلاتي · Salati: reads a mosque's monthly prayer timetable from text, a PDF or a photo.
+/* ثبات · Thabat: reads a mosque's monthly prayer timetable from text, a PDF or a photo.
    Everything runs on the device. The parser only looks for rows of clock times (and a day number or
    date in each row); the person checks the result in a preview before it is saved. */
 (() => {

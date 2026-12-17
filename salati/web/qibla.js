@@ -1,4 +1,4 @@
-/* صلاتي · Salati: Qibla direction and magnetic declination, computed on the device.
+/* ثبات · Thabat: Qibla direction and magnetic declination, computed on the device.
    Declination uses the World Magnetic Model WMM2025 (NOAA/BGS, public domain), valid 2025–2030;
    a phone compass points to magnetic north, so the declination turns it to true north. */
 (() => {

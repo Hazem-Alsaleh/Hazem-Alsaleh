@@ -1,4 +1,4 @@
-/* صلاتي: text-recognition worker for reading a mosque timetable photo.
+/* ثبات: text-recognition worker for reading a mosque timetable photo.
    It is Tesseract.js's own worker; the only change is where the English model comes from:
    a script file (lang/eng.traineddata.js, the gzipped model in base64) instead of a .gz download,
    so any host that serves scripts can serve it, and it works offline once cached.

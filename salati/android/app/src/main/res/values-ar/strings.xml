@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">صلاتي</string>
-    <string name="title_activity_main">صلاتي</string>
+    <string name="app_name">ثبات</string>
+    <string name="title_activity_main">ثبات</string>
     <string name="widget_desc">الصلاة القادمة ومواقيت اليوم، واضغط على الصلاة لتسجيلها</string>
-    <string name="widget_empty">افتح صلاتي لضبط مواقيت الصلاة</string>
+    <string name="widget_empty">افتح «ثبات» لضبط مواقيت الصلاة</string>
 </resources>

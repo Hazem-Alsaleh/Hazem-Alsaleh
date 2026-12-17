@@ -249,7 +249,7 @@ en: {
   qDecl: 'Corrected for the magnetic declination here ({0}°).', qLow: 'The compass is not accurate right now; move the phone in a figure 8.',
   dirs: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], N: 'N', E: 'E', S: 'S', W: 'W',
   wNext: 'Next prayer',
-  navStats: 'Summary', statsT: 'Summary', statsSub: 'Your prayers and fasting in numbers', period: 'Period',
+  navStats: 'Summary', statsT: 'Summary', statsSub: 'Prayers and fasts in numbers', period: 'Period',
   pWeek: 'This week', pMonth: 'This month', pYear: 'This year', pAll: 'All time', rangeLbl: '{0} – {1}', dayMon: '{0} {1}',
   kFard: 'Obligatory prayers prayed', kOther: 'Sunnah and other prayers', kFast: 'Days fasted', ofN: 'of {0}', sOwed: '{0} to make up', sOtherSub: 'times',
   sFard: 'Obligatory prayers', sByPrayer: 'By prayer · out of {0}', sPrayedNote: '“Prayed” means in congregation, on time or late; make-ups are counted on their own.',

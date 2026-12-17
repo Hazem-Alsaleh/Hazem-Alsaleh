@@ -20,15 +20,15 @@ Feltene merket **må fylles inn** kan ikke lages her: de krever din e-post, nett
 
 ## App Store
 
-### Navn (27 / 29 av 30)
-Begge skrivemåtene står i navnet i begge språkversjonene. App Store søker bare i de språkversjonene som gjelder i hvert land, så slik treffer søk på «Thabat» og «ثبات» i alle land. Under ikonet på telefonen står bare «ثبات» eller «Thabat», etter språket på telefonen.
+### Navn (11 / 11 av 30)
+Begge skrivemåtene står i navnet i begge språkversjonene. App Store søker bare i de språkversjonene som gjelder i hvert land, så slik treffer søk på «Thabat» og «ثبات» i alle land. Under ikonet på telefonen står bare «ثبات» eller «Thabat», etter språket på telefonen. Navnet er bare navnet; hva appen gjør, står i undertittelen her og først i den korte beskrivelsen på Google Play.
 
-- ar: ثبات Thabat: الصلاة والصيام
-- en: Thabat ثبات: Prayer & Fasting
+- ar: ثبات Thabat
+- en: Thabat ثبات
 
-### Undertittel / Subtitle (28 / 28 av 30)
-- ar: مواقيت الصلاة والقضاء ورمضان
-- en: Prayer times, qada & Ramadan
+### Undertittel / Subtitle (29 / 24 av 30)
+- ar: متابعة الصلاة والصيام والقضاء
+- en: Prayer & fasting tracker
 
 ### Reklametekst / Promotional Text (131 / 144 av 170)
 ar:
@@ -40,16 +40,16 @@ en:
 Log each of the five prayers with one tap, even straight from the home-screen widget. No account, no ads, and your data never leaves your phone.
 ```
 
-### Nøkkelord / Keywords (95 / 98 av 100 byte)
+### Nøkkelord / Keywords (95 / 97 av 100 byte)
 Ord som allerede står i navnet eller undertittelen, er ikke gjentatt (Apple teller dem uansett). «thabaat» og «sabat» er andre måter folk kan stave navnet på.
 
 ar:
 ```text
-صلوات,أوقات,قبلة,صيام,تراويح,هجري,سنن,وتر,مسلم,تقويم
+صلوات,أوقات,قبلة,صيام,تراويح,هجري,سنن,وتر,مسلم,رمضان
 ```
 en:
 ```text
-salah,salat,namaz,qibla,tarawih,suhoor,iftar,hijri,muslim,islam,sunnah,tracker,habit,thabaat,sabat
+salah,salat,namaz,qibla,qada,times,ramadan,tarawih,suhoor,iftar,hijri,muslim,islam,sunnah,thabaat
 ```
 
 ### Beskrivelse / Description (1833 / 2389 av 4000)
@@ -150,13 +150,13 @@ prayer whose time has come to log it.
 
 ## Google Play
 
-### Navn / App name (27 / 29 av 30)
-- ar: ثبات Thabat: الصلاة والصيام
-- en: Thabat ثبات: Prayer & Fasting
+### Navn / App name (11 / 11 av 30)
+- ar: ثبات Thabat
+- en: Thabat ثبات
 
-### Kort beskrivelse / Short description (74 / 72 av 80)
-- ar: سجّل صلواتك وصيامك وقضاءك، مع مواقيت الصلاة والقبلة وأداة للشاشة الرئيسية.
-- en: Log your prayers, fasts and qada, with prayer times, qibla and a widget.
+### Kort beskrivelse / Short description (75 / 79 av 80)
+- ar: متابعة الصلاة والصيام: سجّل صلواتك وصيامك وقضاءك، مع مواقيت الصلاة والقبلة.
+- en: Prayer & fasting tracker: log prayers, fasts & qada, with prayer times & qibla.
 
 ### Full beskrivelse / Full description
 Samme tekst som App Store-beskrivelsen over (1833 / 2389 av 4000 tegn).

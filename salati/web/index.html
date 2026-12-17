@@ -278,6 +278,14 @@ h3.sub{font-size:16px;margin:10px 0 -4px}
 @keyframes min{from{transform:translateX(var(--mx))}to{transform:none}}
 .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .mhead b{font-size:20px}
+/* wordmark */
+.logo{--h:24px;display:block;line-height:0;fill:currentColor;--wmdot:var(--sun)}
+.logo svg{display:block;height:var(--h)}
+.logo .wa{width:calc(var(--h)*1.5645)}
+.logo .we{width:calc(var(--h)*3.881)}
+html[lang=ar] .logo .we,html:not([lang=ar]) .logo .wa{display:none}
+.mhead .logo{--h:30px;--wmdot:var(--fastb)}
+.brand>span{min-width:0;text-align:end}
 .mhead .ib{background:var(--soft);color:var(--ink)}
 .mlist{display:flex;flex-direction:column;margin-top:10px}
 .mlist a{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 6px;color:var(--ink);text-decoration:none;font-size:16px;border-bottom:1px solid var(--line)}
@@ -307,13 +315,15 @@ h3.sub{font-size:16px;margin:10px 0 -4px}
 </style>
 </head>
 <body>
+<!-- wordmark ثبات / Thabat: outlines from Reem Kufi Bold (SIL Open Font License 1.1); the dots are gold -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wm-ar" viewBox="0 0 1577 1008"><path d="M0 800L84 660L660 660L660 800ZM580 800L580 660L660 660L660 491L800 460L800 777Q800 789 790 794Q780 799 770 800Q760 800 760 800ZM890 800Q890 800 880 800Q870 799 860 794Q850 789 850 777L850 31L990 0L990 660L1070 660L1070 800ZM1150 800L1150 660L1370 660L1370 800ZM1030 800L1030 660L1110 660L1110 491L1250 460L1250 777Q1250 789 1240 794Q1230 799 1220 800Q1210 800 1210 800ZM1330 800L1330 660L1410 660L1410 491L1550 460L1550 777Q1550 789 1540 794Q1530 799 1520 800Q1510 800 1510 800Z"/><path style="fill:var(--wmdot,#f4b740)" d="M471 468Q447 468 430 451Q413 434 413 410Q413 386 430 369Q447 352 471 352Q495 352 512 369Q529 386 529 410Q529 434 512 451Q495 468 471 468ZM298 468Q274 468 257 451Q240 434 240 410Q240 386 257 369Q274 352 298 352Q322 352 339 369Q356 386 356 410Q356 434 339 451Q322 468 298 468ZM1133 1008Q1109 1008 1092 991Q1075 974 1075 950Q1075 926 1092 909Q1109 892 1133 892Q1157 892 1174 909Q1191 926 1191 950Q1191 974 1174 991Q1157 1008 1133 1008ZM1433 185Q1409 185 1392 168Q1375 151 1375 127Q1375 103 1392 86Q1409 69 1433 69Q1457 69 1474 86Q1491 103 1491 127Q1491 151 1474 168Q1457 185 1433 185ZM1519 335Q1495 335 1478 318Q1461 301 1461 277Q1461 253 1478 236Q1495 219 1519 219Q1543 219 1560 236Q1577 253 1577 277Q1577 301 1560 318Q1543 335 1519 335ZM1346 335Q1322 335 1305 318Q1288 301 1288 277Q1288 253 1305 236Q1322 219 1346 219Q1370 219 1387 236Q1404 253 1404 277Q1404 301 1387 318Q1370 335 1346 335Z"/></symbol><symbol id="wm-en" viewBox="0 0 3912 1008"><path d="M0 800L84 660L660 660L660 800ZM580 800L580 660L660 660L660 491L800 460L800 777Q800 789 790 794Q780 799 770 800Q760 800 760 800ZM890 800Q890 800 880 800Q870 799 860 794Q850 789 850 777L850 31L990 0L990 660L1070 660L1070 800ZM1150 800L1150 660L1370 660L1370 800ZM1030 800L1030 660L1110 660L1110 491L1250 460L1250 777Q1250 789 1240 794Q1230 799 1220 800Q1210 800 1210 800ZM1330 800L1330 660L1410 660L1410 491L1550 460L1550 777Q1550 789 1540 794Q1530 799 1520 800Q1510 800 1510 800Z"/><path style="fill:var(--wmdot,#f4b740)" d="M471 468Q447 468 430 451Q413 434 413 410Q413 386 430 369Q447 352 471 352Q495 352 512 369Q529 386 529 410Q529 434 512 451Q495 468 471 468ZM298 468Q274 468 257 451Q240 434 240 410Q240 386 257 369Q274 352 298 352Q322 352 339 369Q356 386 356 410Q356 434 339 451Q322 468 298 468ZM1133 1008Q1109 1008 1092 991Q1075 974 1075 950Q1075 926 1092 909Q1109 892 1133 892Q1157 892 1174 909Q1191 926 1191 950Q1191 974 1174 991Q1157 1008 1133 1008ZM1433 185Q1409 185 1392 168Q1375 151 1375 127Q1375 103 1392 86Q1409 69 1433 69Q1457 69 1474 86Q1491 103 1491 127Q1491 151 1474 168Q1457 185 1433 185ZM1519 335Q1495 335 1478 318Q1461 301 1461 277Q1461 253 1478 236Q1495 219 1519 219Q1543 219 1560 236Q1577 253 1577 277Q1577 301 1560 318Q1543 335 1519 335ZM1346 335Q1322 335 1305 318Q1288 301 1288 277Q1288 253 1305 236Q1322 219 1346 219Q1370 219 1387 236Q1404 253 1404 277Q1404 301 1387 318Q1370 335 1346 335Z"/><path transform="translate(1837 311) scale(0.62)" d="M0 53L496 53L496 193L317 193L317 789L172 789L172 193L0 193ZM613 789L613 0L750 0L750 440L749 423Q772 382 814 356Q856 331 917 331Q979 331 1020 368Q1062 404 1063 462L1063 789L923 789L923 514Q922 485 908 468Q893 450 859 450Q810 450 782 496Q753 541 753 611L753 789ZM1391 801Q1330 801 1280 776Q1231 752 1202 701Q1173 650 1173 571Q1173 497 1203 443Q1233 389 1282 360Q1331 330 1386 330Q1451 330 1484 352Q1518 373 1540 399L1534 416L1547 352L1677 352L1677 789L1537 789L1537 694L1548 724Q1546 724 1536 736Q1526 747 1506 762Q1487 778 1458 790Q1430 801 1391 801ZM1431 687Q1469 687 1495 670Q1521 654 1537 621L1537 514Q1525 482 1496 463Q1466 444 1426 444Q1396 444 1370 460Q1345 475 1330 502Q1315 529 1315 564Q1315 599 1331 627Q1347 655 1374 671Q1400 687 1431 687ZM2108 801Q2053 801 2016 782Q1978 764 1950 734L1961 704L1961 789L1821 789L1821 0L1960 0L1960 427L1960 382Q1986 360 2029 345Q2072 330 2127 330Q2184 330 2231 357Q2278 384 2306 436Q2335 487 2335 561Q2335 635 2304 689Q2272 743 2220 772Q2168 801 2108 801ZM2077 683Q2108 683 2134 667Q2161 651 2177 623Q2193 595 2193 560Q2193 525 2177 498Q2161 471 2134 456Q2108 440 2077 440Q2036 440 2005 459Q1974 478 1961 510L1961 617Q1979 650 2008 666Q2036 683 2077 683ZM2629 801Q2568 801 2518 776Q2469 752 2440 701Q2411 650 2411 571Q2411 497 2441 443Q2471 389 2520 360Q2569 330 2624 330Q2689 330 2722 352Q2756 373 2778 399L2772 416L2785 352L2915 352L2915 789L2775 789L2775 694L2786 724Q2784 724 2774 736Q2764 747 2744 762Q2725 778 2696 790Q2668 801 2629 801ZM2669 687Q2707 687 2733 670Q2759 654 2775 621L2775 514Q2763 482 2734 463Q2704 444 2664 444Q2634 444 2608 460Q2583 475 2568 502Q2553 529 2553 564Q2553 599 2569 627Q2585 655 2612 671Q2638 687 2669 687ZM3100 160L3240 160L3240 350L3346 350L3346 459L3240 459L3240 789L3100 789L3100 459L3032 459L3032 350L3100 350Z"/></symbol></svg>
 <p id="nostore" class="note" data-t="noStore" hidden></p>
 <main>
 
 <section id="v-today" class="view">
   <div class="band">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="brand"><b data-t="app">ثبات</b><span class="bright"><span id="dsum"></span><a href="#qibla" class="qb" data-ta="aria-label:qibla;title:qibla"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></a></span></div>
+    <div class="brand"><b class="logo" role="img" data-ta="aria-label:app"><svg class="wa" viewBox="0 0 1577 1008" aria-hidden="true"><use href="#wm-ar"/></svg><svg class="we" viewBox="0 0 3912 1008" aria-hidden="true"><use href="#wm-en"/></svg></b><span class="bright"><span id="dsum"></span><a href="#qibla" class="qb" data-ta="aria-label:qibla;title:qibla"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></a></span></div>
     <div class="dnav">
       <button id="dprev" class="ib" type="button" data-ta="aria-label:prevDay"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="dt" id="dt" data-ta="title:pickDate">
@@ -363,7 +373,7 @@ h3.sub{font-size:16px;margin:10px 0 -4px}
 
 <section id="v-stats" class="view" hidden>
   <div class="band">
-    <div class="brand"><b data-t="app"></b><span data-t="statsSub"></span></div>
+    <div class="brand"><b class="logo" role="img" data-ta="aria-label:app"><svg class="wa" viewBox="0 0 1577 1008" aria-hidden="true"><use href="#wm-ar"/></svg><svg class="we" viewBox="0 0 3912 1008" aria-hidden="true"><use href="#wm-en"/></svg></b><span data-t="statsSub"></span></div>
     <h1 data-t="statsT"></h1>
     <div class="pseg" id="speriod" role="group" data-ta="aria-label:period">
       <button type="button" data-per="week" data-t="pWeek"></button>
@@ -444,7 +454,7 @@ h3.sub{font-size:16px;margin:10px 0 -4px}
 
 <section id="v-prefs" class="view" hidden>
   <div class="band">
-    <div class="brand"><b data-t="app"></b><span></span></div>
+    <div class="brand"><b class="logo" role="img" data-ta="aria-label:app"><svg class="wa" viewBox="0 0 1577 1008" aria-hidden="true"><use href="#wm-ar"/></svg><svg class="we" viewBox="0 0 3912 1008" aria-hidden="true"><use href="#wm-en"/></svg></b><span></span></div>
     <h1 data-t="settings"></h1>
     <p class="bandp" data-t="onDevice"></p>
   </div>
@@ -599,7 +609,7 @@ h3.sub{font-size:16px;margin:10px 0 -4px}
 
 <div id="scrim" hidden></div>
 <aside id="menu" role="dialog" aria-modal="true" aria-labelledby="menut" hidden>
-  <div class="mhead"><b id="menut" data-t="app"></b><button id="menuclose" class="ib" type="button" data-ta="aria-label:close"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+  <div class="mhead"><b id="menut" class="logo" role="img" data-ta="aria-label:app"><svg class="wa" viewBox="0 0 1577 1008" aria-hidden="true"><use href="#wm-ar"/></svg><svg class="we" viewBox="0 0 3912 1008" aria-hidden="true"><use href="#wm-en"/></svg></b><button id="menuclose" class="ib" type="button" data-ta="aria-label:close"><svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
   <div class="pseg mlang" role="group" data-ta="aria-label:language"><button type="button" data-lang="ar">العربية</button><button type="button" data-lang="en">English</button></div>
   <nav class="mlist">
     <a href="#prefs" data-sec=""><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg><span data-t="settings"></span></a>

@@ -46,6 +46,7 @@
 | `store/listing.md`، `store/screenshots/` | نصوص App Store وGoogle Play بالعربية والإنجليزية وإجابات الخصوصية والتصنيف العمري، ولقطات الشاشة وصورة Google Play البارزة |
 | `web/sw.js`، `web/manifest.webmanifest` | نسخة الويب: العمل بلا إنترنت والتثبيت على الشاشة |
 | `web/fonts/` | خط IBM Plex Sans Arabic مضمّن، فلا حاجة إلى الإنترنت |
+| شعار «ثبات» | رسم SVG مضمّن في أول `web/index.html`، من حروف خط Reem Kufi بوزن 700 (رخصة SIL Open Font License 1.1)، والنقاط بلون الشمس الذهبي. الواجهة العربية تعرض «ثبات»، والإنجليزية «ثبات Thabat» |
 | `web/capacitor.js` | جسر Capacitor، نسخة من `@capacitor/core` (يُحدَّث معه) |
 | `android/`، `ios/` | مشروعا أندرويد وآيفون الأصليان |
 | `resources/` | مصدر الأيقونة وشاشة البداية؛ `npm run assets` يولّد منها كل المقاسات |

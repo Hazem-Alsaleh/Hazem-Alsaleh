@@ -75,6 +75,9 @@ ar: {
   // date & display
   dispH: 'التاريخ والعرض', hijriFix: 'تصحيح التاريخ الهجري', hm2: 'ناقص يومين', hm1: 'ناقص يوم', h0: 'بلا تصحيح (أم القرى)', hp1: 'زائد يوم', hp2: 'زائد يومين',
   todayHijri: '· اليوم {0}', weekStart: 'بداية الأسبوع', digits: 'الأرقام', clock: 'صيغة الوقت', clockAuto: 'تلقائي', clock12: '١٢ ساعة (٥:٣٠ م)', clock24: '٢٤ ساعة (١٧:٣٠)',
+  autoMissOpt: 'احتساب الفريضة غير المسجّلة فائتة بعد انتهاء يومها',
+  autoMissHint: 'عند دخول فجر اليوم التالي تُسجَّل كل فريضة لم تسجّلها «فاتتني» وتُضاف إلى القضاء، ويمكنك تغييرها بعد ذلك. لا يشمل الأيام التي قبل تفعيل هذا الخيار.',
+  autoMissed: (f, n) => `سُجِّلت «فاتتني» لفرائض لم تُسجَّل حتى انتهى يومها (${f(n)})، وأُضيفت إلى القضاء`,
   todayH: 'ما يظهر في صفحة اليوم', jumuahOpt: 'صلاة الجمعة مكان الظهر يوم الجمعة', tarDef: 'ركعات التراويح المعتادة (الوتر يُسجَّل وحده)',
   // backup
   backupH: 'النسخ الاحتياطي', backupIntro: 'البيانات على هذا الجهاز وحده؛ احفظ نسخة من حين لآخر حتى لا تضيع إن مُسح المتصفح أو تغيّر الهاتف.',
@@ -213,6 +216,9 @@ en: {
   mins: (f, n) => n === 60 ? '1 hour' : n === 90 ? '1½ hours' : `${f(n)} ${n === 1 ? 'minute' : 'minutes'}`,
   dispH: 'Date and display', hijriFix: 'Hijri date correction', hm2: 'Minus 2 days', hm1: 'Minus 1 day', h0: 'None (Umm al-Qura)', hp1: 'Plus 1 day', hp2: 'Plus 2 days',
   todayHijri: '· today {0}', weekStart: 'First day of the week', digits: 'Digits', clock: 'Time format', clockAuto: 'Automatic', clock12: '12-hour (5:30 PM)', clock24: '24-hour (17:30)',
+  autoMissOpt: 'Count unlogged prayers as missed when their day ends',
+  autoMissHint: 'When the next day\'s Fajr comes in, every obligatory prayer you haven\'t logged is marked Missed and added to make-up prayers. You can still change it afterwards. Days before you turned this on are left alone.',
+  autoMissed: (f, n) => `${f(n)} unlogged ${n === 1 ? 'prayer' : 'prayers'} marked as missed and added to make-up`,
   todayH: 'What the Today page shows', jumuahOpt: 'Jumu\'ah instead of Dhuhr on Fridays', tarDef: 'Usual taraweeh rak\'ahs (witr is logged separately)',
   backupH: 'Backup', backupIntro: 'Your data is only on this device. Save a backup now and then so it isn\'t lost if the browser is cleared or you change phones.',
   exp: 'Save a backup', copyB: 'Copy backup as text', impFile: 'Restore from a file', impPaste: 'Or paste the backup text', impBtn: 'Restore from text',

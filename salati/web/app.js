@@ -96,7 +96,7 @@ function buildLang(){
   for (const k in METHODS) METHODS[k].n = D.methods[k];
   GM = D.gm; HM = D.hm; HMS = D.hms; WD = D.wd; WDS = D.wds;
 }
-const DEF = {lang:'auto',loc:null,method:'MWL',asr:'std',hl:'NightMiddle',adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijri:0,week:6,digits:'arab',clock:'auto',jumuah:true,tarawih:8,ttUse:true,
+const DEF = {lang:'auto',loc:null,method:'MWL',asr:'std',hl:'NightMiddle',adj:{fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},hijri:0,week:6,digits:'arab',clock:'auto',jumuah:true,tarawih:8,ttUse:true,autoMiss:true,
   sunan:{fajr_b:1,dhuhr_b:1,dhuhr_a:1,asr_b:0,maghrib_b:0,maghrib_a:1,isha_b:0,isha_a:1,duha:1,witr:1,qiyam:1},
   ntf:{on:false,off:0,p:{fajr:1,sunrise:0,dhuhr:1,asr:1,maghrib:1,isha:1},log:0,at:'22:00',suhoor:0,sm:45,sunf:0,iftar:0}};
 const CK = '<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>';
@@ -272,7 +272,7 @@ const placeName = T => T && T.tt && S.tt.name ? S.tt.name : locName(S.set.loc);
 
 /* ---------- storage ---------- */
 let storeOK = true;
-function blank(){ return {v:1, days:{}, debt:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,fast:0}, paid:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, tt:{days:{}, name:''}, set:JSON.parse(JSON.stringify(DEF))}; }
+function blank(){ return {v:1, days:{}, debt:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0,fast:0}, paid:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}, tt:{days:{}, name:''}, am:{from:Date.now(), done:''}, set:JSON.parse(JSON.stringify(DEF))}; }
 function tidy(x){
   if (x.p && !Object.keys(x.p).length) delete x.p;
   if (x.qd) { for (const p in x.qd) if (x.p?.[p] !== 'qada') delete x.qd[p]; if (!Object.keys(x.qd).length) delete x.qd; }
@@ -283,6 +283,7 @@ function tidy(x){
 function clean(d){
   const o = blank();
   if (!d || typeof d !== 'object') return o;
+  amFresh = true;
   if (d.days && typeof d.days === 'object') for (const [k, v] of Object.entries(d.days)) {
     if (!isKey(k) || !v || typeof v !== 'object') continue;
     const x = {};
@@ -331,6 +332,7 @@ function clean(d){
   if (['auto','12','24'].includes(s.clock)) t.clock = s.clock;
   if (typeof s.jumuah === 'boolean') t.jumuah = s.jumuah;
   if (typeof s.ttUse === 'boolean') t.ttUse = s.ttUse;
+  if (typeof s.autoMiss === 'boolean') t.autoMiss = s.autoMiss;
   if ([8,20].includes(s.tarawih)) t.tarawih = s.tarawih;
   if (s.sunan && typeof s.sunan === 'object') for (const k in t.sunan) if (k in s.sunan) t.sunan[k] = s.sunan[k] ? 1 : 0;
   const n = s.ntf && typeof s.ntf === 'object' ? s.ntf : {};
@@ -343,6 +345,7 @@ function clean(d){
   if ([15,20,30,45,60,90].includes(n.sm)) t.ntf.sm = n.sm;
   t.ntf.sunf = n.sunf ? 1 : 0;
   t.ntf.iftar = n.iftar ? 1 : 0;
+  if (d.am && isFinite(d.am.from) && d.am.from > 0 && d.am.from <= Date.now() + 86400000) { o.am = {from:+d.am.from, done:isKey(d.am.done) ? d.am.done : ''}; amFresh = false; }
   o.ts = Math.max(0, +d.ts || 0);
   return o;
 }
@@ -360,6 +363,7 @@ function save(){
   $('#nostore').hidden = storeOK || NATIVE;
 }
 
+let amFresh = false;   // the start of auto-marking is new and not stored yet: store it, or every launch would move it on
 let S = load();
 let hist = [], view = 'today', cur = todayKey(), lastToday = cur, mon = {y:new Date().getFullYear(), m:new Date().getMonth()}, qlimit = 30;
 
@@ -377,7 +381,8 @@ function change(msg, fn){
 function undo(){
   const s = hist.pop();
   if (!s) return;
-  S = JSON.parse(s); hcache.clear(); save(); applyLang(); render(); reschedule();
+  const am = S.am;
+  S = JSON.parse(s); S.am = am; hcache.clear(); save(); applyLang(); render(); reschedule();
   if (view === 'prefs') fillPrefs();
   toast(t('undone'), false);
 }
@@ -474,6 +479,32 @@ function rangeMark(from, to, ps, ram, dry){
     if (ram && !Dd?.f && dayInfo(k).ramadan) { nf++; if (!dry) dayObj(k).f = 'missed'; }
   }
   return {n, nf};
+}
+
+// When a day is over (the next day's Fajr has come in), every obligatory prayer of it still unlogged counts as missed.
+// Only days since the option was turned on: on that first day, only prayers whose time began after it. S.am.done is the
+// last day looked at, so a prayer cleared or changed afterwards is never marked again.
+function dayEnd(k){
+  const n = addDays(k, 1), T = prayerTimes(n), tz = curTz();
+  return T && isFinite(T.fajr) ? atMinute(n, T.fajr, tz) : epochAt(n, 0, tz);
+}
+function autoMiss(){
+  if (amFresh) { amFresh = false; save(); }
+  if (!S.set.autoMiss || !S.am) return;
+  const A = S.am, now = Date.now(), tk = todayKey(), fromK = keyOf(new Date(A.from)), tz = curTz(), marks = [];
+  let k = A.done && A.done >= fromK ? addDays(A.done, 1) : fromK, last = '';
+  for (let g = 0; g < 4000 && k < tk && dayEnd(k) <= now; g++, k = addDays(k, 1)) {
+    const T = prayerTimes(k);
+    for (const p of PR) {
+      if (S.days[k]?.p?.[p.id]) continue;
+      if (k === fromK && !(T && isFinite(T[p.id]) && atMinute(k, T[p.id], tz) >= A.from)) continue;
+      marks.push([k, p.id]);
+    }
+    last = k;
+  }
+  if (!last) return;
+  if (!marks.length) { A.done = last; save(); return; }
+  change(t('autoMissed', marks.length), () => { for (const [x, p] of marks) setPrayer(x, p, 'missed'); S.am.done = last; });
 }
 
 /* ---------- tallies ---------- */
@@ -787,7 +818,7 @@ function fillPrefs(){
   $('#method').value = s.method; $('#asr').value = s.asr; $('#hl').value = s.hl;
   $('#adjs').innerHTML = NKEYS.map(x => `<label class="f"><span>${TN[x]}</span><input id="adj-${x}" type="number" inputmode="numeric" min="-60" max="60" step="1" value="${s.adj[x]}"></label>`).join('');
   $('#hijri').value = String(s.hijri); $('#week').value = String(s.week); $('#digits').value = s.digits; $('#clock').value = s.clock;
-  $('#jumuah').checked = s.jumuah; $('#tdef').value = String(s.tarawih);
+  $('#jumuah').checked = s.jumuah; $('#tdef').value = String(s.tarawih); $('#automiss').checked = s.autoMiss;
   $('#sns').innerHTML = SKEYS.map(k => `<label><input id="sn-${k}" type="checkbox" ${s.sunan[k] ? 'checked' : ''}>${SNAMES[k]}</label>`).join('');
   fillTT();
   fillNtf();
@@ -1088,6 +1119,7 @@ async function restore(text){
   try { d = JSON.parse(text); } catch (e) { return toast(t('badBackup'), false); }
   if (!d || typeof d !== 'object' || typeof d.days !== 'object') return toast(t('notSalati'), false);
   const o = clean(d), n = Object.keys(o.days).length;
+  o.am = {from:Date.now(), done:''};
   if (!await ask(t('restoreAsk'), t('restoreSub', n), t('restoreOk'))) return;
   change(t('restored'), () => { S = o; hcache.clear(); });
   applyLang(); fillPrefs(); reschedule();
@@ -1419,8 +1451,8 @@ $('#shclose').addEventListener('click', closeSheet);
 $('#scrim').addEventListener('click', () => { closeSheet(); closeMenu(); });
 $('#tundo').addEventListener('click', () => { $('#toast').hidden = true; undo(); });
 window.addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); else stopCompass(); });
-(function tick(){ setTimeout(() => { if (!document.hidden && view === 'today') render(); tick(); }, 60000 - Date.now() % 60000 + 200); })();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!NATIVE) autoMiss(); render(); } else stopCompass(); });
+(function tick(){ setTimeout(() => { if (!document.hidden) { autoMiss(); if (view === 'today') render(); } tick(); }, 60000 - Date.now() % 60000 + 200); })();
 
 $('#frange').addEventListener('change', rangePreview);
 $('#frange').addEventListener('submit', e => {
@@ -1453,6 +1485,7 @@ $('#v-prefs').addEventListener('change', e => {
   else if (id === 'digits') { s.digits = el.value; save(); fillPrefs(); }
   else if (id === 'clock') s.clock = el.value;
   else if (id === 'jumuah') s.jumuah = el.checked;
+  else if (id === 'automiss') { s.autoMiss = el.checked; if (el.checked) S.am = {from:Date.now(), done:''}; }
   else if (id === 'tdef') s.tarawih = +el.value;
   else if (id === 'tt-use') s.ttUse = el.checked;
   else if (id.startsWith('sn-')) s.sunan[id.slice(3)] = el.checked ? 1 : 0;
@@ -1568,6 +1601,7 @@ async function nativeBoot(){
     } else if ((+S.ts || 0) > (+best.d.ts || 0)) flushFile();
   } else if (S.ts) flushFile();
   await pullWidget();
+  autoMiss();
   const App = plug('App');
   App.addListener('backButton', () => {
     if (!$('#menu').hidden) return closeMenu();
@@ -1577,7 +1611,7 @@ async function nativeBoot(){
     App.minimizeApp().catch(() => {});
   });
   App.addListener('pause', () => { if (fileTimer) flushFile(); stopCompass(); });
-  App.addListener('resume', async () => { await pullWidget(); render(); reschedule(); });
+  App.addListener('resume', async () => { await pullWidget(); autoMiss(); render(); reschedule(); });
   await notifBoot();
 }
 async function nativeGeo(){
@@ -1793,6 +1827,7 @@ applyLang();
 { const tk = todayKey(); $('#rto').value = tk; $('#rto').max = tk; $('#rfrom').max = tk; }
 $('#nostore').hidden = storeOK;
 route();
+if (!NATIVE) autoMiss();
 try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
 nativeBoot();
 if (!NATIVE && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }

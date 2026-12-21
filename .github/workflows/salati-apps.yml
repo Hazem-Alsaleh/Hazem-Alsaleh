@@ -1,4 +1,5 @@
-# Builds the Salati app for Android and iOS whenever salati/ changes.
+# Tests the Salati app, then builds it for Android and iOS, whenever salati/ changes.
+# Tests:   lint and the full test suite (salati/tests); both builds wait for them to pass.
 # Android: always a debug APK to install and test; a signed release bundle (.aab) for Google Play
 #          when the four SALATI_* secrets below are set in the repository settings.
 # iOS:     a simulator build that proves the project compiles with Xcode 26. Signing and the
@@ -18,7 +19,30 @@ defaults:
     working-directory: salati
 
 jobs:
+  # Lint and the whole test suite (unit tests + browser tests in Chromium). The app builds below only
+  # run when this passes, so a broken change never produces an APK or a release bundle.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: salati/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: salati-test-output
+          path: salati/tests/out/
+          if-no-files-found: ignore
+
   android:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -78,6 +102,7 @@ jobs:
           if-no-files-found: error
 
   ios:
+    needs: test
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5

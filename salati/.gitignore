@@ -3,3 +3,4 @@ node_modules/
 *.jks
 keystore.properties
 web/vendor/
+tests/out/

@@ -5,6 +5,8 @@
   "description": "Prayer, sunnah and fasting tracker with make-up (qada) counter. Web app + Capacitor shell for iOS and Android.",
   "scripts": {
     "serve": "python3 -m http.server 8000 --directory web",
+    "test": "node tests/run.js",
+    "lint": "eslint .",
     "sync": "cap sync",
     "assets": "capacitor-assets generate --ios --android --iconBackgroundColor '#0d5258' --iconBackgroundColorDark '#0a3236' --splashBackgroundColor '#0d5258' --splashBackgroundColorDark '#0a3236'",
     "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",
@@ -25,9 +27,15 @@
   "devDependencies": {
     "@capacitor/assets": "4.0.0",
     "@capacitor/cli": "8.6.3",
+    "@eslint/js": "10.0.1",
     "@fontsource/ibm-plex-sans-arabic": "5.3.1",
     "@tesseract.js-data/eng": "1.0.0",
+    "adhan": "4.4.6",
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
     "pdfjs-dist": "6.5.438",
+    "playwright": "1.63.0",
     "tesseract.js": "7.0.0",
     "tesseract.js-core": "7.0.0"
   }

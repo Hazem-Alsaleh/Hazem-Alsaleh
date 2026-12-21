@@ -372,7 +372,7 @@ function change(msg, fn){
   fn();
   if (JSON.stringify(S) === snap) { render(); return; }
   hist.push(snap);
-  if (hist.length > 50) hist.shift();
+  if (hist.length > 20) hist.shift();
   save(); render(); widgetSoon();
   if (msg) toast(msg, true);
   const N = S.set.ntf;
@@ -751,10 +751,10 @@ function renderMonth(){
     if (!fut) { days++; for (const p of PR) c[Dd.p?.[p.id] || 'none']++; sun += Object.keys(Dd.s || {}).length + (Dd.t ? 1 : 0); if (FASTED.has(Dd.f)) fasts++; if (Dd.f === 'missed') fmiss++; }
     const cls = ['cell', k === tk && 'today', !fut && kept(k) && 'full', FASTED.has(Dd.f) && 'fast', Dd.f === 'missed' && 'fmiss'].filter(Boolean).join(' ');
     const rec = PR.filter(p => Dd.p?.[p.id]).length;
-    html += `<button type="button" class="${cls}" data-act="go" data-k="${k}" ${fut ? 'disabled' : ''} aria-label="${t('dayAria', longDate(k), num(rec), num(5))}"><b>${num(d)}</b>${h ? (h.d === 1 ? `<small class="hm">${HMS[h.m-1]}</small>` : `<small>${num(h.d)}</small>`) : ''}<span class="dots">${PR.map(p => { const st = Dd.p?.[p.id]; return st ? `<i style="--c:${ST[st].c}"></i>` : '<i class="e"></i>'; }).join('')}</span></button>`;
+    html += `<button type="button" class="${cls}" data-act="go" data-k="${k}" ${fut ? 'disabled' : ''} aria-label="${t('dayAria', longDate(k) + (h ? ' · ' + hijriLabel(h) : ''), num(rec), num(5))}"><b>${num(d)}</b>${h ? (h.d === 1 ? `<small class="hm" aria-hidden="true">${HMS[h.m-1]}</small>` : `<small aria-hidden="true">${num(h.d)}</small>`) : ''}<span class="dots">${PR.map(p => { const st = Dd.p?.[p.id]; return st ? `<i style="--c:${ST[st].c}"></i>` : '<i class="e"></i>'; }).join('')}</span></button>`;
   }
   $('#cal').innerHTML = html;
-  $('#ckey').innerHTML = Object.entries(ST).map(([id, s]) => `<span><i style="--c:${s.c}"></i>${s.n}</span>`).join('') + `<span><i style="--c:var(--fastb);border-radius:2px"></i>${t('fastKey')}</span>`;
+  $('#ckey').innerHTML = Object.values(ST).map(s => `<span><i style="--c:${s.c}"></i>${s.n}</span>`).join('') + `<span><i style="--c:var(--fastb);border-radius:2px"></i>${t('fastKey')}</span>`;
   const tot = days * 5, st = streaks(), prayed = c.jamaah + c.ontime + c.late, base = tot - c.excused;
   $('#mfigs').innerHTML = `<div><b>${num(st.c)}</b><small>${t('streakNow')}</small></div><div><b>${num(st.best)}</b><small>${t('streakBest')}</small></div><div><b>${base > 0 ? t('pct', num(Math.round(100*prayed/base))) : '—'}</b><small>${t('monthPerf')}</small></div>`;
   $('#mdays').textContent = days ? t('daysOf', num(days), num(n)) : '';
@@ -1552,8 +1552,15 @@ $('#copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(backup()); toast(t('copied'), false); }
   catch (e) { $('#impt').value = backup(); $('#impt').select(); toast(t('copyFail'), false); }
 });
-$('#impf').addEventListener('change', async e => { const f = e.target.files?.[0]; if (f) { await restore(await f.text()); e.target.value = ''; } });
-$('#impb').addEventListener('click', () => { const v = $('#impt').value.trim(); if (v) restore(v); else toast(t('pasteFirst'), false); });
+const MAX_BACKUP = 20 * 1048576;
+$('#impf').addEventListener('change', async e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  e.target.value = '';
+  if (f.size > MAX_BACKUP) return toast(t('badBackup'), false);
+  await restore(await f.text());
+});
+$('#impb').addEventListener('click', () => { const v = $('#impt').value.trim(); if (v.length > MAX_BACKUP) toast(t('badBackup'), false); else if (v) restore(v); else toast(t('pasteFirst'), false); });
 $('#wipe').addEventListener('click', async () => {
   if (!await ask(t('wipeAsk'), t('wipeSub'), t('wipeOk'), true)) return;
   change(t('wiped'), () => { const set = S.set, tt = S.tt; S = blank(); S.set = set; S.tt = tt; });

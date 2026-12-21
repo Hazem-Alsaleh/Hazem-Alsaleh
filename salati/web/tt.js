@@ -45,6 +45,8 @@ const TIME_RE = /(^|[^\d:])(\d{1,2})[:.](\d{2})(?!\d)(\s*(?:a\.?m\.?|p\.?m\.?|ص
 const LOOSE_TIME_RE = /(^|[^\d])(\d{1,2})[,;:.'’](\d{2})(?!\d)/g;
 const BARE_TIME_RE = /(^|[^\d])([01]?\d|2[0-3])([0-5]\d)(?!\d)/g;
 const DATE_RE = /(^|[^\d])(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})([./-])(\d{1,2})\6(\d{4}|\d{2}))(?![\d:])/g;
+// "1/12": a day and month with no year (the year is filled in by analyze)
+const SHORT_DATE_RE = /(^|[^\d/:.])(\d{1,2})\/(\d{1,2})(?![\d/:.])/g;
 
 // Finds clock times; blanks them out in the returned text (same length, so positions keep).
 function grab(str, re){
@@ -70,6 +72,10 @@ function parseLine(raw){
     else dates.push({y:y2.length === 2 ? 2000 + +y2 : +y2, a:+a, b:+b});
     return pre + ' ';
   });
+  // Only one such date per row: two (a Gregorian and a Hijri column) cannot be told apart.
+  // The digits stay in the text, so the day still counts as a day number of the row.
+  const sd = [...s.matchAll(SHORT_DATE_RE)].map(x => ({y:0, a:+x[2], b:+x[3], short:true})).filter(d => d.a >= 1 && d.b >= 1 && d.a <= 31 && d.b <= 31 && Math.min(d.a, d.b) <= 12);
+  if (sd.length === 1 && !dates.length) dates.push(sd[0]);
   let month = -1, monthDay = 0;
   const mm = s.match(MONTH_RE);
   if (mm) {
@@ -241,14 +247,29 @@ function analyze(lines, opt){
   let start = null;
   const r0 = rows[0];
   const year = yearHint || opt.year || new Date().getFullYear();
+  // A table that names no year: with opt.today, take the year that puts the date nearest today
+  // (a December table read on 2 January, or a January table read in late December).
+  const yearOf = (m, d) => {
+    const t = !yearHint && /^\d{4}-\d{2}-\d{2}$/.test(opt.today || '') ? Date.parse(opt.today) : NaN;
+    if (!isFinite(t)) return year;
+    return [year - 1, year, year + 1].reduce((b, y) => Math.abs(Date.UTC(y, m - 1, d) - t) < Math.abs(Date.UTC(b, m - 1, d) - t) ? y : b, year);
+  };
   const dmOrder = guessDM(rows);
+  // fill in the year of "d/m" dates, moving to the next year when the months wrap round
+  let sy = 0, pm = 0;
+  for (const r of rows) for (const d of r.dates) if (d.short) {
+    const m = dmOrder === 'dm' ? d.b : d.a;
+    if (!sy) sy = yearOf(m, dmOrder === 'dm' ? d.a : d.b); else if (m < pm - 6) sy++;
+    pm = m; d.y = sy;
+  }
   if (r0.dates.length) start = dateFrom(r0.dates[0], dmOrder);
-  else if (r0.dmDay) start = {y:year, m:r0.dmMonth, d:r0.dmDay};
-  else if (r0.month >= 0 && r0.monthDay) start = {y:year, m:r0.month + 1, d:r0.monthDay};
+  else if (r0.dmDay) start = {y:yearOf(r0.dmMonth, r0.dmDay), m:r0.dmMonth, d:r0.dmDay};
+  else if (r0.month >= 0 && r0.monthDay) start = {y:yearOf(r0.month + 1, r0.monthDay), m:r0.month + 1, d:r0.monthDay};
   if (!start) {
     let mon = -1;
     for (const p of parsed.slice(0, Math.max(firstAt + 1, 1))) if (mon < 0 && p.month >= 0) mon = p.month;
-    if (mon >= 0) start = {y:year, m:mon + 1, d:r0.ints.length ? Math.min(...r0.ints) : 1};
+    const d = r0.ints.length ? Math.min(...r0.ints) : 1;
+    if (mon >= 0) start = {y:yearOf(mon + 1, d), m:mon + 1, d};
   }
   return {
     rows: rows.map((r, i) => ({raw:r.raw, ints:r.dmDay ? [r.dmDay] : r.ints, dates:r.dates.map(d => dateFrom(d, dmOrder)).filter(Boolean), month:r.month, monthDay:r.monthDay || r.dmDay || 0, cols:grid[i]})),

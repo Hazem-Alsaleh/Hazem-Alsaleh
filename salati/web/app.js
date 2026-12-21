@@ -1151,7 +1151,7 @@ function ttDefaultStart(){
   return d.getDate() > 20 ? keyOf(new Date(d.getFullYear(), d.getMonth() + 1, 1, 12)) : keyOf(new Date(d.getFullYear(), d.getMonth(), 1, 12));
 }
 function ttAnalyze(lines){
-  const opt = {year:new Date().getFullYear(), ref:minsOf(calcTimes(todayKey())) || undefined};
+  const opt = {year:new Date().getFullYear(), today:todayKey(), ref:minsOf(calcTimes(todayKey())) || undefined};
   let a = TT.analyze(lines, opt);
   if (a.rows.length && a.start && calcTimes(a.start)) {
     const mid = minsOf(calcTimes(addDays(a.start, 14)));

@@ -1433,9 +1433,18 @@ $('#v-today').addEventListener('touchend', e => {
   tx = null;
   if (Math.abs(dx) > 70 && Math.abs(dy) < 45) moveDay((dx < 0) === (D.dir === 'rtl') ? -1 : 1);
 }, {passive:true});
+// Tab stays inside an open dialog (the menu or a sheet), as aria-modal promises.
+function trapTab(e, box){
+  const f = [...box.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.getClientRects().length);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1], at = document.activeElement;
+  if (!box.contains(at)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+}
 document.addEventListener('keydown', e => {
-  if (!$('#menu').hidden) { if (e.key === 'Escape') closeMenu(); return; }
-  if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+  if (!$('#menu').hidden) { if (e.key === 'Escape') closeMenu(); else if (e.key === 'Tab') trapTab(e, $('#menu')); return; }
+  if (!$('#sheet').hidden) { if (e.key === 'Escape') closeSheet(); else if (e.key === 'Tab') trapTab(e, $('#sheet')); return; }
   if (view !== 'today' || e.target.closest('input,select,textarea')) return;
   const back = D.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft', fwd = D.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
   if (e.key === back) moveDay(-1); else if (e.key === fwd) moveDay(1);

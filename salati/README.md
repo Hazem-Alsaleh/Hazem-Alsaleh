@@ -50,6 +50,8 @@
 | شعار «ثبات» | رسم SVG مضمّن في أول `web/index.html`، من حروف خط Reem Kufi بوزن 700 (رخصة SIL Open Font License 1.1)، والنقاط بلون الشمس الذهبي. الواجهة العربية تعرض «ثبات»، والإنجليزية «ثبات Thabat» |
 | `web/capacitor.js` | جسر Capacitor، نسخة من `@capacitor/core` (يُحدَّث معه) |
 | `android/`، `ios/` | مشروعا أندرويد وآيفون الأصليان |
+| `tests/`، `eslint.config.mjs` | الاختبارات الآلية وفحص الشيفرة؛ انظر «الاختبارات» |
+| `docs/` | التوثيق التقني وسجل التغييرات وتقرير المراجعة |
 | `resources/` | مصدر الأيقونة وشاشة البداية؛ `npm run assets` يولّد منها كل المقاسات |
 | `capacitor.config.json` | معرّف التطبيق `com.hazemalsaleh.salati` والاسم وإعدادات الإضافات |
 
@@ -74,7 +76,19 @@ npm run android:release   # AAB لـ Google Play: android/app/build/outputs/bund
 
 **آيفون**: `npx cap open ios` ثم في Xcode اختر فريقك (Signing & Capabilities) للهدفين `App` و`SalatiWidgetExtension`، ثم Product ← Archive ← Distribute App. يتشارك التطبيق والأداة البيانات عبر App Group باسم `group.com.hazemalsaleh.salati`؛ يُنشئه Xcode تلقائياً مع التوقيع التلقائي، أو أنشئه في حساب المطوّر وفعّله للمعرّفين `com.hazemalsaleh.salati` و`com.hazemalsaleh.salati.widget`.
 
-**GitHub Actions**: الملف `.github/workflows/salati-apps.yml` يبني APK للتجربة ويتأكد أن مشروع آيفون يُبنى مع كل تعديل في `salati/`. تجد الملفات في صفحة كل تشغيل تحت Artifacts.
+**GitHub Actions**: الملف `.github/workflows/salati-apps.yml` يشغّل الفحص والاختبارات أولاً، ثم يبني APK للتجربة ويتأكد أن مشروع آيفون يُبنى، مع كل تعديل في `salati/`. تجد الملفات في صفحة كل تشغيل تحت Artifacts.
+
+## الاختبارات
+
+```sh
+npm run lint          # فحص الشيفرة (ESLint)
+npm test              # كل الاختبارات: وحدات واختبارات في المتصفح (Playwright وChromium)
+npm test -- logging   # الملفات التي في اسمها الكلمة فقط؛ VERBOSE=1 يعرض كل المخرجات
+```
+
+تتحقق الاختبارات من أوقات الصلاة مقارنةً بمكتبة adhan، والقبلة، وقراءة جدول المسجد، والتسجيل والقضاء والتراجع، والنسخ الاحتياطي، ورمضان، والعمل بلا إنترنت، وإمكانية الوصول (axe) بالعربية والإنجليزية في الوضعين الفاتح والداكن، ومقاسات الشاشات، وجسر التطبيق والأداة (بمحاكاة). أما التنبيهات والأداة والبوصلة على هاتف حقيقي فتُجرَّب يدوياً.
+
+التوثيق التقني (بالنرويجية): `docs/TECHNICAL.md`، وسجل التغييرات `docs/CHANGELOG.md`، وتقرير المراجعة `docs/AUDIT-2026-12.md`.
 
 ### توقيع نسخة Google Play
 
@@ -110,6 +124,7 @@ keytool -genkeypair -v -keystore salati-upload.jks -alias salati -keyalg RSA -ke
 - [ ] نموذج «أمان البيانات» في Google Play و«خصوصية التطبيق» في App Store: لا جمع لأي بيانات.
 - [ ] Google Play: تصريح «المنبّهات الدقيقة» (SCHEDULE_EXACT_ALARM) بأن التطبيق تقويم/منبّه لأوقات الصلاة.
 - [ ] رفع النصوص ولقطات الشاشة من `store/` (جاهزة)، وملء ما بقي فيها: رابط سياسة الخصوصية وبريد الدعم وحقوق النشر.
+- [ ] `npm run lint` و`npm test` ناجحان، ورقم `V` في `web/sw.js` مرفوع إن تغيّر شيء في `web/`.
 - [ ] تجربة التنبيهات على هاتف حقيقي (أندرويد وآيفون).
 - [ ] تجربة الأداة على الشاشة الرئيسية وشاشة القفل، والبوصلة مقابل اتجاه معروف، على هاتفين حقيقيين.
 - [ ] تجربة استيراد جدول مسجدك الفعلي (صورة وPDF).

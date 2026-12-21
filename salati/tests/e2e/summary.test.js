@@ -42,6 +42,11 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
     const open = await p.isVisible('#menu'), inMenu = await p.evaluate(() => !!document.activeElement.closest('#menu'));
     console.log(' menu open', open, 'focus', await p.evaluate(() => document.activeElement.textContent));
     check(open && inMenu, loc + ' menu opens with focus inside it');
+    // Tab and Shift+Tab never leave the open menu
+    let inside = true;
+    for (let i = 0; i < 30; i++) { await p.keyboard.press('Tab'); inside = inside && await p.evaluate(() => !!document.activeElement.closest('#menu')); }
+    for (let i = 0; i < 5; i++) { await p.keyboard.press('Shift+Tab'); inside = inside && await p.evaluate(() => !!document.activeElement.closest('#menu')); }
+    check(inside, loc + ' Tab keeps focus inside the open menu');
     await p.keyboard.press('Escape'); await p.waitForTimeout(100);
     const esc = [await p.isHidden('#menu'), await p.isHidden('#scrim'), await p.evaluate(() => document.activeElement.className)];
     console.log(' esc closes', ...esc);

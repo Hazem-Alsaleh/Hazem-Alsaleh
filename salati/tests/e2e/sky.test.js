@@ -17,7 +17,9 @@ const cases = [
     await p.clock.setFixedTime(new Date(iso));
     await p.goto(BASE + 'index.html#prefs'); await p.waitForTimeout(300);
     await pickPlace(p, loc === 'ar' ? 'دمشق' : 'Damascus'); await p.waitForTimeout(200);
-    await p.goto(BASE + 'index.html#today'); await p.waitForTimeout(1500);
+    await p.goto(BASE + 'index.html#today'); await p.waitForTimeout(400);
+    await p.waitForFunction(() => window.SalatiSky.info().clouds === 4, null, {timeout: 10000}).catch(() => {});
+    await p.waitForTimeout(300);
     const info = await p.evaluate(() => ({
       bg: document.querySelector('#v-today .band').style.background.slice(0, 90),
       sun: !!document.querySelector('#arc .sun'), moon: document.querySelector('#arc .moon')?.getAttribute('aria-label') || '-',
@@ -29,6 +31,22 @@ const cases = [
     ok(info.bg.length > 0 && !/^0x|x0$/.test(info.canvas), `${name}: the sky is painted (${info.canvas})`);
     if (name === 'day' || name === 'sunset') ok(info.sun, `${name}: the sun is on the arc`);
     if (name === 'night') ok(!info.sun, 'night: no sun on the arc');
+    // the sun is drawn in front of the prayer circles, so it is seen at sunrise and sunset
+    const fx = await p.evaluate(() => {
+      const s = window.SalatiSky.info(), c = document.getElementById('skyfx'), r = c.getBoundingClientRect();
+      const mg = [...document.querySelectorAll('#arc .mk > circle')].map(e => e.getBoundingClientRect()), out = {s, ready:s.clouds};
+      if (s.sun) {
+        const k = c.width/r.width, d = c.getContext('2d').getImageData(Math.round(s.sun.x*k), Math.round(s.sun.y*k), 1, 1).data;
+        out.bloom = d[3];
+        const near = mg.map(b => Math.hypot(b.x + b.width/2 - r.x - s.sun.x, b.y + b.height/2 - r.y - s.sun.y));
+        out.nearest = Math.round(Math.min(...near));
+      }
+      return out;
+    });
+    ok(fx.ready === 4, `${name}: all four clouds are made`);
+    if (name === 'sunset') ok(fx.bloom > 150 && fx.nearest < 10, `sunset: the sun shines in front of the Maghrib circle (bloom ${fx.bloom}, ${fx.nearest}px off)`);
+    if (name === 'day') ok(fx.bloom > 150, `day: the sun's bloom is drawn (${fx.bloom})`);
+    if (name === 'fullmoon') ok(!!fx.s.moon && fx.s.moon.y < fx.s.hz, 'fullmoon: the moon is drawn above the horizon');
     ok(!!info.icon && /[0-9٠-٩]/.test(info.hijri), `${name}: moon phase icon and Hijri date shown`);
     const box = await p.locator('#v-today .band').boundingBox();
     await p.screenshot({ path: `sky-${name}.png`, clip: box });

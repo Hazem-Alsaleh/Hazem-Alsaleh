@@ -59,6 +59,19 @@ android/, ios/   Capacitor-prosjektene og widgetene
 - Appen skriver et sammendrag med `SalatiWidget.update`. På Android havner det i SharedPreferences, på iOS i UserDefaults i App Group-en.
 - Trykk i widgeten logges der, og appen henter dem med `takeLog` når den åpnes.
 
+**Himmelen** (`web/sky.js`). Himmelen i toppen av I dag tegnes på to lerret.
+- `#sky` ligger bak dagbuen. Den har himmelfarge etter solhøyden, stjerner og Melkeveien om natten, glød ved horisonten, solen, månen med riktig fase, skyer som driver, og åser foran det som har gått ned.
+- `#skyfx` ligger foran bønnesirklene og blandes inn med `screen`. Der tegnes solens lysglans, slik at solen ved soloppgang og Maghrib synes gjennom sirkelen.
+- Bønnesirklene som ikke er logget er gjennomsiktige. Den stiplede banen og horisontlinjen stopper ved dem.
+- Skyene og månen lages på enheten når siden åpnes, uten bildefiler:
+  - Hver sky lages av støy (Perlin) og runde klumper. Den har fem gråtonemasker: form og lys ovenfra, fra høyre, fra venstre og nedenfra.
+  - Maskene fargelegges etter solhøyden og blandes etter hvor solen står.
+  - Månen tegnes med kratere og hav og belyses fra solens retning. Den mørke delen gir litt jordskinn.
+- Alt bak skyene tegnes bare når solen eller månen flytter seg, og kopieres for hvert bilde. Hver gang tegnes bare skyene, stjerneblinkingen og stjerneskudd, omtrent 20 bilder i sekundet.
+- Tegningen stopper når himmelen er ute av syne eller appen ligger i bakgrunnen.
+- Med «redusert bevegelse» står bildet stille.
+- `SalatiSky.info()` gir posisjonene til testene.
+
 **Service worker.** Cachen heter `salati-vN`. Appen hentes fra cachen først og oppdateres i bakgrunnen (stale-while-revalidate). OCR- og PDF-filene caches første gang de brukes.
 
 ## 3. Datamodell

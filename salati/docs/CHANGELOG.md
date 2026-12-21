@@ -2,6 +2,18 @@
 
 Versjonsnummeret i butikkene er fortsatt 1.0.0 (versionCode 1). Appen er ikke lagt ut offentlig ennå.
 
+## Desember 2026: ny himmel
+
+- **Ny himmel:** himmelen i toppen av I dag er tegnet på nytt for å se mer naturlig ut.
+  - Skyene har volum og skygge og lyses fra solens side. Ved soloppgang og solnedgang blir de rosa og oransje, og like etter solnedgang lyses de nedenfra.
+  - Solen har lysglans og en svak ring rundt seg.
+  - Månen har kratere og hav, viser riktig fase og vender den lyse siden mot solen.
+  - Om natten synes stjerner i ulike farger, Melkeveien og av og til et stjerneskudd.
+  - Åser i forgrunnen viser horisonten.
+- **Rettet:** solen ble skjult bak bønnesirklene ved soloppgang og solnedgang. Nå tegnes solens lys foran sirklene, og sirklene som ikke er logget er gjennomsiktige.
+- **Ytelse:** det som står stille tegnes bare én gang i minuttet. Med prosessoren strupet til ¼ fart var ingen bildeoppdatering over 50 ms.
+- Hurtigbufferen er hevet til `salati-v10`.
+
 ## Desember 2026: teknisk revisjon
 
 Hele revisjonen står i `docs/AUDIT-2026-12.md`.

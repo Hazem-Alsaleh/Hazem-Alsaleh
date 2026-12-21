@@ -592,38 +592,29 @@ function moonIcon(ph){
   return `<svg class="mph" viewBox="-11 -11 22 22" role="img" aria-label="${moonName(ph)}"><circle r="10"/><path d="${Sky.moonPath(10, ph)}"${flip ? ' transform="scale(-1 1)"' : ''}/></svg>`;
 }
 let skyNow = null;
+// Where the sun and the moon stand on the arc now. The sky canvas paints them; the arc only keeps a spot to
+// tap on the moon.
 function updateSky(){
   if (!Sky) return null;
-  const T = skyTimes(todayKey()), now = nowHours(curTz()), sh = sunHeight(T, now), f = sunFrac(T, now);
-  skyNow = {T, now, e:sh.e, moon:Sky.moon(Date.now())};
-  Sky.set({e:sh.e, morning:sh.morning, sx:f == null ? null : arcX(f)});
-  return skyNow;
-}
-const SUNC = [[0, [255, 213, 106]], [.45, [255, 190, 88]], [1, [255, 140, 72]]];
-function sunColour(low){
-  let i = 0; while (i < SUNC.length - 2 && low > SUNC[i + 1][0]) i++;
-  const [a, ca] = SUNC[i], [b, cb] = SUNC[i + 1], f = clamp((low - a)/(b - a), 0, 1);
-  return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v)*f)).join(',')})`;
-}
-function skyMarks(sk){
-  let out = '';
-  const f = sunFrac(sk.T, sk.now);
-  if (f != null) {
-    const x = arcX(f), y = arcY(f), low = clamp((y - 50)/68, 0, 1), o = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-    const rays = Array.from({length:8}, (_, i) => { const a = i*Math.PI/4, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(x + 12.5*c).toFixed(1)}" y1="${(y + 12.5*s).toFixed(1)}" x2="${(x + 17*c).toFixed(1)}" y2="${(y + 17*s).toFixed(1)}"/>`; }).join('');
-    out += `<g class="sun"><circle class="sglow" cx="${x}" cy="${y}" r="26" style="transform-origin:${o}"/>`
-      + `<g clip-path="url(#up)">${low < .8 ? `<g class="rays" style="transform-origin:${o};opacity:${(1 - low/.8).toFixed(2)}">${rays}</g>` : ''}<circle class="sunc" cx="${x}" cy="${y}" r="8.5" style="fill:${sunColour(low)}"/></g></g>`;
-  }
-  const m = sk.moon, noon = isFinite(sk.T.dhuhr) ? sk.T.dhuhr : 12, ms = domeSpot(sk.now - (noon + m.ph*24), 24.84);
+  const T = skyTimes(todayKey()), now = nowHours(curTz()), sh = sunHeight(T, now), f = sunFrac(T, now), m = Sky.moon(Date.now());
+  const sun = f == null ? null : {x:arcX(f), y:arcY(f)};
+  const noon = isFinite(T.dhuhr) ? T.dhuhr : 12, ms = domeSpot(now - (noon + m.ph*24), 24.84);
+  let mo = null;
   if (ms.up && m.lit > .015) {
     // the lit side faces the sun: where it is on the arc, or below the horizon on the dome at night
-    const sp = f != null ? {x:arcX(f), y:arcY(f)} : domeSpot(sk.now - noon, 24), ang = Math.atan2(sp.y - ms.y, sp.x - ms.x)*180/Math.PI;
-    const night = clamp(-sk.e/.4 + .35, .45, 1), x = ms.x.toFixed(1), y = ms.y.toFixed(1);
-    out += `<g class="moon" data-act="moon" role="button" tabindex="0" aria-label="${moonText(m)}">`
-      + `<circle class="mglow" cx="${x}" cy="${y}" r="24" style="transform-origin:${x}px ${y}px;fill-opacity:${((.25 + .75*m.lit)*night*night).toFixed(2)}"/>`
-      + `<circle cx="${x}" cy="${y}" r="20" fill="transparent"/>`
-      + `<g clip-path="url(#up)" style="opacity:${night.toFixed(2)}"><g transform="translate(${x} ${y}) rotate(${ang.toFixed(1)})"><circle class="mdk" r="10"/><path class="mlit" d="${Sky.moonPath(10, m.ph)}"/></g></g></g>`;
+    const sp = sun || domeSpot(now - noon, 24);
+    mo = {x:ms.x, y:ms.y, lit:m.lit, ph:m.ph, ang:Math.atan2(sp.y - ms.y, sp.x - ms.x)*180/Math.PI, vis:clamp(-sh.e/.4 + .35, .45, 1)};
   }
+  skyNow = {T, now, e:sh.e, moon:m, sun, mo};
+  Sky.set({e:sh.e, morning:sh.morning, sun, moon:mo});
+  return skyNow;
+}
+// The sun and the moon themselves are painted on the sky canvas; the arc keeps an empty spot for the sun and a
+// button on the moon that tells its phase.
+function skyMarks(sk){
+  let out = '';
+  if (sk.sun) out += `<g class="sun" aria-hidden="true"><circle cx="${sk.sun.x.toFixed(1)}" cy="${sk.sun.y.toFixed(1)}" r="9"/></g>`;
+  if (sk.mo) out += `<g class="moon" data-act="moon" role="button" tabindex="0" aria-label="${moonText(sk.moon)}"><circle cx="${sk.mo.x.toFixed(1)}" cy="${sk.mo.y.toFixed(1)}" r="20"/></g>`;
   return out;
 }
 function drawArc(T, P, isToday){
@@ -639,14 +630,15 @@ function drawArc(T, P, isToday){
   const marks = PR.map(p => {
     const f = FR[p.id], x = arcX(f), y = arcY(f), st = P[p.id];
     return `<g class="mk" data-act="sheet" data-p="${p.id}" role="button" tabindex="0" aria-label="${pname(p.id, cur)}: ${st ? ST[st].n : t('notLogged')}">
-      <circle cx="${x}" cy="${y}" r="16" style="fill:${st ? ST[st].c : 'var(--band)'};stroke:${st ? 'var(--bg)' : 'rgba(255,255,255,.8)'}"/>
+      <circle cx="${x}" cy="${y}" r="16" style="fill:${st ? ST[st].c : 'rgba(8,24,48,.22)'};stroke:${st ? 'var(--bg)' : 'rgba(255,255,255,.85)'}"/>
       ${st ? `<g transform="translate(${x - 10} ${y - 10}) scale(.84)">${svgI(st).replace('class="si"', 'class="si" width="24" height="24"')}</g>` : ''}
       <text x="${x}" y="${y + 36}">${pname(p.id, cur)}</text></g>`;
   }).join('');
+  // the dotted path and the horizon stop at the prayers' circles, which are see-through
+  const holes = PR.map(p => `<circle cx="${arcX(FR[p.id])}" cy="${arcY(FR[p.id])}" r="17"/>`).join('');
   $('#arc').innerHTML = `<defs><radialGradient id="sg"><stop offset="0" stop-color="#ffd76a" stop-opacity=".6"/><stop offset=".45" stop-color="#ffc25a" stop-opacity=".22"/><stop offset="1" stop-color="#ffc25a" stop-opacity="0"/></radialGradient>`
-    + `<radialGradient id="mg"><stop offset="0" stop-color="#fff6dc" stop-opacity=".5"/><stop offset=".5" stop-color="#fff6dc" stop-opacity=".12"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>`
-    + `<clipPath id="up"><rect x="-40" y="-80" width="480" height="198"/></clipPath></defs>`
-    + `<path class="hz" d="M8 118H392"/><path class="ap" d="${path}"/>${sunM}${marks}`;
+    + `<mask id="am" maskUnits="userSpaceOnUse" x="-40" y="-80" width="480" height="300"><rect x="-40" y="-80" width="480" height="300" fill="#fff"/><g fill="#000">${holes}</g></mask></defs>`
+    + `<g mask="url(#am)"><path class="hz" d="M8 118H392"/><path class="ap" d="${path}"/></g>${sunM}${marks}`;
 }
 // Today, by the clock: which prayers' times have come, the one whose time is running now and how long it has
 // left (Fajr until sunrise, Dhuhr until Asr, Asr until Maghrib, Maghrib until Isha; Isha has no end shown),
@@ -1838,7 +1830,7 @@ if (inViewer) {
     if (smp && lim && lim.images) { smpImg = lim.images; photoMode(true); }
   }).catch(() => {});
 }
-if (Sky) Sky.mount($('#v-today .band'), $('#sky'), $('#arc'));
+if (Sky) Sky.mount($('#v-today .band'), $('#sky'), $('#arc'), $('#skyfx'));
 applyLang();
 { const tk = todayKey(); $('#rto').value = tk; $('#rto').max = tk; $('#rfrom').max = tk; }
 $('#nostore').hidden = storeOK;

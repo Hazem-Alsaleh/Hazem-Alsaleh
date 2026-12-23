@@ -14,7 +14,7 @@ Feltene merket **må fylles inn** kan ikke lages her: de krever din e-post, nett
 | Kategori | App Store: Livsstil (Lifestyle), sekundær: Oppslagsverk (Reference). Google Play: Livsstil (Lifestyle) |
 | Pris | Gratis, uten kjøp i appen |
 | Personvernerklæring (URL) | https://hazem-alsaleh.github.io/Hazem-Alsaleh/salati/web/privacy.html (GitHub Pages fra grenen `claude/elegant-shannon-wpydhb`; store bokstaver i stien må være med) |
-| Support-e-post / -URL | **Må fylles inn** (samme e-post som på personvernsiden) |
+| Support-e-post / -URL | support@alsalehinvest.com (samme som på personvernsiden) |
 | Copyright (App Store) | **Må fylles inn**, for eksempel `© 2026 <navnet ditt>` |
 | Enheter | iPhone (ikke iPad) og Android-telefoner |
 

@@ -159,7 +159,7 @@ prayer whose time has come to log it.
 - en: Prayer & fasting tracker: log prayers, fasts & qada, with prayer times & qibla.
 
 ### Full beskrivelse / Full description
-Samme tekst som App Store-beskrivelsen over (1833 / 2389 av 4000 tegn).
+Samme tekst som App Store-beskrivelsen over, men uten setningen om låseskjerm på iPhone (en: «On iPhone also on the lock screen.», ar: «وفي آيفون أداة لشاشة القفل أيضاً.»). En Google Play-side bør ikke snakke om iPhone. Godt under grensen på 4000 tegn.
 
 ### Svar i Play Console (App content)
 - **Data safety**: «No data collected» og «No data shared». Posisjonen behandles bare på telefonen og regnes derfor ikke som innsamlet.

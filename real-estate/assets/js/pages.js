@@ -46,8 +46,8 @@ window.onSiteReady(function () {
   if (page === "contact") {
     var offices = $("offices");
     var officeList = (C.offices || []).filter(function (o) { return o && o.name; });
-    /* uten kontorer skjules hele «مكاتبنا» */
-    if (!officeList.length && offices.closest("section")) offices.closest("section").hidden = true;
+    /* «مكاتبنا» er skjult til kontorene er kjent (serveren viser den på forhånd når det finnes kontorer, så siden ikke hopper) */
+    $("offices-section").hidden = !officeList.length;
     offices.innerHTML = officeList.map(function (o) {
       return '<div class="office"><h3>' + S.esc(o.name) + "</h3><ul>" +
         "<li>" + S.icon("pin") + "<span>" + S.esc(o.address) + "، " + S.esc(S.govName(o.gov)) + "</span></li>" +

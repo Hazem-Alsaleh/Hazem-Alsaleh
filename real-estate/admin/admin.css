@@ -149,9 +149,9 @@ table.data select { min-height: 36px; border: 1.5px solid var(--line); border-ra
 .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 0.75rem; }
 .thumb { position: relative; margin: 0; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; }
 .thumb img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-.thumb figcaption { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; padding: 0.35rem 0.45rem; font-size: 0.8rem; }
+.thumb figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem; padding: 0.35rem 0.45rem; font-size: 0.8rem; }
 .thumb .cover { color: var(--brand-text); font-weight: 700; }
-.thumb button { background: none; border: 0; cursor: pointer; color: var(--muted); padding: 0.25rem; border-radius: 6px; display: inline-grid; place-items: center; }
+.thumb button { background: none; border: 0; cursor: pointer; color: var(--muted); padding: 0.25rem; border-radius: 6px; display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; } /* WCAG 2.5.8: minst 24 × 24 px */
 .thumb button:hover { color: var(--ink); background: var(--card); }
 .thumb button.del:hover { color: var(--heart); }
 .thumb .tools { display: flex; gap: 0.1rem; }

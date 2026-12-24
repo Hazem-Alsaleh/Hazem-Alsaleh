@@ -169,7 +169,8 @@ window.onSiteReady(function () {
           '<div class="field" id="v-date-box"' + (viewings.length ? " hidden" : "") + '><label for="v-date">التاريخ المناسب</label><input id="v-date" name="date" type="date" min="' + today + '"></div>' +
           '<div class="field" id="v-time-box"' + (viewings.length ? " hidden" : "") + '><label for="v-time">الوقت</label><select id="v-time" name="time"><option value="">أي وقت</option><option>صباحاً</option><option>بعد الظهر</option><option>مساءً</option></select></div>' +
           '<div class="field span-2"><label for="v-msg">ملاحظات (اختياري)</label><textarea id="v-msg" name="msg" rows="3"></textarea></div>' +
-          '<div class="span-2"><button class="btn btn-accent btn-block" type="submit">أرسل طلب المعاينة</button></div>' +
+          '<div class="span-2"><button class="btn btn-accent btn-block" type="submit">أرسل طلب المعاينة</button>' +
+            '<p class="form-note mt-1">نستخدم بياناتك فقط لترتيب المعاينة معك.</p></div>' +
         "</form>" +
       "</div>" +
     "</section>";

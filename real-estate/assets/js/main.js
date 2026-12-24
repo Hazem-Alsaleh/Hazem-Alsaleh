@@ -117,7 +117,7 @@
   function thumb(name) {
     if (!name) return "";
     if (window.DEMO_IMG && window.DEMO_IMG(name)) return window.DEMO_IMG(name);
-    if (name.indexOf("/") === -1) return "assets/img/thumbs/" + name + ".jpg";
+    if (name.indexOf("/") === -1) return img(name); // medfølgende bilder har ingen egen liten versjon
     var m = name.match(/^uploads\/([a-f0-9]{24})\.(jpg|png|webp)$/);
     return m ? "uploads/" + m[1] + "-t.jpg" : name;
   }
@@ -182,13 +182,13 @@
     return (Date.now() - d.getTime()) / 864e5 < 8;
   }
   var CARD_MAX_IMAGES = 6;
-  function cardHTML(l, showDeal) {
+  function cardHTML(l, showDeal, eager) {
     var href = "property.html?id=" + encodeURIComponent(l.id);
     var ims = (l.images || []).slice(0, CARD_MAX_IMAGES);
     var badge = showDeal ? dealLabel(l.deal) : isNew(l) ? "جديد" : "";
     var slides = ims.map(function (im, k) {
       return '<a class="card-slide" href="' + href + '" tabindex="-1" aria-hidden="true">' +
-        '<img src="' + thumb(im) + '" data-full="' + img(im) + '" alt="" width="600" height="570"' + (k ? ' loading="lazy"' : ' loading="lazy"') + "></a>";
+        '<img src="' + thumb(im) + '" data-full="' + img(im) + '" alt="" width="600" height="570"' + (eager && !k ? "" : ' loading="lazy"') + "></a>";
     }).join("");
     var multi = ims.length > 1;
     return (
@@ -266,7 +266,7 @@
   }
   /* showDeal: vis «للبيع/للإيجار» på bildet bare når listen blander salg og leie */
   function renderCards(container, list, showDeal) {
-    container.innerHTML = list.map(function (l) { return cardHTML(l, !!showDeal); }).join("");
+    container.innerHTML = list.map(function (l, i) { return cardHTML(l, !!showDeal, i < 2); }).join("");
   }
   /* når det ikke finnes boliger ennå */
   function emptyListings(container, deal) {
@@ -401,7 +401,7 @@
         "</div>" +
       "</div></div>" +
       '<header class="site-header"><div class="container header-inner">' +
-        '<a class="brand" href="index.html" aria-label="' + esc(C.companyName) + ' — الصفحة الرئيسية">' + BRAND_MARK +
+        '<a class="brand" href="index.html" aria-label="' + esc(C.companyName) + (C.tagline ? " " + esc(C.tagline) : "") + ' — الصفحة الرئيسية">' + BRAND_MARK +
           '<span class="brand-text"><span class="brand-name">' + esc(C.companyName) + '</span><span class="brand-tag">' + esc(C.tagline) + "</span></span>" +
         "</a>" +
         '<nav class="main-nav" id="main-nav" aria-label="القائمة الرئيسية"><ul>' +

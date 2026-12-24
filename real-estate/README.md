@@ -271,7 +271,8 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
 - **Opplasting:**
   - Bare ekte JPG-, PNG- og WebP-bilder godtas (filtype og innhold sjekkes), og filnavnene er tilfeldige.
   - Bildene forminskes i nettleseren før opplasting, så GPS-posisjon og annen informasjon i bildefilen fjernes.
-- **Skjemaene på nettsiden:** skjult felt mot spam og maks 10 henvendelser per time per IP. Alt som besøkende skriver, escapes i panelet og i e-postene.
+- **Skjemaene på nettsiden:** skjult felt mot spam og maks 10 henvendelser per time per IP. Alt som besøkende skriver, escapes i panelet og i e-postene. Under hvert skjema står det hva opplysningene brukes til.
+- **Feilhåndtering:** en ødelagt informasjonskapsel gir ikke lenger serverfeil (500). Forespørselen behandles som om brukeren ikke er innlogget.
 - **Pakker:** `npm audit` fant ingen kjente sårbarheter.
 
 **Oppsett på egen server:** `DRIFT.md` viser steg for steg hvordan siden settes opp på en VPS med https, automatisk omstart og nattlig sikkerhetskopi. Ferdige filer ligger i `deploy/`.
@@ -291,8 +292,10 @@ Koden er gjennomgått for sårbarheter (tilgangskontroll, innlogging, CSRF, XSS,
 - `sitemap.xml` lister alle sider og publiserte boliger.
 - Boligkortene bruker små bilder (640 px), som laster omtrent fire ganger raskere på trege nett. Bilder som lastes opp i panelet, får automatisk en liten versjon.
 - Hver side får en `canonical`-adresse (når `SITE_URL` er satt), så søkemotorer ikke teller samme side to ganger.
+- Boliglisten er to egne sider for søkemotorer: «للبيع» (`properties.html?deal=sale`) og «للإيجار» (`properties.html?deal=rent`), med hver sin tittel og beskrivelse. Det er de samme adressene som i `sitemap.xml`. Lister med filtre (for eksempel én provins) peker til en av dem.
 - En bolig som ikke finnes eller ikke er publisert, gir statuskode 404. Siden forklarer det fortsatt for besøkende, men søkemotorer tar den ikke med.
-- Skript og stilark får et versjonsnummer i adressen (`?v=…`) som endres ved hver omstart av serveren. Etter en oppdatering henter alle nettlesere de nye filene med en gang.
+- Skript og stilark får et versjonsnummer i adressen (`?v=…`) som endres ved hver omstart av serveren. Etter en oppdatering henter alle nettlesere de nye filene med en gang. Fordi adressen endres, kan nettleseren beholde filene i et år mellom oppdateringene. Bilder og andre filer uten versjon beholdes i én time.
+- Plassen til toppmenyen holdes av før den vises, og de første boligbildene i resultatlisten lastes med en gang. Siden hopper derfor ikke mens den lastes.
 
 ## Miljøvariabler
 
@@ -359,6 +362,10 @@ Testene sjekker blant annet:
 - priser og provisjon: at de kan endres i panelet, at ugyldige tall avvises, og at et tomt felt skjuler prisen
 - bare lira: at en bolig aldri lagrer en valuta, at prisen vises i ل.س, og at priser lagret i dollar av en eldre versjon regnes om én gang
 - prisindeksen: at den krever innlogging, at ugyldige registreringer avvises, at prisen lagres i lira uten kurs, og at ingenting er offentlig
+- mellomlager: at skript og stilark med versjon beholdes i et år, og andre filer i én time
+- søkemotorer: egen kanonisk adresse og tittel for salgs- og leielisten
+- kontaktsiden: at «مكاتبنا» vises med en gang når det finnes kontorer
+- at en ødelagt informasjonskapsel ikke gir serverfeil
 
 ## Bilder
 

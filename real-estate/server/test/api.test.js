@@ -510,6 +510,11 @@ test("pages: 404 for unknown listings, canonical address and versioned files", a
   const missing = await fetch(base + "/property.html?id=99999");
   assert.strictEqual(missing.status, 404, "unknown listing gives 404 (the page still explains it)");
   assert.match(await missing.text(), /property\.js/);
+  const rentList = await (await fetch(base + "/properties.html?deal=rent&gov=damascus")).text();
+  assert.match(rentList, /<link rel="canonical" href="https:\/\/aqar\.example\/properties\.html\?deal=rent">/, "filtered lists point to the rent list in the sitemap");
+  assert.match(rentList, /<title>عقارات للإيجار في سوريا \| /);
+  const saleList = await (await fetch(base + "/properties.html")).text();
+  assert.match(saleList, /<link rel="canonical" href="https:\/\/aqar\.example\/properties\.html\?deal=sale">/);
   const home = await (await fetch(base + "/")).text();
   assert.match(home, /<link rel="canonical" href="https:\/\/aqar\.example\/">/);
   const panel = await fetch(base + "/admin/");
@@ -520,6 +525,29 @@ test("pages: 404 for unknown listings, canonical address and versioned files", a
   assert.match(panelHtml, /href="\.\.\/assets\/css\/style\.css\?v=[a-z0-9]+"/);
   const asset = await fetch(base + "/assets/js/main.js?v=abc");
   assert.strictEqual(asset.status, 200);
+  assert.match(asset.headers.get("cache-control"), /max-age=31536000.*immutable/, "versioned files are kept for a year");
+  const plain = await fetch(base + "/assets/js/main.js");
+  assert.strictEqual(plain.headers.get("cache-control"), "public, max-age=3600", "unversioned files only for an hour");
+  const panelJs = await fetch(base + "/admin/admin.js?v=abc");
+  assert.match(panelJs.headers.get("cache-control"), /immutable/);
+});
+
+test("contact page: «مكاتبنا» is shown at once when there are offices, hidden when there are none", async () => {
+  const st = app.locals.store;
+  const saved = st.read("settings", {});
+  assert.match(await (await fetch(base + "/contact.html")).text(), /id="offices-section" hidden/);
+  st.write("settings", Object.assign({}, saved, { offices: [{ name: "مكتب دمشق", gov: "damascus", address: "المزة" }] }));
+  const html = await (await fetch(base + "/contact.html")).text();
+  assert.match(html, /id="offices-section">/);
+  st.write("settings", saved);
+});
+
+test("a malformed cookie does not crash requests", async () => {
+  const bad = { Cookie: "aqar_admin=%E0%A4%A; other=%zz" };
+  const me = await fetch(base + "/api/admin/me", { headers: bad });
+  assert.strictEqual(me.status, 401);
+  const track = await fetch(base + "/api/public/track", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, bad), body: JSON.stringify({ listingId: 101, type: "view" }) });
+  assert.strictEqual(track.status, 204);
 });
 
 test("link previews escape listing data", async () => {

@@ -32,7 +32,9 @@ function parseCookies(header) {
   const out = {};
   (header || "").split(";").forEach((p) => {
     const i = p.indexOf("=");
-    if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim());
+    if (i <= 0) return;
+    const v = p.slice(i + 1).trim();
+    try { out[p.slice(0, i).trim()] = decodeURIComponent(v); } catch (e) { out[p.slice(0, i).trim()] = v; } // ugyldig %-koding: bruk råverdien
   });
   return out;
 }

@@ -421,7 +421,14 @@ function createApp(options) {
 
   /* ---------- statiske filer (bare nettsiden, aldri data/ eller server/) ---------- */
   const staticOpts = { index: false, dotfiles: "deny", maxAge: "1h" };
-  app.use("/assets", express.static(path.join(ROOT, "assets"), staticOpts));
+  /* Skript og stilark med ?v=<versjon> i adressen (se assetVersion under) endres aldri under samme adresse,
+     så nettleseren kan beholde dem i et år. Uten ?v (bilder o.l.) gjelder én time. */
+  const versioned = (dir, opts) => {
+    const long = express.static(dir, Object.assign({}, opts, { maxAge: "365d", immutable: true }));
+    const short = express.static(dir, opts);
+    return (req, res, next) => (req.query.v ? long : short)(req, res, next);
+  };
+  app.use("/assets", versioned(path.join(ROOT, "assets"), staticOpts));
   app.use("/uploads", express.static(uploadsDir, Object.assign({}, staticOpts, { maxAge: "30d" })));
   /* Versjon i adressen til skript og stilark: endres ved hver omstart (oppdatering), så nettleseren aldri
      blander nye sider med gamle filer fra mellomlageret */
@@ -435,7 +442,7 @@ function createApp(options) {
     res.type("html").send(html);
   });
   app.use("/admin", (req, res, next) => { res.setHeader("X-Robots-Tag", "noindex, nofollow"); next(); });
-  app.use("/admin", express.static(path.join(ROOT, "admin"), { index: "index.html", dotfiles: "deny" }));
+  app.use("/admin", versioned(path.join(ROOT, "admin"), { index: "index.html", dotfiles: "deny" }));
 
   /* Sidene sendes med firmanavn i tittelen og forhåndsvisning (Open Graph) for deling */
   function sendPage(req, res, page) {
@@ -447,7 +454,18 @@ function createApp(options) {
       if (l && l.status === "published") meta = listingMeta(l, s.companyName);
       else status = 404; // boligen finnes ikke (eller er ikke publisert): siden vises, men søkemotorer tar den ikke med
     }
-    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    /* salg og leie er to egne sider for søkemotorer (som i sitemap.xml); filtrerte varianter peker til dem */
+    if (page === "properties.html") {
+      const rent = req.query.deal === "rent";
+      meta.path = "properties.html?deal=" + (rent ? "rent" : "sale");
+      meta.title = (rent ? "عقارات للإيجار في سوريا" : "عقارات للبيع في سوريا") + " | " + String(s.companyName || "").trim();
+      meta.description = rent
+        ? "ابحث عن شقق وبيوت ومحلات ومكاتب للإيجار في كل المحافظات السورية، مع الصور والأسعار بالليرة السورية."
+        : "ابحث عن شقق وبيوت وفيلات وأراضٍ ومحلات للبيع في كل المحافظات السورية، مع الصور والأسعار بالليرة السورية.";
+    }
+    let html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    // «مكاتبنا» vises med en gang når det finnes kontorer (ellers ville siden hoppe når skriptet viser den)
+    if (page === "contact.html" && (s.offices || []).some((o) => o && o.name)) html = html.replace('id="offices-section" hidden', 'id="offices-section"');
     res.setHeader("Cache-Control", "no-cache");
     res.status(status).type("html").send(renderPage(html, meta, { companyName: s.companyName, siteUrl, version: assetVersion }));
   }

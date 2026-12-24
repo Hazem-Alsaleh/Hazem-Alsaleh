@@ -232,6 +232,9 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 
 /* ---------- topplinje og meny ---------- */
 #site-header, #site-footer { display: contents; }
+/* Toppen settes inn av main.js når dataene er hentet. Til da holdes plassen av (stripe 38 px + meny 78 px + kant),
+   så innholdet ikke hopper ned (CLS). */
+#site-header:empty { display: block; min-height: 117px; background: linear-gradient(var(--top-bg) 0 38px, var(--card) 38px); border-bottom: 1px solid var(--line); box-sizing: border-box; }
 .topbar { background: var(--top-bg); font-size: 0.84rem; color: var(--top-ink); }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 38px; flex-wrap: wrap; }
 .topbar-links { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
@@ -868,6 +871,7 @@ main p a:not([class]), main li a:not([class]), .form-aside a:not([class]) { text
 .agent-meta li { display: flex; gap: 0.45rem; align-items: center; }
 .toolbar { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; margin-bottom: 1.75rem; }
 .toolbar .field { min-width: 240px; }
+.agents-grid:empty { min-height: 278px; } /* plass til én rad med meglere mens dataene hentes (CLS) */
 .offices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0 2rem; border-top: 1px solid var(--ink); }
 .office { padding: 1.3rem 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.5rem; align-content: start; }
 .office h3 { font-family: var(--font-display); font-size: 1.2rem; }

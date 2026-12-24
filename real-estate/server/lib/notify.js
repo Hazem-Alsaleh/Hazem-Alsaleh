@@ -29,7 +29,7 @@ function locationOf(l) {
   return parts.filter((p, i) => parts.indexOf(p) === i).join("، ");
 }
 function priceOf(l) {
-  let a = l.currency === "SYP" ? fmtNum(l.price) + " ل.س" : "$" + fmtNum(l.price);
+  let a = fmtNum(l.price) + " ل.س";
   if (l.deal === "rent") a += l.rentPeriod === "year" ? " سنوياً" : " شهرياً";
   return a;
 }

@@ -88,14 +88,16 @@
     if (p === gName) return "مدينة " + gName;
     return p + "، " + gName;
   }
+  /* alle beløp på siden er i syriske lira (ل.س) */
+  function fmtSyp(n) { return fmtNum(n) + " ل.س"; }
   function priceHTML(l) {
-    var amount = l.currency === "SYP" ? fmtNum(l.price) + " ل.س" : "$" + fmtNum(l.price);
+    var amount = fmtSyp(l.price);
     var per = "";
     if (l.deal === "rent") per = '<span class="per">/ ' + (l.rentPeriod === "year" ? "سنوياً" : "شهرياً") + "</span>";
     return '<bdi class="amount">' + amount + "</bdi>" + per;
   }
   function priceText(l) {
-    var amount = l.currency === "SYP" ? fmtNum(l.price) + " ل.س" : "$" + fmtNum(l.price);
+    var amount = fmtSyp(l.price);
     if (l.deal === "rent") amount += " " + (l.rentPeriod === "year" ? "سنوياً" : "شهرياً");
     return amount;
   }
@@ -490,14 +492,14 @@
   }
 
   /* priser og provisjon fra innstillingene (panelet), med standardverdier; null = skjult */
-  var FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 };
+  var FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 150000, rentSetup: 150, rentMarketing: 3000, rentViewing: 1500, rentPhoto: 3500, rentManagement: 10 };
   var FEE_PCT = { saleCommission: 1, rentSetup: 1, rentManagement: 1 };
   function fees() { return Object.assign({}, FEE_DEFAULTS, (window.SITE_CONFIG && window.SITE_CONFIG.fees) || {}); }
   function fmtFee(key, v) {
     if (v === undefined) v = fees()[key];
     if (v == null) return "";
     var n = String(Math.round(Number(v) * 100) / 100);
-    return FEE_PCT[key] ? n + "%" : "$" + Number(n).toLocaleString("en-US");
+    return FEE_PCT[key] ? n + "%" : fmtSyp(Number(n));
   }
   /* fyller inn [data-fee] i sidene; skjuler [data-fee-wrap] når prisen ikke er satt */
   function fillFees(root) {
@@ -556,7 +558,7 @@
 
   window.SITE = {
     icon: icon, esc: esc, fmtNum: fmtNum, govById: govById, govName: govName, placeShort: placeShort,
-    locationLabel: locationLabel, priceHTML: priceHTML, priceText: priceText, dealLabel: dealLabel,
+    locationLabel: locationLabel, fmtSyp: fmtSyp, priceHTML: priceHTML, priceText: priceText, dealLabel: dealLabel,
     roomsLabel: roomsLabel, img: img, thumb: thumb, findListing: findListing, agentById: agentById, initials: initials, avatarHTML: avatarHTML,
     brandMark: function () { return BRAND_MARK; },
     waLink: waLink, telLink: telLink,

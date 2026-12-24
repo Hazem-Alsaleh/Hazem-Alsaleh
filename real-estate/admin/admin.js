@@ -11,7 +11,7 @@
   var dirty = false;
 
   var STATUS = { published: "منشور", draft: "مسودة", sold: "مباع", rented: "مؤجّر" };
-  var FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 };
+  var FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 150000, rentSetup: 150, rentMarketing: 3000, rentViewing: 1500, rentPhoto: 3500, rentManagement: 10 };
   var KIND = { valuation: "طلب تقييم", viewing: "طلب معاينة", contact: "رسالة", sell: "عرض عقار" };
   var INQ_STATUS = { "new": "جديد", "in-progress": "قيد المتابعة", done: "منتهٍ" };
   var MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
@@ -75,7 +75,7 @@
     return parts.filter(function (p, i) { return parts.indexOf(p) === i; }).join("، ");
   }
   function priceText(l) {
-    var a = l.currency === "SYP" ? fmtNum(l.price) + " ل.س" : "$" + fmtNum(l.price);
+    var a = fmtNum(l.price) + " ل.س";
     if (l.deal === "rent") a += l.rentPeriod === "year" ? " سنوياً" : " شهرياً";
     return a;
   }
@@ -430,17 +430,15 @@
   }
 
   /* ---------- مؤشر السوق (prisindeks, bare for panelet foreløpig) ---------- */
-  var mkt = { records: [], rate: null, editing: null, limit: 25 };
+  var mkt = { records: [], editing: null, limit: 25 };
   /* standard: leiligheter, så prisen per m² sammenlignes mellom like boliger */
-  var mktF = { deal: "sale", gov: "", place: "", type: "apartment", finish: "", kind: "", period: "12", cur: "USD", site: true };
+  var mktF = { deal: "sale", gov: "", place: "", type: "apartment", finish: "", kind: "", period: "12", site: true };
   var MKT_KIND = { actual: "صفقة فعلية", asking: "سعر مطلوب" };
 
   function viewMarket(view) {
     view.innerHTML = '<div class="admin-head"><div><h1>مؤشر السوق العقاري</h1><p>جارٍ التحميل…</p></div></div>';
     api("GET", "/admin/market").then(function (d) {
       mkt.records = d.records || [];
-      mkt.rate = d.usdRate || null;
-      if (!mkt.rate) mktF.cur = "USD";
       drawMarket(view);
     }).catch(fail);
   }
@@ -448,14 +446,14 @@
   /* boliger fra nettsiden som prisantydninger (beregnes, lagres ikke) */
   function siteRecords() {
     return state.listings.filter(function (l) {
-      return l.status !== "draft" && Number(l.size) > 0 && Number(l.price) > 0 && (l.currency !== "SYP" || mkt.rate);
+      return l.status !== "draft" && Number(l.size) > 0 && Number(l.price) > 0;
     }).map(function (l) {
       var p = Number(l.price);
       if (l.deal === "rent" && l.rentPeriod === "year") p = p / 12;
       return {
         id: "l" + l.id, listingId: l.id, site: true, kind: "asking", deal: l.deal, gov: l.gov, place: l.place, district: l.district || "",
         type: l.type, finish: l.finish || "", ownership: l.ownership || "", size: Number(l.size),
-        priceUsd: l.currency === "SYP" ? p / mkt.rate : p, price: p, currency: l.currency || "USD",
+        price: p,
         date: String(l.date || l.createdAt || "").slice(0, 10), source: "عقارات الموقع"
       };
     });
@@ -465,15 +463,12 @@
     var s = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(s.length / 2);
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   }
-  function sqm(r) { return r.priceUsd / r.size; }
-  function mktMoney(usd, compact) {
-    if (mktF.cur === "SYP" && mkt.rate) {
-      var v = usd * mkt.rate;
-      if (compact && v >= 1e9) return (Math.round(v / 1e7) / 100) + " مليار ل.س";
-      if (compact && v >= 1e6) return (Math.round(v / 1e5) / 10) + " مليون ل.س";
-      return fmtN(Math.round(v)) + " ل.س";
-    }
-    return "$" + fmtN(Math.round(usd));
+  function sqm(r) { return r.price / r.size; }
+  /* alle beløp i syriske lira */
+  function mktMoney(v, compact) {
+    if (compact && v >= 1e9) return (Math.round(v / 1e7) / 100) + " مليار ل.س";
+    if (compact && v >= 1e6) return (Math.round(v / 1e5) / 10) + " مليون ل.س";
+    return fmtN(Math.round(v)) + " ل.س";
   }
   function mktPeriodStart() {
     if (mktF.period === "all") return "";
@@ -490,7 +485,7 @@
       if (mktF.finish && r.finish !== mktF.finish) return false;
       if (mktF.kind && r.kind !== mktF.kind) return false;
       if (from && r.date < from) return false;
-      return r.priceUsd > 0 && r.size > 0;
+      return r.price > 0 && r.size > 0;
     });
   }
   function monthLabel(ym, short) {
@@ -514,18 +509,14 @@
         '<div class="field"><label for="mf-finish">الإكساء</label><select id="mf-finish">' + options(ref.finishLevels, mktF.finish, "كل المستويات") + "</select></div>" +
         '<div class="field"><label for="mf-kind">مصدر السعر</label><select id="mf-kind">' + options([["actual", "صفقات فعلية فقط"], ["asking", "أسعار مطلوبة فقط"]], mktF.kind, "الكل") + "</select></div>" +
         '<div class="field"><label for="mf-period">الفترة</label><select id="mf-period">' + options([["12", "آخر 12 شهراً"], ["24", "آخر 24 شهراً"], ["all", "كل الفترات"]], mktF.period) + "</select></div>" +
-        '<div class="field mkt-tog"><span class="label">العملة</span><div class="view-toggle" role="radiogroup" aria-label="العملة">' +
-          '<button type="button" role="radio" data-mf-cur="USD" aria-checked="' + (mktF.cur === "USD") + '">$</button>' +
-          '<button type="button" role="radio" data-mf-cur="SYP" aria-checked="' + (mktF.cur === "SYP") + '"' + (mkt.rate ? "" : ' disabled title="أدخل سعر الصرف في الإعدادات"') + ">ل.س</button></div></div>" +
       "</div>" +
       '<div class="mkt-sub"><label class="check"><input type="checkbox" id="mf-site"' + (mktF.site ? " checked" : "") + "> أضف عقارات الموقع (أسعارها المطلوبة)</label>" +
-        '<span class="muted small">' + (mkt.rate ? "سعر الصرف: 1$ = " + fmtN(mkt.rate) + " ل.س" : "لم يُحدَّد سعر الصرف بعد") + ' · <a href="#/settings">تغيير</a></span></div>' +
+        '<span class="muted small">كل الأسعار بالليرة السورية</span></div>' +
       "</section>" +
       '<div id="mkt-body"></div>';
 
     $("#mkt-add").addEventListener("click", function () { openMarketForm(null); });
     $$("[data-mf-deal]", view).forEach(function (b) { b.addEventListener("click", function () { mktF.deal = b.getAttribute("data-mf-deal"); drawMarket(view); }); });
-    $$("[data-mf-cur]", view).forEach(function (b) { b.addEventListener("click", function () { if (b.disabled) return; mktF.cur = b.getAttribute("data-mf-cur"); drawMarket(view); }); });
     $("#mf-gov").addEventListener("change", function () { mktF.gov = this.value; mktF.place = ""; drawMarket(view); });
     [["place", "mf-place"], ["type", "mf-type"], ["finish", "mf-finish"], ["kind", "mf-kind"], ["period", "mf-period"]].forEach(function (x) {
       $("#" + x[1]).addEventListener("change", function () { mktF[x[0]] = this.value; mkt.limit = 25; renderMarketBody(); });
@@ -579,7 +570,7 @@
     });
     var vals = [];
     series.forEach(function (s) { s.pts.forEach(function (p) { if (p) vals.push(p.v); }); });
-    var W = Math.max(300, box.clientWidth || 600), H = 240, padT = 16, padB = 30, padStart = mktF.cur === "SYP" ? 104 : 62, padEnd = 18;
+    var W = Math.max(300, box.clientWidth || 600), H = 240, padT = 16, padB = 30, padStart = 104, padEnd = 18;
     var max = Math.max.apply(null, vals), step = Math.pow(10, Math.floor(Math.log10(max / 3)));
     [1, 2, 2.5, 5, 10].some(function (k) { if (max / (k * step) <= 4) { step = k * step; return true; } return false; });
     var top = Math.ceil(max / step) * step, ticks = [];
@@ -614,7 +605,7 @@
     });
     svg += "</svg>";
     box.innerHTML =
-      '<div class="mkt-legend"><span><i class="lg-actual"></i>صفقات فعلية</span><span><i class="lg-asking"></i>أسعار مطلوبة</span><span class="muted small">' + esc(mktF.cur === "SYP" ? "ل.س" : "$") + esc(unit) + "</span></div>" +
+      '<div class="mkt-legend"><span><i class="lg-actual"></i>صفقات فعلية</span><span><i class="lg-asking"></i>أسعار مطلوبة</span><span class="muted small">' + "ل.س" + esc(unit) + "</span></div>" +
       '<div class="mkt-chart">' + svg + '<div class="chart-tip" id="mkt-tip" hidden></div></div>' +
       '<details class="chart-table"><summary>عرض الأرقام شهراً بشهر</summary><div class="table-wrap"><table class="data"><thead><tr><th>الشهر</th><th>صفقات فعلية</th><th>أسعار مطلوبة</th></tr></thead><tbody>' +
         months.slice().reverse().map(function (m) {
@@ -677,7 +668,7 @@
           '<td class="c-title"><span>' + esc([r.district, placeShort(r.place || "")].filter(Boolean).join("، ") || "—") + "</span><small>" + esc(govName(r.gov)) + "</small></td>" +
           "<td>" + esc(ref.propertyTypes[r.type] || "") + (r.finish ? "<small>" + esc(r.finish) + "</small>" : "") + (r.ownership ? "<small>" + esc(r.ownership) + "</small>" : "") + "</td>" +
           '<td><bdi dir="ltr">' + fmtN(r.size) + "</bdi> م²</td>" +
-          "<td>" + mktMoney(r.priceUsd, true) + (r.currency === "SYP" && mktF.cur === "USD" && r.price ? "<small>" + fmtN(r.price) + " ل.س</small>" : "") + "</td>" +
+          "<td>" + mktMoney(r.price, true) + "</td>" +
           "<td><b>" + mktMoney(sqm(r), true) + "</b></td>" +
           '<td class="c-actions">' + (r.site
             ? '<a class="btn btn-ghost btn-sm" href="#/listings/' + r.listingId + '">' + icon("edit") + "العقار</a>"
@@ -705,7 +696,7 @@
     var panel = $("#mkt-form-panel"), ref = state.ref;
     var r = id ? mkt.records.filter(function (x) { return x.id === id; })[0] : null;
     mkt.editing = r ? id : null;
-    r = r || { kind: "actual", deal: mktF.deal, gov: mktF.gov, place: mktF.place, type: mktF.type || "apartment", currency: "USD", date: new Date().toISOString().slice(0, 10) };
+    r = r || { kind: "actual", deal: mktF.deal, gov: mktF.gov, place: mktF.place, type: mktF.type || "apartment", date: new Date().toISOString().slice(0, 10) };
     var g = gov(r.gov);
     panel.hidden = false;
     panel.innerHTML =
@@ -724,9 +715,9 @@
         field("finish", "الإكساء", '<select id="f-finish" name="finish">' + options(ref.finishLevels, r.finish, "غير محدد") + "</select>") +
         field("ownership", "نوع الملكية", '<select id="f-ownership" name="ownership">' + options(ref.ownershipTypes, r.ownership, "غير محدد") + "</select>") +
         field("size", "المساحة (م²)", '<input id="f-size" name="size" type="number" min="1" step="any" inputmode="decimal" dir="ltr" value="' + (r.size == null ? "" : esc(r.size)) + '">') +
-        '<div class="field" data-field="price"><label for="f-price" id="mkt-price-label">' + (r.deal === "rent" ? "الأجرة الشهرية" : "السعر الإجمالي") + "</label>" +
+        '<div class="field" data-field="price"><label for="f-price" id="mkt-price-label">' + (r.deal === "rent" ? "الأجرة الشهرية" : "السعر الإجمالي") + " بالليرة السورية</label>" +
           '<div class="fc-amount"><input id="f-price" name="price" type="number" min="0" step="any" inputmode="decimal" dir="ltr" value="' + (r.price == null ? "" : esc(r.price)) + '">' +
-          '<select name="currency" aria-label="العملة">' + options([["USD", "$"], ["SYP", "ل.س"]], r.currency) + "</select></div></div>" +
+          '<span class="fc-unit" aria-hidden="true">ل.س</span></div></div>' +
         field("date", "تاريخ الصفقة أو العرض", '<input id="f-date" name="date" type="date" value="' + esc(r.date || "") + '">') +
         field("source", "المصدر (اختياري)", '<input id="f-source" name="source" maxlength="80" value="' + esc(r.source || "") + '" placeholder="مثال: مكتب عقاري، معاينة، منصة إعلانات">') +
         '<div class="field span-2"><div class="choice-row"><label class="check"><input type="checkbox" name="solar"' + (r.solar ? " checked" : "") + "> طاقة شمسية</label>" +
@@ -744,12 +735,9 @@
     }
     fillPlace(r.place);
     function preview() {
-      var size = Number(f.size.value), price = Number(f.price.value), syp = f.currency.value === "SYP", rent = f.deal.value === "rent";
-      $("#mkt-price-label").textContent = rent ? "الأجرة الشهرية" : "السعر الإجمالي";
-      var usd = syp ? (mkt.rate ? price / mkt.rate : 0) : price;
-      $("#mkt-preview").innerHTML = syp && !mkt.rate ? icon("alert") + ' أدخل سعر صرف الدولار في <a href="#/settings">الإعدادات</a> لتسجيل أسعار بالليرة.'
-        : size > 0 && price > 0 ? "<span>سعر المتر: <b>$" + fmtN(Math.round(usd / size)) + "</b>" + (rent ? " شهرياً" : "") + "</span>" +
-          (mkt.rate ? "<span>بالليرة: <b>" + fmtN(Math.round(usd / size * mkt.rate)) + " ل.س</b></span><span>السعر بالدولار: <b>$" + fmtN(Math.round(usd)) + "</b></span>" : "")
+      var size = Number(f.size.value), price = Number(f.price.value), rent = f.deal.value === "rent";
+      $("#mkt-price-label").textContent = (rent ? "الأجرة الشهرية" : "السعر الإجمالي") + " بالليرة السورية";
+      $("#mkt-preview").innerHTML = size > 0 && price > 0 ? "<span>سعر المتر: <b>" + fmtN(Math.round(price / size)) + " ل.س</b>" + (rent ? " شهرياً" : "") + "</span>"
         : '<span class="muted">اكتب المساحة والسعر لترى سعر المتر.</span>';
     }
     preview();
@@ -762,8 +750,8 @@
       ev.preventDefault();
       var body = {
         kind: (form.querySelector('input[name="kind"]:checked') || {}).value, deal: f.deal.value, gov: f.gov.value, place: f.place.value, district: f.district.value,
-        type: f.type.value, finish: f.finish.value, ownership: f.ownership.value, size: f.size.value, price: f.price.value, currency: f.currency.value,
-        rate: f.currency.value === "SYP" ? mkt.rate : "", date: f.date.value, solar: f.solar.checked, water: f.water.checked, source: f.source.value, notes: f.notes.value
+        type: f.type.value, finish: f.finish.value, ownership: f.ownership.value, size: f.size.value, price: f.price.value,
+        date: f.date.value, solar: f.solar.checked, water: f.water.checked, source: f.source.value, notes: f.notes.value
       };
       api(id ? "PUT" : "POST", "/admin/market" + (id ? "/" + id : ""), body).then(function (d) {
         if (id) mkt.records = mkt.records.map(function (x) { return x.id === id ? d.record : x; });
@@ -1085,7 +1073,7 @@
       l.status = "draft";
       if (l.registry) l.registry = { zone: l.registry.zone, legalType: l.registry.legalType, use: l.registry.use };
     } else {
-      l = { deal: "sale", type: "apartment", status: "draft", currency: state.settings.defaultCurrency || "USD", rentPeriod: "month", images: [], features: [], gov: "", place: "" };
+      l = { deal: "sale", type: "apartment", status: "draft", rentPeriod: "month", images: [], features: [], gov: "", place: "" };
     }
     var images = (l.images || []).slice();
     var features = (l.features || []).slice();
@@ -1140,13 +1128,12 @@
           "</div></section>" +
 
           '<section class="panel"><h2>السعر</h2><div class="form-grid">' +
-            field("price", '<span id="price-label">' + (l.deal === "rent" ? "قيمة الإيجار" : "السعر") + "</span>", '<input id="f-price" name="price" type="number" min="0" inputmode="decimal" dir="ltr" value="' + (l.price == null ? "" : esc(l.price)) + '">') +
-            field("currency", "العملة", '<select id="f-currency" name="currency">' + options([["USD", "دولار أمريكي ($)"], ["SYP", "ليرة سورية (ل.س)"]], l.currency) + "</select>") +
+            field("price", '<span id="price-label">' + (l.deal === "rent" ? "قيمة الإيجار" : "السعر") + " بالليرة السورية</span>", '<div class="fc-amount"><input id="f-price" name="price" type="number" min="0" inputmode="decimal" dir="ltr" value="' + (l.price == null ? "" : esc(l.price)) + '"><span class="fc-unit" aria-hidden="true">ل.س</span></div>') +
             '<div class="field" data-field="rentPeriod" id="rent-period-box"' + (l.deal === "rent" ? "" : " hidden") + '><label for="f-rentPeriod">نوع الإيجار</label><select id="f-rentPeriod" name="rentPeriod">' + options([["month", "شهري"], ["year", "سنوي"]], l.rentPeriod || "month") + "</select></div>" +
             '<div class="field" style="justify-content:end"><label class="check"><input type="checkbox" name="negotiable"' + (l.negotiable ? " checked" : "") + "> السعر قابل للتفاوض</label></div>" +
             '<div class="rent-extra span-2 form-grid" id="rent-extra"' + (l.deal === "rent" ? "" : " hidden") + ">" +
               num("advanceMonths", "الدفعة المقدمة (عدد الأشهر، اختياري)", l.advanceMonths, 'min="0" max="24" step="1"') +
-              num("deposit", "التأمين (بنفس العملة، اختياري)", l.deposit, 'min="0"') +
+              num("deposit", "التأمين بالليرة السورية (اختياري)", l.deposit, 'min="0"') +
             "</div>" +
           "</div></section>" +
 
@@ -1222,7 +1209,7 @@
         var rent = form.elements.deal.value === "rent";
         $("#rent-period-box").hidden = !rent;
         $("#rent-extra").hidden = !rent;
-        $("#price-label").textContent = rent ? "قيمة الإيجار" : "السعر";
+        $("#price-label").textContent = (rent ? "قيمة الإيجار" : "السعر") + " بالليرة السورية";
       });
     });
 
@@ -1463,13 +1450,14 @@
       locMap = L.map($("#loc-map"), { scrollWheelZoom: false, zoomSnap: 0.5, minZoom: 6, maxZoom: 19 });
       drawBase();
       var tiles = L.tileLayer(MAPKIT.TILE_URL, { maxZoom: 19, attribution: MAPKIT.TILE_ATTRIBUTION });
-      var loaded = 0, failed = 0;
-      tiles.on("tileload", function () { loaded++; $("#loc-note").hidden = true; locMap.getContainer().classList.add("has-streets"); });
+      // merknaden hentes nå: kartbiter kan komme etter at man har gått til en annen side i panelet
+      var loaded = 0, failed = 0, note = $("#loc-note") || {};
+      tiles.on("tileload", function () { loaded++; note.hidden = true; locMap.getContainer().classList.add("has-streets"); });
       tiles.on("tileerror", function () {
         failed++;
         if (!loaded && failed >= 3 && locMap.hasLayer(tiles)) {
           locMap.removeLayer(tiles); streetsOK = false;
-          $("#loc-note").hidden = false; locMap.getContainer().classList.remove("has-streets");
+          note.hidden = false; locMap.getContainer().classList.remove("has-streets");
           if (locMap.getZoom() > 13) locMap.setZoom(13);
         }
       });
@@ -1756,7 +1744,7 @@
       return {
         deal: f.deal.value, type: f.type.value, title: f.title.value, description: f.description.value,
         gov: f.gov.value, place: f.place.value, district: f.district.value,
-        price: f.price.value, currency: f.currency.value, rentPeriod: f.rentPeriod.value, negotiable: f.negotiable.checked,
+        price: f.price.value, rentPeriod: f.rentPeriod.value, negotiable: f.negotiable.checked,
         size: f.size.value, land: f.land.value, rooms: f.rooms.value, baths: f.baths.value, floor: f.floor.value,
         totalFloors: f.totalFloors.value, year: f.year.value, finish: f.finish.value, direction: f.direction.value,
         ownership: f.ownership.value, furnished: f.furnished.checked, features: features.slice(), images: images.slice(),
@@ -2118,16 +2106,14 @@
         "</div></section>" +
         '<section class="panel" id="fees"><div class="panel-head"><h2>الأسعار والعمولات</h2>' +
           '<span class="muted small">تظهر في صفحتي البيع والإيجار وفي حاسبة التكلفة. اترك الحقل فارغاً لإخفاء السعر.</span></div><div class="form-grid">' +
-          [["saleCommission", "عمولة البيع (% من ثمن البيع)"], ["saleMinimum", "الحد الأدنى لعمولة البيع (بالدولار)"], ["rentSetup", "تأسيس عقد الإيجار (% من أجرة شهر واحد)"],
-            ["rentMarketing", "باقة التسويق العقاري (بالدولار)"], ["rentViewing", "تنظيم المعاينات (بالدولار لكل معاينة)"],
-            ["rentPhoto", "التصوير العقاري (بالدولار)"], ["rentManagement", "إدارة العقار (% من الأجرة الشهرية، كل شهر)"]].map(function (x) {
+          [["saleCommission", "عمولة البيع (% من ثمن البيع)"], ["saleMinimum", "الحد الأدنى لعمولة البيع (بالليرة السورية)"], ["rentSetup", "تأسيس عقد الإيجار (% من أجرة شهر واحد)"],
+            ["rentMarketing", "باقة التسويق العقاري (بالليرة السورية)"], ["rentViewing", "تنظيم المعاينات (بالليرة السورية لكل معاينة)"],
+            ["rentPhoto", "التصوير العقاري (بالليرة السورية)"], ["rentManagement", "إدارة العقار (% من الأجرة الشهرية، كل شهر)"]].map(function (x) {
             var v = Object.assign({}, FEE_DEFAULTS, s.fees || {})[x[0]];
             return field("fees." + x[0], x[1], '<input id="f-fees.' + x[0] + '" name="fees.' + x[0] + '" type="number" min="0" step="any" inputmode="decimal" dir="ltr" value="' + (v == null ? "" : esc(v)) + '">');
           }).join("") +
         "</div></section>" +
         '<section class="panel"><h2>العرض</h2><div style="display:grid; gap:1rem">' +
-          field("usdRate", "سعر صرف الدولار (ل.س لكل 1$) لمؤشر السوق", '<input id="f-usdRate" name="usdRate" type="number" min="0" step="any" inputmode="decimal" dir="ltr" value="' + (s.usdRate == null ? "" : esc(s.usdRate)) + '" placeholder="مثال: 11000">') +
-          field("defaultCurrency", "العملة الافتراضية للعقارات الجديدة", '<select id="f-defaultCurrency" name="defaultCurrency">' + options([["USD", "دولار أمريكي ($)"], ["SYP", "ليرة سورية (ل.س)"]], s.defaultCurrency) + "</select>") +
           '<label class="check"><input type="checkbox" name="showSampleNotice"' + (s.showSampleNotice ? " checked" : "") + "> إظهار ملاحظة «العقارات المعروضة أمثلة توضيحية» في أسفل الموقع</label>" +
         "</div></section>" +
         '<div><button type="submit" class="btn btn-primary">' + icon("check") + "حفظ الإعدادات</button></div>" +
@@ -2196,11 +2182,10 @@
       var body = {
         companyName: f.companyName.value, tagline: f.tagline.value, slogan: f.slogan.value, phone: f.phone.value,
         whatsapp: f.whatsapp.value, email: f.email.value, workingHours: f.workingHours.value, address: f.address.value,
-        defaultCurrency: f.defaultCurrency.value, showSampleNotice: f.showSampleNotice.checked, offices: offices,
+        showSampleNotice: f.showSampleNotice.checked, offices: offices,
         notifyEnabled: f.notifyEnabled.checked, notifyAgent: f.notifyAgent.checked, notifyEmails: f.notifyEmails.value,
         social: { facebook: f["social.facebook"].value, instagram: f["social.instagram"].value, telegram: f["social.telegram"].value },
-        fees: Object.keys(FEE_DEFAULTS).reduce(function (o, k) { o[k] = f["fees." + k].value; return o; }, {}),
-        usdRate: f.usdRate.value
+        fees: Object.keys(FEE_DEFAULTS).reduce(function (o, k) { o[k] = f["fees." + k].value; return o; }, {})
       };
       api("PUT", "/admin/settings", body).then(function (d) {
         state.settings = d.settings;

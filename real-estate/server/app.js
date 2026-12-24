@@ -12,6 +12,7 @@ const { createMailer } = require("./lib/mailer");
 const { buildInquiryEmail, buildTestEmail, recipientsFor } = require("./lib/notify");
 const { renderPage, listingMeta } = require("./lib/meta");
 const { createStats } = require("./lib/stats");
+const { migrateToLira } = require("./lib/migrate");
 
 /* Content-Security-Policy: bare egne skript, Google Fonts for skrift, ingen innramming av siden */
 const cspWith = (connect) => [
@@ -32,7 +33,7 @@ const CSP = cspWith("'self'");
 // panelet slår opp steder (Nominatim) og nabolaget (Overpass) i OpenStreetMap direkte fra nettleseren
 const CSP_ADMIN = cspWith("'self' https://nominatim.openstreetmap.org https://overpass-api.de");
 
-const PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice", "fees"];
+const PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "showSampleNotice", "fees"];
 const SETTINGS_DEFAULTS = { notifyEnabled: false, notifyAgent: true, notifyEmails: [], fees: FEE_DEFAULTS };
 
 const PUBLIC_PAGES = ["index.html", "properties.html", "property.html", "sale.html", "rent.html", "sell.html", "agents.html", "map.html", "contact.html"];
@@ -57,6 +58,9 @@ function createApp(options) {
     store.write("agents", seed.agents);
     store.write("listings", seed.listings);
   }
+  /* priser lagret i dollar av en eldre versjon gjøres om til lira (se lib/migrate.js) */
+  const lira = migrateToLira(store);
+  if (lira.done.length) console.log("Gjort om til syriske lira (kurs " + lira.rate + " ل.س for $1): " + lira.done.join(", ") + ". Sjekk prisene i panelet.");
   if (!store.exists("inquiries")) store.write("inquiries", []);
   if (!store.exists("users")) store.write("users", []);
 
@@ -264,7 +268,7 @@ function createApp(options) {
   /* مؤشر السوق: prisregistreringer, bare for panelet (ikke offentlige ennå) */
   admin.get("/market", (req, res) => {
     const rows = store.list("market").slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id);
-    res.json({ records: rows, usdRate: settings().usdRate || null });
+    res.json({ records: rows });
   });
   admin.post("/market", (req, res) => {
     const v = validateMarket(req.body);

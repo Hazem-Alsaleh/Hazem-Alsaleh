@@ -195,7 +195,7 @@ Gå gjennom dette i panelet (الإعدادات) og på siden før du deler adre
 2. **Telefon, WhatsApp, e-post, adresse og åpningstider.** Panelets forside viser en liste over det som fortsatt mangler.
 3. **Kontorer («مكاتبنا»).** Delen vises på kontaktsiden bare når minst ett kontor er lagt inn.
 4. **Priser og provisjon.** Kontroller at nivåene er lovlige og riktige før de vises.
-5. **Valutakurs** for markedsindeksen, hvis den brukes.
+5. **Priser i lira.** Alt er i syriske lira. Hadde serveren priser i dollar fra før, er de regnet om ved oppstart (se serverloggen). Kontroller boligprisene og gebyrene i panelet.
 6. **E-postvarsel (SMTP)** i `.env`, og send en prøve fra panelet.
 7. **`SITE_URL`** i `.env`, med https. Det trengs for forhåndsvisning ved deling, `sitemap.xml` og `canonical`.
 8. **Sikkerhetskopi.** Kjør `npm run backup`, kontroller den nye filen med `npm run backup -- --check backups/<fil>.tar.gz`, og sjekk at kopien også havner et annet sted (avsnitt 9).

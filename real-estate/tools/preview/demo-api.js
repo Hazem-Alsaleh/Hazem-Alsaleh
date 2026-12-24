@@ -27,7 +27,7 @@
     });
     var maxId = listings.reduce(function (m, l) { return Math.max(m, Number(l.id) || 0); }, 100);
     return {
-      v: 2,
+      v: 3,
       settings: Object.assign({ showSampleNotice: false, notifyEnabled: false, notifyAgent: true, notifyEmails: [] }, clone(window.SITE_CONFIG || {})),
       agents: agents,
       listings: listings,
@@ -38,7 +38,7 @@
     };
   }
   var db = read(KEY);
-  if (!db || db.v !== 2) { db = seed(); write(KEY, db); }
+  if (!db || db.v !== 3) { db = seed(); write(KEY, db); }
   try { localStorage.removeItem("aqar-demo-v1"); localStorage.removeItem("aqar-demo-img-v1"); } catch (e) { /* ignorer */ }
   var imgs = read(IMG_KEY) || {};
   function save() { if (!write(KEY, db)) console.warn("demo: lagring feilet"); }
@@ -53,7 +53,7 @@
     governorates: window.GOVERNORATES, propertyTypes: window.PROPERTY_TYPES, finishLevels: window.FINISH_LEVELS,
     ownershipTypes: window.OWNERSHIP_TYPES, directions: window.DIRECTIONS || [], commonFeatures: window.COMMON_FEATURES || []
   };
-  var PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "defaultCurrency", "showSampleNotice", "fees"];
+  var PUBLIC_SETTINGS = ["companyName", "tagline", "slogan", "phone", "whatsapp", "email", "address", "workingHours", "offices", "social", "showSampleNotice", "fees"];
 
   function reply(status, data) {
     if (status === 204) return Promise.resolve(new Response(null, { status: 204 }));
@@ -238,7 +238,7 @@
 
     /* مؤشر السوق: prisregistreringer (bare i nettleseren i demoen) */
     if (path === "/admin/market" && method === "GET") {
-      return reply(200, { records: (db.market || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; }), usdRate: db.settings.usdRate || null });
+      return reply(200, { records: (db.market || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || b.id - a.id; }) });
     }
     if (path === "/admin/market" && method === "POST") {
       var vm = V.validateMarket(body);

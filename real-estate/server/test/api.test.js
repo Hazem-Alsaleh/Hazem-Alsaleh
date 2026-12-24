@@ -20,7 +20,7 @@ app.locals.store.insert("users", { username: "admin", password: hashPassword("co
 const NOW = new Date().toISOString();
 app.locals.store.write("agents", [{ id: 1, name: "وسيط الاختبار", role: "وسيط عقاري", govs: ["damascus"], languages: "العربية", phone: "", whatsapp: "", email: "" }]);
 app.locals.store.write("listings", [{
-  id: 101, deal: "sale", type: "apartment", title: "شقة للاختبار", gov: "damascus", place: "المزة", price: 100000, currency: "USD",
+  id: 101, deal: "sale", type: "apartment", title: "شقة للاختبار", gov: "damascus", place: "المزة", price: 14000000,
   size: 120, rooms: 3, baths: 1, images: ["site-villa"], features: [], description: "", agent: 1,
   status: "published", date: "2026-11-01", createdAt: NOW, updatedAt: NOW
 }]);
@@ -48,6 +48,46 @@ test("a fresh install starts without sample listings, agents or sample notice", 
   assert.deepStrictEqual(fresh.locals.store.list("listings"), []);
   assert.deepStrictEqual(fresh.locals.store.list("agents"), []);
   assert.strictEqual(fresh.locals.store.read("settings").showSampleNotice, false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("prices saved in dollars by an older version are converted to lira once", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aqar-lira-"));
+  const data = path.join(dir, "data");
+  fs.mkdirSync(data, { recursive: true });
+  const put = (name, v) => fs.writeFileSync(path.join(data, name + ".json"), JSON.stringify(v));
+  const base = { deal: "sale", type: "apartment", title: "x", gov: "damascus", place: "المزة", size: 100, status: "published" };
+  put("listings", [
+    Object.assign({ id: 1, price: 100000, currency: "USD" }, base),
+    Object.assign({ id: 2, price: 9000000, currency: "SYP" }, base),
+    Object.assign({ id: 3, price: 300, currency: "USD", deposit: 600 }, base, { deal: "rent", rentPeriod: "month" })
+  ]);
+  put("market", [
+    { id: 1, kind: "actual", price: 154000, currency: "USD", priceUsd: 154000, size: 140 },
+    { id: 2, kind: "actual", price: 1540000000, currency: "SYP", rate: 10000, priceUsd: 154000, size: 140 },
+    { id: 3, kind: "asking", price: 21000000, currency: "SYP", rate: 140, priceUsd: 150000, size: 140 }
+  ]);
+  // kursen ble tastet i gamle lira (før de to nullene ble fjernet), altså 145 nye lira
+  put("settings", { companyName: "x", defaultCurrency: "USD", usdRate: 14500,
+    fees: { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: null, rentManagement: 10 } });
+  const log = console.log; console.log = () => {};
+  const opts = { dataDir: data, uploadsDir: path.join(dir, "uploads"), mailer: fakeMailer };
+  let a;
+  try { a = createApp(opts); } finally { console.log = log; }
+  const L = a.locals.store.list("listings");
+  assert.deepStrictEqual(L.map((l) => l.price), [14500000, 9000000, 43500]);
+  assert.strictEqual(L[2].deposit, 87000);
+  assert.ok(L.every((l) => !("currency" in l)));
+  const M = a.locals.store.list("market");
+  assert.deepStrictEqual(M.map((r) => r.price), [22330000, 15400000, 21000000], "dollars × rate; old lira ÷ 100; new lira unchanged");
+  assert.ok(M.every((r) => !("currency" in r) && !("rate" in r) && !("priceUsd" in r)));
+  const S = a.locals.store.read("settings");
+  assert.ok(!("defaultCurrency" in S) && !("usdRate" in S));
+  assert.deepStrictEqual([S.fees.saleMinimum, S.fees.rentMarketing, S.fees.rentViewing, S.fees.rentPhoto, S.fees.saleCommission], [145000, 3000, 1500, null, 2.5]);
+  // en ny start endrer ingenting
+  createApp(opts);
+  assert.deepStrictEqual(a.locals.store.list("listings").map((l) => l.price), [14500000, 9000000, 43500]);
+  assert.strictEqual(a.locals.store.read("settings").fees.saleMinimum, 145000);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -364,16 +404,17 @@ test("property registry (القيد العقاري) is kept for the admin only",
 
 test("prices and commission are set in the admin and shown on the site", async () => {
   let pub = (await call("GET", "/api/public/data")).data.settings;
-  assert.deepStrictEqual(pub.fees, { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 }, "defaults");
+  assert.deepStrictEqual(pub.fees, { saleCommission: 2.5, saleMinimum: 150000, rentSetup: 150, rentMarketing: 3000, rentViewing: 1500, rentPhoto: 3500, rentManagement: 10 }, "defaults in lira");
   const current = (await call("GET", "/api/admin/settings")).data.settings;
   let r = await call("PUT", "/api/admin/settings", Object.assign({}, current, { fees: Object.assign({}, current.fees, { saleCommission: "-1" }) }));
   assert.strictEqual(r.status, 400);
   assert.ok(r.data.errors["fees.saleCommission"]);
-  r = await call("PUT", "/api/admin/settings", Object.assign({}, current, { fees: { saleCommission: "1.25", saleMinimum: 800, rentSetup: 150, rentMarketing: "", rentViewing: 10, rentPhoto: 25, rentManagement: 10 } }));
+  r = await call("PUT", "/api/admin/settings", Object.assign({}, current, { fees: { saleCommission: "1.25", saleMinimum: 120000, rentSetup: 150, rentMarketing: "", rentViewing: 1500, rentPhoto: 3500, rentManagement: 10 } }));
   assert.strictEqual(r.status, 200);
   pub = (await call("GET", "/api/public/data")).data.settings;
   assert.strictEqual(pub.fees.saleCommission, 1.25);
-  assert.strictEqual(pub.fees.saleMinimum, 800);
+  assert.strictEqual(pub.fees.saleMinimum, 120000);
+  assert.ok(!("defaultCurrency" in pub) && !("usdRate" in pub), "no currency settings");
   assert.strictEqual(pub.fees.rentMarketing, null, "an empty field hides the price");
   await call("PUT", "/api/admin/settings", current);
 });
@@ -383,29 +424,38 @@ test("market price records (مؤشر السوق) are admin-only and validated", 
   assert.strictEqual((await call("GET", "/api/admin/market")).status, 401, "needs login");
   cookie = saved;
   const rec = { kind: "actual", deal: "sale", gov: "damascus", place: "المزة", district: "فيلات غربية", type: "apartment", finish: "سوبر ديلوكس",
-    ownership: "طابو أخضر", size: 140, price: 154000, currency: "USD", date: "2026-08-05", solar: true, source: "معاينة ميدانية" };
-  let r = await call("POST", "/api/admin/market", Object.assign({}, rec, { size: 0, type: "castle", date: "2099-01-01" }));
+    ownership: "طابو أخضر", size: 140, price: 21000000, date: "2026-08-05", solar: true, source: "معاينة ميدانية" };
+  let r = await call("POST", "/api/admin/market", Object.assign({}, rec, { size: 0, type: "castle", date: "2099-01-01", price: 0 }));
   assert.strictEqual(r.status, 400);
-  assert.ok(r.data.errors.size && r.data.errors.type && r.data.errors.date);
-  r = await call("POST", "/api/admin/market", Object.assign({}, rec, { currency: "SYP", price: 1500000000 }));
-  assert.strictEqual(r.status, 400, "lira needs an exchange rate");
-  r = await call("POST", "/api/admin/market", Object.assign({}, rec, { currency: "SYP", price: 1540000000, rate: 10000 }));
+  assert.ok(r.data.errors.size && r.data.errors.type && r.data.errors.date && r.data.errors.price);
+  r = await call("POST", "/api/admin/market", Object.assign({}, rec, { currency: "USD", rate: 140 }));
   assert.strictEqual(r.status, 201);
-  assert.strictEqual(r.data.record.priceUsd, 154000, "lira is converted to dollars with the rate used");
-  const syp = r.data.record;
+  assert.strictEqual(r.data.record.price, 21000000, "the price is stored in lira as typed");
+  assert.ok(!("currency" in r.data.record) && !("rate" in r.data.record) && !("priceUsd" in r.data.record), "no currency or exchange rate is stored");
+  const first = r.data.record;
   r = await call("POST", "/api/admin/market", rec);
   assert.strictEqual(r.status, 201);
   const id = r.data.record.id;
-  assert.strictEqual(r.data.record.priceUsd, 154000);
-  r = await call("PUT", "/api/admin/market/" + id, Object.assign({}, rec, { kind: "asking", price: 160000 }));
-  assert.deepStrictEqual([r.data.record.kind, r.data.record.priceUsd], ["asking", 160000]);
+  r = await call("PUT", "/api/admin/market/" + id, Object.assign({}, rec, { kind: "asking", price: 22400000 }));
+  assert.deepStrictEqual([r.data.record.kind, r.data.record.price], ["asking", 22400000]);
   r = await call("GET", "/api/admin/market");
   assert.strictEqual(r.data.records.length, 2);
+  assert.ok(!("usdRate" in r.data), "no exchange rate");
   const pub = await call("GET", "/api/public/data");
   assert.ok(!JSON.stringify(pub.data).includes("معاينة ميدانية"), "records are not public");
-  assert.strictEqual(pub.data.settings.usdRate, undefined, "the exchange rate is not public");
-  for (const x of [id, syp.id]) assert.strictEqual((await call("DELETE", "/api/admin/market/" + x)).status, 200);
+  for (const x of [id, first.id]) assert.strictEqual((await call("DELETE", "/api/admin/market/" + x)).status, 200);
   assert.strictEqual((await call("GET", "/api/admin/market")).data.records.length, 0);
+});
+
+test("a listing never stores a currency, and prices are shown in lira", async () => {
+  const r = await call("POST", "/api/admin/listings", { deal: "sale", type: "apartment", title: "شقة بالليرة", gov: "damascus", place: "المزة",
+    price: 15000000, currency: "USD", size: 100, status: "published", images: ["site-villa"] });
+  assert.strictEqual(r.status, 201);
+  assert.ok(!("currency" in r.data.listing));
+  const page = await fetch(base + "/property.html?id=" + r.data.listing.id).then((x) => x.text());
+  assert.ok(page.includes("15,000,000 ل.س"), "the page description has the price in lira");
+  assert.ok(!page.includes("$15"));
+  await call("DELETE", "/api/admin/listings/" + r.data.listing.id);
 });
 
 test("listing views, different visitors and contact clicks are counted per day", async () => {

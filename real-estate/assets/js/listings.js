@@ -6,7 +6,7 @@
  *  deal: "sale" (للبيع) أو "rent" (للإيجار)
  *  type: مفتاح من PROPERTY_TYPES
  *  gov: معرّف المحافظة من locations.js، place: المدينة/البلدة (أو الحي في دمشق)، district: حي اختياري
- *  price + currency ("USD" أو "SYP")، rentPeriod: "month" أو "year" (للإيجار فقط)
+ *  price: السعر بالليرة السورية، rentPeriod: "month" أو "year" (للإيجار فقط)
  *  lat و lng و exactLocation: موقع العقار على الخريطة (اختياري)
  *  advanceMonths و deposit (للإيجار، اختياري)، viewings: [{date, from, to}] و viewingNote، floorplan (صورة المخطط، اختياري)
  *  size: المساحة م²، land: مساحة الأرض م² (اختياري)

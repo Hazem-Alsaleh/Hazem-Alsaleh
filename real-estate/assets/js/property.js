@@ -46,7 +46,7 @@ window.onSiteReady(function () {
   var today = localToday();
   var viewings = (l.viewings || []).filter(function (v) { return v.date >= today; });
   var waText = "مرحباً، أنا مهتم بالعقار رقم #" + l.id + " (" + l.title + " — " + locText + ")";
-  function money(n) { return '<bdi class="amount">' + (l.currency === "SYP" ? S.fmtNum(n) + " ل.س" : "$" + S.fmtNum(n)) + "</bdi>"; }
+  function money(n) { return '<bdi class="amount">' + S.fmtSyp(n) + "</bdi>"; }
   function monthsLabel(n) { return n === 1 ? "شهر واحد" : n === 2 ? "شهران" : n <= 10 ? n + " أشهر" : n + " شهراً"; }
   function row(dt, dd) { return dd == null || dd === "" ? "" : "<div><dt>" + dt + "</dt><dd>" + dd + "</dd></div>"; }
 

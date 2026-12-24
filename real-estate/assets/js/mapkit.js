@@ -90,7 +90,7 @@ window.MAPKIT = (function () {
     if (n >= 1e4) return Math.round(n / 1e3) + " ألف";
     return Number(n || 0).toLocaleString("en-US");
   }
-  function pinPrice(l) { return short(l.price) + (l.currency === "SYP" ? " ل.س" : " $"); }
+  function pinPrice(l) { return short(l.price) + " ل.س"; }
   function nListings(n) {
     if (n === 0) return "لا توجد عقارات";
     if (n === 1) return "عقار واحد";

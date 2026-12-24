@@ -146,8 +146,8 @@ function validateListing(input, ctx) {
   out.nearbyAt = typeof out.lat === "number" && validDate(nearbyAt) ? nearbyAt : "";
 
   out.price = num(input.price);
+  // alle priser er i syriske lira (ل.س); en valuta tas ikke imot
   if (!(out.price > 0) || out.price > 1e13) e.price = "أدخل سعراً صحيحاً";
-  out.currency = input.currency === "SYP" ? "SYP" : "USD";
   if (out.deal === "rent") out.rentPeriod = input.rentPeriod === "year" ? "year" : "month";
   out.negotiable = bool(input.negotiable);
   if (out.deal === "rent") {
@@ -246,7 +246,7 @@ function url(v) {
 
 /*
  * مؤشر السوق: prisregistreringer for prisindeksen i panelet. kind = "actual" (gjennomført salg/utleie)
- * eller "asking" (prisantydning). Prisen lagres som tastet inn, og i dollar (priceUsd) med kursen som ble brukt.
+ * eller "asking" (prisantydning). Prisen er i syriske lira (ل.س).
  */
 const MARKET_KINDS = ["actual", "asking"];
 function validateMarket(input) {
@@ -269,16 +269,9 @@ function validateMarket(input) {
   const size = num(input.size);
   if (size === null || isNaN(size) || size <= 0 || size > 1e7) e.size = "اكتب المساحة بالمتر المربع";
   else out.size = Math.round(size * 10) / 10;
-  out.currency = input.currency === "SYP" ? "SYP" : "USD";
   const price = num(input.price);
-  if (price === null || isNaN(price) || price <= 0 || price > 1e13) e.price = "اكتب السعر";
+  if (price === null || isNaN(price) || price <= 0 || price > 1e13) e.price = "اكتب السعر بالليرة السورية";
   else out.price = Math.round(price * 100) / 100;
-  if (out.currency === "SYP") {
-    const rate = num(input.rate);
-    if (rate === null || isNaN(rate) || rate <= 0 || rate > 1e7) e.price = "أدخل سعر صرف الدولار في الإعدادات أولاً";
-    else out.rate = rate;
-  }
-  if (out.price && (out.currency === "USD" || out.rate)) out.priceUsd = Math.round((out.currency === "SYP" ? out.price / out.rate : out.price) * 100) / 100;
   const date = str(input.date, 10);
   const tomorrow = new Date(Date.now() + 27 * 3600e3).toISOString().slice(0, 10);
   if (!validDate(date) || date > tomorrow || date < "1990-01-01") e.date = "اختر تاريخاً صحيحاً";
@@ -290,9 +283,11 @@ function validateMarket(input) {
   return { value: out, errors: e, ok: Object.keys(e).length === 0 };
 }
 
-/* priser og provisjon (vises i salg- og leiesidene og i kostnadskalkulatoren); null = skjult */
-const FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 1000, rentSetup: 150, rentMarketing: 20, rentViewing: 10, rentPhoto: 25, rentManagement: 10 };
-const FEE_MAX = { saleCommission: 100, saleMinimum: 1e7, rentSetup: 1000, rentMarketing: 1e6, rentViewing: 1e6, rentPhoto: 1e6, rentManagement: 100 };
+/* priser og provisjon (vises i salg- og leiesidene og i kostnadskalkulatoren); null = skjult.
+   Prosent der navnet sier det, ellers syriske lira. */
+const FEE_DEFAULTS = { saleCommission: 2.5, saleMinimum: 150000, rentSetup: 150, rentMarketing: 3000, rentViewing: 1500, rentPhoto: 3500, rentManagement: 10 };
+const FEE_FLAT = ["saleMinimum", "rentMarketing", "rentViewing", "rentPhoto"];
+const FEE_MAX = { saleCommission: 100, saleMinimum: 1e10, rentSetup: 1000, rentMarketing: 1e9, rentViewing: 1e9, rentPhoto: 1e9, rentManagement: 100 };
 function cleanFees(input, e) {
   if (!input || typeof input !== "object") return Object.assign({}, FEE_DEFAULTS);
   const out = {};
@@ -317,7 +312,6 @@ function validateSettings(input) {
     email: str(input.email, 120),
     address: str(input.address, 160),
     workingHours: str(input.workingHours, 120),
-    defaultCurrency: input.defaultCurrency === "SYP" ? "SYP" : "USD",
     showSampleNotice: bool(input.showSampleNotice),
     notifyEnabled: bool(input.notifyEnabled),
     notifyAgent: bool(input.notifyAgent),
@@ -328,11 +322,6 @@ function validateSettings(input) {
     social: {}
   };
   out.fees = cleanFees(input.fees, e);
-  // dollarkurs (ل.س for $1) for prisindeksen i panelet; tom = ikke satt
-  const rate = num(input.usdRate);
-  if (rate === null) out.usdRate = null;
-  else if (isNaN(rate) || rate <= 0 || rate > 1e7) e.usdRate = "اكتب سعر الصرف رقماً، أو اتركه فارغاً";
-  else out.usdRate = rate;
   if (!out.companyName) e.companyName = "اكتب اسم الشركة";
   if (out.phone && !/^[+\d\s()-]{6,30}$/.test(out.phone)) e.phone = "رقم الهاتف غير صحيح";
   const rawWa = str(input.whatsapp, 30);
@@ -383,4 +372,4 @@ function validateInquiry(input) {
   return { value: out, errors: e, ok: Object.keys(e).length === 0 };
 }
 
-module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, validateMarket, parseEmails, publicNearby, NEARBY_KINDS, FEE_DEFAULTS, STATUSES, INQUIRY_KINDS };
+module.exports = { validateListing, validateAgent, validateSettings, validateInquiry, validateMarket, parseEmails, publicNearby, NEARBY_KINDS, FEE_DEFAULTS, FEE_FLAT, STATUSES, INQUIRY_KINDS };

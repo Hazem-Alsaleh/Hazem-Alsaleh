@@ -303,7 +303,7 @@ table.data .c-date { white-space: nowrap; }
 .mkt-svg { display: block; max-width: 100%; overflow: visible; font-family: var(--font-body); }
 .mkt-grid { stroke: var(--line); stroke-width: 1; }
 .mkt-grid.base { stroke: var(--line-strong); }
-.mkt-ylab { fill: var(--muted); font-size: 11px; text-anchor: end; direction: ltr; font-variant-numeric: tabular-nums; }
+.mkt-ylab { fill: var(--muted); font-size: 11px; text-anchor: start; direction: rtl; font-variant-numeric: tabular-nums; }
 .mkt-xlab { fill: var(--muted); font-size: 11px; text-anchor: middle; }
 .mkt-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .mkt-line.actual { stroke: var(--chart); }
@@ -332,7 +332,7 @@ table.data .c-date { white-space: nowrap; }
 .mkt-form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .mkt-form-panel .fc-amount { display: flex; gap: 0.5rem; }
 .mkt-form-panel .fc-amount input { flex: 1; min-width: 0; }
-.mkt-form-panel .fc-amount select { width: auto; }
+.mkt-form-panel .fc-unit { min-height: 0; }
 
 /* القيد العقاري */
 .reg-note { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 1rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: var(--brand-soft); font-size: 0.88rem; }

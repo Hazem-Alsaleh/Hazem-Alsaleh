@@ -45,23 +45,25 @@ Overskriften sier at provisjonen (fra innstillingene) betales av selger etter sa
 
 ## Priser, provisjon og kostnadskalkulator («حاسبة التكلفة»)
 
+Alle beløp på nettsiden, i panelet og i e-postene er i syriske lira (ل.س), den nye liraen etter at Syria fjernet to nuller 1. januar 2026. Ingen steder viser eller tar imot dollar. Har en server priser lagret i dollar fra en eldre versjon, regnes de om første gang den nye versjonen starter (`server/lib/migrate.js`). Den bruker kursen som var lagt inn i panelet, ellers 140 ل.س for $1. Faste gebyrer rundes til nærmeste 500 ل.س, og serverloggen sier hva som ble regnet om.
+
 Prisene og provisjonen settes i panelet under «الإعدادات» → «الأسعار والعمولات», og vises overalt på nettsiden der de nevnes:
 
 | Felt | Standard | Betyr |
 |---|---|---|
 | عمولة البيع | 2,5 % | av salgsprisen, betales av selger etter salget |
-| الحد الأدنى لعمولة البيع | $1 000 | minste provisjon ved salg: gir 2,5 % mindre enn $1 000 (salgspris under $40 000), er provisjonen $1 000 |
+| الحد الأدنى لعمولة البيع | 150 000 ل.س | minste provisjon ved salg: gir 2,5 % mindre enn 150 000 ل.س (salgspris under 6 millioner ل.س), er provisjonen 150 000 ل.س |
 | تأسيس عقد الإيجار | 150 % | av én månedsleie, betales én gang av utleier |
-| باقة التسويق العقاري | $20 | |
-| تنظيم المعاينات | $10 | per visning |
-| التصوير العقاري | $25 | |
+| باقة التسويق العقاري | 3 000 ل.س | |
+| تنظيم المعاينات | 1 500 ل.س | per visning |
+| التصوير العقاري | 3 500 ل.س | |
 | إدارة العقار | 10 % | av månedsleien, hver måned (valgfritt) |
 
 Et tomt felt skjuler prisen, og da er tjenesten heller ikke med i kalkulatoren.
 
-- **Salgssiden** har en kalkulator under «خدمات البيع»: kunden skriver forventet salgspris, og får provisjonen og hva som blir igjen. Gir prosenten mindre enn minstebeløpet, viser den minstebeløpet. Regner kunden i lira, kan den ikke sammenligne med minstebeløpet i dollar uten valutakurs, og skriver derfor minstebeløpet under. Den minner om at gebyrer og skatt ved tinglysing ikke er med.
+- **Salgssiden** har en kalkulator under «خدمات البيع»: kunden skriver forventet salgspris, og får provisjonen og hva som blir igjen. Gir prosenten mindre enn minstebeløpet, viser den minstebeløpet. Den minner om at gebyrer og skatt ved tinglysing ikke er med.
 - **Leiesiden** har en kalkulator under tjenestene: kunden skriver forventet månedsleie, velger tjenester og antall visninger, og får hver post, totalsummen én gang og forvaltning per måned.
-- Kunden kan velge dollar eller lira. Prosentene regnes i valutaen kunden velger, mens faste priser alltid er i dollar. Velger kunden lira, vises summen derfor for eksempel som «4,500,000 ل.س + $95».
+- Alt regnes i lira, også de faste prisene, så totalsummen er én sum.
 - Tallene kan skrives med komma, mellomrom eller arabiske sifre.
 - Annonsene viser ikke prosentsatsene, bare at kjøperen eller leietakeren ikke betaler provisjon.
 
@@ -84,10 +86,10 @@ WhatsApp vises med den offisielle WhatsApp-logoen (fra Simple Icons, CC0) i en r
 
 Under «مؤشر السوق» i panelet kan administratoren registrere og følge kvadratmeterprisene. Siden er bare for innloggede administratorer, og ingenting herfra vises på nettsiden ennå.
 
-- **Registrering («إضافة سجل سعري»):** gjennomført handel («صفقة فعلية») eller prisantydning («سعر مطلوب»), salg eller utleie, provins, by eller bydel, gate, boligtype, standard, eierform, areal, pris i dollar eller lira, dato, solcelleanlegg, egen brønn eller tank, kilde og merknad. Pris per m² vises mens man skriver. Registreringer kan endres og slettes.
-- **Lira:** priser i lira regnes om til dollar med kursen som er lagt inn under «الإعدادات» («سعر صرف الدولار»), og kursen lagres med registreringen. Uten kurs kan man bare registrere i dollar. Kursen er ikke offentlig.
+- **Registrering («إضافة سجل سعري»):** gjennomført handel («صفقة فعلية») eller prisantydning («سعر مطلوب»), salg eller utleie, provins, by eller bydel, gate, boligtype, standard, eierform, areal, pris i lira, dato, solcelleanlegg, egen brønn eller tank, kilde og merknad. Pris per m² vises mens man skriver. Registreringer kan endres og slettes.
+- **Lira:** alle priser og kvadratmeterpriser er i lira. Husk at liraen faller i verdi over tid (inflasjon), så en stigende kurve kan skyldes valutaen og ikke bare markedet.
 - **Boligene på nettsiden** kan tas med som prisantydninger (avkrysning, på som standard). De lagres ikke i indeksen, men beregnes hver gang.
-- **Filtre:** salg eller utleie, provins, by eller bydel, boligtype (leilighet som standard, så like boliger sammenlignes), standard, kilde, periode (12 eller 24 måneder, eller alt) og visning i dollar eller lira.
+- **Filtre:** salg eller utleie, provins, by eller bydel, boligtype (leilighet som standard, så like boliger sammenlignes), standard, kilde, periode (12 eller 24 måneder, eller alt).
 - **Tall:** median pris per m² samlet, for gjennomførte handler og for prisantydninger, forskjellen mellom dem i prosent, og gjennomsnittlig areal. Median brukes fordi én svært dyr eller billig bolig ikke drar tallet så mye.
 - **Grafer:** utviklingen måned for måned (gjennomført heltrukket med sirkler, prisantydning stiplet med firkanter, verdier når man holder over en måned, og tabellen under), og pris per m² per provins, eller per by og bydel når en provins er valgt.
 - **Tabell:** alle registreringene, 25 om gangen.
@@ -193,7 +195,7 @@ Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js`
 - **Boliger:** søk og filtrer, endre status direkte i listen (publisert / utkast / solgt / utleid), merk som «fremhevet» (vises på forsiden), rediger, kopier og slett.
   - «خريطة» viser alle boligene på kart, med samme filtre. Fargene viser status: terrakotta og mørk grønn for publisert salg og leie, grå for utkast, mørk grå for solgt og utleid. Under kartet står boligene som ikke har fått plassering ennå, med lenke for å redigere dem. Oversikten minner også om publiserte boliger uten plassering.
 - **Legg inn og rediger bolig:**
-  - Alle feltene som vises på nettsiden: provins og by eller bydel, pris i USD eller SYP, månedlig eller årlig leie, areal, rom, etasje, standard (الإكساء), retning, eierform (طابو أخضر o.l.), møblert, fasiliteter og megler.
+  - Alle feltene som vises på nettsiden: provins og by eller bydel, pris i lira, månedlig eller årlig leie, areal, rom, etasje, standard (الإكساء), retning, eierform (طابو أخضر o.l.), møblert, fasiliteter og megler.
   - Bilder lastes opp fra PC eller mobil og forminskes automatisk før opplasting. Det første bildet er hovedbildet, og rekkefølgen kan endres.
   - Plassering på kartet: klikk på gatekartet der boligen ligger, eller dra nålen. På mobil kan megleren trykke «استخدم موقعي الحالي» når hen står ved boligen.
     - **Søk:** feltet over kartet finner alle 7 636 byer, landsbyer og bydeler med en gang. Det siste valget, «ابحث عن … في OpenStreetMap», søker etter gater, bygninger og steder.
@@ -212,9 +214,8 @@ Første gang serveren starter, kopieres innstillingene fra `assets/js/config.js`
 - **Innstillinger:**
   - Firmanavn, slagord, telefon, WhatsApp, e-post, adresse, åpningstider, kontorer og sosiale medier.
   - E-postvarsel: hvem som skal få e-post ved nye henvendelser, og en knapp for å sende en test-e-post.
-  - Standardvaluta, og om merknaden «eksempler» skal vises nederst på siden.
+  - Om merknaden «eksempler» skal vises nederst på siden.
   - Priser og provisjon (se «Priser, provisjon og kostnadskalkulator»).
-  - Dollarkurs for prisindeksen («سعر صرف الدولار»), ikke offentlig.
   - Brukere og bytte av passord.
 
 ## E-postvarsel ved nye henvendelser
@@ -356,7 +357,8 @@ Testene sjekker blant annet:
 - nabolaget: at bare gyldige steder i nærheten lagres, og at avstandene ikke avslører en skjult adresse
 - «القيد العقاري»: at bare de kjente feltene lagres, og at de aldri vises på nettsiden
 - priser og provisjon: at de kan endres i panelet, at ugyldige tall avvises, og at et tomt felt skjuler prisen
-- prisindeksen: at den krever innlogging, at ugyldige registreringer avvises, at lira regnes om til dollar, og at ingenting er offentlig
+- bare lira: at en bolig aldri lagrer en valuta, at prisen vises i ل.س, og at priser lagret i dollar av en eldre versjon regnes om én gang
+- prisindeksen: at den krever innlogging, at ugyldige registreringer avvises, at prisen lagres i lira uten kurs, og at ingenting er offentlig
 
 ## Bilder
 
